@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/state/plugins_state.dart';
 import 'package:kh_client/kh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,10 +12,13 @@ import 'support/fake_plugin_host.dart';
 PluginOperationResult _result(Map<String, Object?> json) => PluginOperationResult.fromJson(json);
 
 void main() {
+  setUp(() => AppLocale.use(AppLocale.en));
+  tearDown(() => AppLocale.use(AppLocale.en));
+
   group('failure copy', () {
     test('pnpm-missing differs for the phone and remote hosts', () {
       final result = _result(installResult(application: 'failed', kind: 'pnpm-missing'));
-      expect(describeOperationFailure(result, isLocal: true).message, '这台手机缺少 pnpm');
+      expect(describeOperationFailure(result, isLocal: true).message, 'pnpm is missing on this phone');
       expect(describeOperationFailure(result, isLocal: false).message, 'pnpm is missing on this host');
       expect(describeOperationFailure(result, isLocal: false).detail, contains('npm install -g pnpm'));
       expect(describeOperationFailure(result, isLocal: true).kind, PluginFailureKind.pnpmMissing);
@@ -23,9 +27,9 @@ void main() {
     test('an operation the host cancelled midway does not promise that nothing changed', () {
       final failure = describeOperationFailure(_result(installResult(application: 'cancelled')), isLocal: true);
       expect(failure.kind, PluginFailureKind.cancelled);
-      expect(failure.title, '已取消安装');
-      expect(failure.message, '操作没有完成');
-      expect(PluginInstallsController.describeCancelled.message, '没有改动任何东西');
+      expect(failure.title, 'Installation cancelled');
+      expect(failure.message, 'Operation didn’t finish');
+      expect(PluginInstallsController.describeCancelled.message, 'Nothing was changed');
     });
 
     test('network names the registries, or the spec host', () {
@@ -41,30 +45,30 @@ void main() {
         isLocal: true,
       );
       expect(viaRegistry.kind, PluginFailureKind.network);
-      expect(viaRegistry.message, contains('默认安装源、npmmirror 镜像'));
+      expect(viaRegistry.message, contains('Default registry, npmmirror mirror'));
       expect(viaRegistry.retryable, isTrue);
       final viaGit = describeOperationFailure(
         _result(installResult(application: 'failed', kind: 'network', failedAt: 'spec-host')),
         isLocal: true,
       );
-      expect(viaGit.message, '连不上插件源码所在的网站');
+      expect(viaGit.message, 'Can’t reach the plugin’s source website');
     });
 
     test('kinds and codes map to their own copy', () {
       PluginFailure of(Map<String, Object?> json, {DateTime? published, DateTime? now}) =>
           describeOperationFailure(_result(json), isLocal: true, published: published, now: now);
 
-      expect(of(installResult(application: 'failed', kind: 'not-found')).title, '找不到这个插件');
-      expect(of(installResult(application: 'failed', kind: 'disk-full')).title, '存储空间不足');
+      expect(of(installResult(application: 'failed', kind: 'not-found')).title, 'Plugin not found');
+      expect(of(installResult(application: 'failed', kind: 'disk-full')).title, 'Not enough storage');
       expect(of(installResult(application: 'failed', kind: 'permission')).kind, PluginFailureKind.permission);
       expect(of(installResult(application: 'failed', kind: 'integrity')).kind, PluginFailureKind.integrity);
-      expect(of(installResult(application: 'failed', kind: 'timeout')).title, '下载超时');
+      expect(of(installResult(application: 'failed', kind: 'timeout')).title, 'Download timed out');
       expect(of(installResult(application: 'cancelled')).kind, PluginFailureKind.cancelled);
       expect(
         of(installResult(application: 'failed', error: {'code': 'already-installed'})).kind,
         PluginFailureKind.alreadyInstalled,
       );
-      expect(of(installResult(application: 'failed', error: {'code': 'not-bundle'})).title, '这不是 KH Go 插件');
+      expect(of(installResult(application: 'failed', error: {'code': 'not-bundle'})).title, 'Not a KH Go plugin');
 
       final now = DateTime.utc(2026, 10, 23, 12);
       final fresh = of(
@@ -73,7 +77,7 @@ void main() {
         now: now,
       );
       expect(fresh.kind, PluginFailureKind.tooNew);
-      expect(fresh.message, contains('24  h'));
+      expect(fresh.message, contains('24 hours'));
       final stale = of(
         installResult(application: 'failed', kind: 'no-matching-version'),
         published: now.subtract(const Duration(days: 3)),
@@ -98,7 +102,7 @@ void main() {
         ),
       );
       expect(incompatible.kind, PluginFailureKind.incompatible);
-      expect(incompatible.message, '这个插件要求 KH Go >=0.3.0，当前是 0.2.1-rc.2。');
+      expect(incompatible.message, 'This plugin requires KH Go >=0.3.0. Current version: 0.2.1-rc.2.');
 
       final blocked = of(installResult(application: 'failed', kind: 'build-blocked', pendingBuilds: ['esbuild']));
       expect(blocked.canApproveBuilds, isTrue);
@@ -121,7 +125,10 @@ void main() {
         describePluginError(const DshRemoteException('METHOD_NOT_ALLOWED', 'x')).kind,
         PluginFailureKind.unsupported,
       );
-      expect(describePluginError(const DshRemoteException('gateway/method-not-found', 'x')).title, '主机不支持插件管理');
+      expect(
+        describePluginError(const DshRemoteException('gateway/method-not-found', 'x')).title,
+        'Host doesn’t support plugin management',
+      );
       expect(describePluginError(const DshTransportException('down')).kind, PluginFailureKind.connection);
     });
   });
@@ -180,7 +187,7 @@ void main() {
       });
       await pumpEventQueue();
       var now = container.read(pluginInstallsProvider)['novel-writer']!;
-      expect(now.phaseLabel, '改用「npmmirror 镜像」下载（第 2/2 个源）');
+      expect(now.phaseLabel, 'Downloading from npmmirror mirror (registry 2/2)');
       expect(now.log, 'Progress: resolved 1\n');
       expect(now.cancellable, isTrue);
 
@@ -195,7 +202,7 @@ void main() {
       final finished = await done;
       expect(finished.phase, PluginInstallPhase.succeeded);
       expect(finished.needsRestart, isFalse, reason: 'a first install that applied needs no restart');
-      expect(finished.phaseLabel, '已安装');
+      expect(finished.phaseLabel, 'Installed');
       await pumpEventQueue();
       expect(carrier.argsOf('pluginManager/listBundles').length, greaterThan(listCalls));
     });
@@ -269,7 +276,7 @@ void main() {
       expect(order, ['pluginManager/removeBundle', 'pluginManager/installBundle']);
       // `applied`, but the running engine keeps the old module until it restarts.
       expect(job.needsRestart, isTrue);
-      expect(job.phaseLabel, '已安装，重启后生效');
+      expect(job.phaseLabel, 'Installed. Restart to apply.');
     });
 
     test('lost response: recovered with waitForInstall', () async {
@@ -341,7 +348,7 @@ void main() {
       // engine still runs the old module until it restarts.
       expect(carrier.argsOf('pluginManager/removeBundle'), hasLength(1));
       expect(retried.needsRestart, isTrue);
-      expect(retried.phaseLabel, '已安装，重启后生效');
+      expect(retried.phaseLabel, 'Installed. Restart to apply.');
     });
 
     test('plugin-manager/changed refreshes the installed list', () async {

@@ -102,7 +102,7 @@ Future<_Bench> _pump(
             body: Center(
               child: TextButton(
                 onPressed: () async => results.add(await confirmRisk(context, notice())),
-                child: const Text('打开'),
+                child: const Text('Open'),
               ),
             ),
           ),
@@ -129,7 +129,7 @@ void main() {
       await bench.open();
       expect(find.text('Always skip confirmation?'), findsOneWidget);
       expect(find.text('Opening apps, tapping, sending and deleting will happen without asking you.'), findsOneWidget);
-      expect(find.descendant(of: _confirm, matching: find.text('Always skip')), findsOneWidget);
+      expect(find.descendant(of: _confirm, matching: find.text('Skip confirmation')), findsOneWidget);
       expect(find.byType(Checkbox), findsNothing);
       // The danger colour, with its own text colour.
       final style = tester.widget<FilledButton>(_confirm).style!;
@@ -237,7 +237,7 @@ void main() {
       expect(bench.results, [false]);
       expect(store.ids, isEmpty, reason: 'asking is not confirming');
       final queued = bench.container.read(composeInboxProvider).single;
-      expect(queued.text, '/dsh-go-guide 「本对话都允许」会放行哪些操作？怎么关掉？');
+      expect(queued.text, '/dsh-go-guide What does “Allow for chat” let through, and how do I turn it off?');
     });
 
     testWidgets('only where the guide covers the topic', (tester) async {

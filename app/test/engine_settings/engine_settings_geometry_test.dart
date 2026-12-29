@@ -38,7 +38,7 @@ void main() {
     );
     expect(group.center.dx, closeTo(card.center.dx, 0.5), reason: 'value and unit centred between the keys');
 
-    final restore = tester.getRect(find.widgetWithText(OutlinedButton, 'Reset'));
+    final restore = tester.getRect(find.widgetWithText(OutlinedButton, 'Reset to default'));
     final done = tester.getRect(find.widgetWithText(FilledButton, 'Done'));
     expect(restore.size, done.size);
     expect(done.height, 48);
@@ -107,8 +107,8 @@ void main() {
         tester.getRect(find.ancestor(of: find.text(label), matching: find.byType(GestureDetector)).last);
     // One layout per card: 「收起时机」 needs its capsule underneath, so
     // 「性能与用量」 in the same card stacks too, edge to edge alike.
-    final timing = pillOf('有新消息时');
-    final usage = pillOf('简洁');
+    final timing = pillOf('On new message');
+    final usage = pillOf('Compact');
     expect(usage.width, timing.width);
     expect(usage.left, timing.left);
     expect(card.right - usage.right, closeTo(16, 0.5));

@@ -193,7 +193,7 @@ void main() {
     expect(find.byWidgetPredicate((w) => w is AgentMark && w.id == 'codex'), findsOneWidget);
 
     // Room news folds into a quiet toggle beneath the bubble and expands on tap.
-    final toggle = find.text('群「登录重构」 · 1 events');
+    final toggle = find.text('“登录重构” · 1 update');
     expect(toggle, findsOneWidget);
     await tester.tap(toggle);
     await tester.pumpAndSettle();
@@ -302,16 +302,16 @@ void main() {
     expect(find.text('crash.png'), findsOneWidget);
     expect(find.textContaining('/data/user/0'), findsNothing);
     expect(find.textContaining('我改完提交锁了，帮我复核一下？'), findsOneWidget);
-    expect(find.textContaining('用 “连接已断开，请重试”'), findsOneWidget);
+    expect(find.textContaining('用「连接已断开，请重试」'), findsOneWidget);
     expect(find.text('The previous action wasn\'t allowed; try another way or ask'), findsOneWidget);
-    expect(find.textContaining('所有任务已完成'), findsOneWidget);
+    expect(find.textContaining('all done · review'), findsOneWidget);
     expect(find.textContaining('未知扩展事件正文需要完整保留。'), findsOneWidget);
     // No raw host boilerplate anywhere.
     expect(find.textContaining('Start on it.'), findsNothing);
     expect(find.textContaining('No tasks yet.'), findsNothing);
     expect(find.textContaining('say only PASS'), findsNothing);
     expect(find.textContaining('Go on with it.'), findsNothing);
-    expect(find.textContaining('Check that the whole holds together'), findsNothing);
+    expect(find.textContaining('Check that the whole holds together'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

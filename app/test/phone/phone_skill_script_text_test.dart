@@ -1,14 +1,13 @@
 import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/ui/phone/phone_skill_script_text.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final words = ScriptStepText(lookupL10n(const Locale('zh')), appLabels: {'com.example.map': '地图'});
+  final words = ScriptStepText(lookupL10n(AppLocale.en), appLabels: {'com.example.map': '地图'});
 
   test('steps read as plain words, with parameters as slots', () {
-    expect(words.describe({'do': 'open', 'app': 'com.example.map'}), ('打开地图', null));
-    expect(words.describe({'do': 'open', 'app': 'com.example.other'}).$1, '打开com.example.other');
+    expect(words.describe({'do': 'open', 'app': 'com.example.map'}), ('Open 地图', null));
+    expect(words.describe({'do': 'open', 'app': 'com.example.other'}).$1, 'Open com.example.other');
     expect(
       words.describe({
         'do': 'type',
@@ -19,16 +18,16 @@ void main() {
           'exists': {'text': '综合', 'role': 'tab'},
         },
       }),
-      ('在「搜索」输入〔query〕并提交', '应看到：出现「综合」'),
+      ('Type 〔query〕 into “搜索” and submit', 'Then: “综合” appears'),
     );
-    expect(words.describe({'do': 'type', 'text': '例会'}).$1, '输入「例会」');
+    expect(words.describe({'do': 'type', 'text': '例会'}).$1, 'Type “例会”');
     expect(
       words.describe({
         'do': 'tap',
         'on': {'text': '以后再说'},
         'optional': true,
       }).$1,
-      '点「以后再说」（有就做）',
+      'Tap “以后再说” (if present)',
     );
     expect(
       words.describe({
@@ -36,11 +35,11 @@ void main() {
         'on': {'role': 'button'},
         'long': true,
       }).$1,
-      '长按按钮',
+      'Long-press button',
     );
-    expect(words.describe({'do': 'scroll', 'dir': 'up'}).$1, '向上滑');
-    expect(words.describe({'do': 'key', 'key': 'back'}).$1, '按返回键');
-    expect(words.describe({'do': 'read'}).$1, '读一下屏幕');
+    expect(words.describe({'do': 'scroll', 'dir': 'up'}).$1, 'Scroll up');
+    expect(words.describe({'do': 'key', 'key': 'back'}).$1, 'Press Back');
+    expect(words.describe({'do': 'read'}).$1, 'Read the screen');
   });
 
   test('targets keep their container and position', () {
@@ -49,10 +48,10 @@ void main() {
         'text': '路线',
         'in': {'text': '科技园店', 'view_id': 'com.example.map:id/row'},
       }),
-      '「科技园店」里的「路线」',
+      '“路线” in “科技园店”',
     );
-    expect(words.target({'desc': '关闭', 'role': 'button', 'index': 0}), '第 1 个「关闭」');
-    expect(words.target({'view_id': 'com.example:id/x'}), '某个控件');
+    expect(words.target({'desc': '关闭', 'role': 'button', 'index': 0}), '“关闭” #1');
+    expect(words.target({'view_id': 'com.example:id/x'}), 'a control');
   });
 
   test('waits, collections and combined conditions', () {
@@ -63,7 +62,7 @@ void main() {
           'gone': {'text': '加载中'},
         },
       }).$1,
-      '等到「加载中」消失',
+      'Wait until “加载中” disappears',
     );
     expect(
       words.describe({
@@ -71,7 +70,7 @@ void main() {
         'on': {'role': 'list'},
         'until': '结束',
       }).$1,
-      '采集列表里的内容，直到出现「结束」',
+      'Collect the items in list until “结束” appears',
     );
     expect(
       words.describe({
@@ -80,7 +79,7 @@ void main() {
         'max_pages': 3,
         'until': '  ',
       }).$1,
-      '采集列表里的内容，最多翻 3 页',
+      'Collect the items in list, up to 3 pages',
     );
     expect(
       words.describe({
@@ -88,7 +87,7 @@ void main() {
         'dir': 'down',
         'on': {'role': 'list'},
       }).$1,
-      '在列表里向下滑',
+      'Scroll down in list',
     );
     expect(
       words.condition({
@@ -106,7 +105,7 @@ void main() {
           },
         ],
       }),
-      '出现「订单」且（出现「已支付」或界面变化）',
+      '“订单” appears and (“已支付” appears or the screen changes)',
     );
     expect(
       words.condition({
@@ -117,7 +116,7 @@ void main() {
           {'changed': true},
         ],
       }),
-      '出现「已保存」或界面变化',
+      '“已保存” appears or the screen changes',
     );
     expect(
       words.condition({
@@ -131,7 +130,7 @@ void main() {
           },
         ],
       }),
-      '进入地图且输入框显示为〔title〕',
+      '地图 is open and text field shows 〔title〕',
     );
   });
 }

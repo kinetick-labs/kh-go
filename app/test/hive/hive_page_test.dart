@@ -199,7 +199,7 @@ void main() {
     await tester.tap(find.byTooltip('Close'));
     await run(tester, 600);
     // Who is at work is named under the map, with what it does.
-    expect(find.text('编辑 login_test.dart'), findsWidgets);
+    expect(find.text('Edit login_test.dart'), findsWidgets);
     await reach(tester, find.text('登录重构'));
     await tester.drag(find.text('登录重构'), const Offset(-260, 0));
     await run(tester, 600);
@@ -255,8 +255,8 @@ void main() {
     }
     await run(tester, 400);
     expect(find.text('On another device: the folder of the same name, else home'), findsOneWidget);
-    await tester.ensureVisible(find.text('Started '));
-    await tester.tap(find.text('Started '));
+    await tester.ensureVisible(find.text('Start'));
+    await tester.tap(find.text('Start'));
     await run(tester, 600);
     expect(watch.opened.single.$1, ['claude', 'codex', 'dsh@phone']);
     expect(watch.opened.single.$2, isTrue);
@@ -271,24 +271,24 @@ void main() {
     await tester.enterText(find.byType(TextField).last, '把登录重做一下');
     await run(tester, 200);
     expect(find.text('Who starts'), findsOneWidget);
-    expect(find.textContaining('Claude 先看怎么分，别的来认领'), findsOneWidget);
+    expect(find.textContaining('Claude works out the parts, the others take them'), findsOneWidget);
     Finder starts(String name) =>
         find.descendant(of: find.byKey(const ValueKey('new-room-first')), matching: find.text(name));
     await tester.ensureVisible(starts('Codex'));
     await tester.tap(starts('Codex'));
     await run(tester, 400);
-    expect(find.textContaining('Claude 先看怎么分，Codex 同时开始熟悉情况'), findsOneWidget);
+    expect(find.textContaining('Claude works out the parts while Codex read up on it'), findsOneWidget);
     await tester.tap(starts('Claude'));
     await run(tester, 300);
-    expect(find.textContaining('Codex 先看怎么分，别的来认领'), findsOneWidget);
+    expect(find.textContaining('Codex works out the parts, the others take them'), findsOneWidget);
     // The only one left cannot be taken out.
     await tester.tap(starts('Codex'));
     await run(tester, 300);
-    expect(find.textContaining('Codex 先看怎么分，别的来认领'), findsOneWidget);
+    expect(find.textContaining('Codex works out the parts, the others take them'), findsOneWidget);
     await tester.tap(starts('Claude'));
     await run(tester, 300);
-    await tester.ensureVisible(find.text('Started '));
-    await tester.tap(find.text('Started '));
+    await tester.ensureVisible(find.text('Start'));
+    await tester.tap(find.text('Start'));
     await run(tester, 600);
     expect(watch.opened.single.$1, ['claude', 'codex', 'acp:agy']);
     expect(watch.first.single, ['claude', 'codex']);
@@ -302,8 +302,8 @@ void main() {
     await tester.enterText(find.byType(TextField).last, '看看');
     await tester.tap(joins('DSH'));
     await run(tester, 400);
-    await tester.ensureVisible(find.text('Started '));
-    await tester.tap(find.text('Started '));
+    await tester.ensureVisible(find.text('Start'));
+    await tester.tap(find.text('Start'));
     await run(tester, 600);
     expect(watch.opened.single.$1, ['dsh']);
   });
@@ -333,7 +333,7 @@ void main() {
     await tester.tap(find.text('登录重构'));
     await run(tester, 900);
     expect(find.byType(RoomPage), findsOneWidget);
-    await tester.tap(find.text('Decline'));
+    await tester.tap(find.text('Deny'));
     await run(tester, 300);
     expect(given.last, ('claude/1', 'p1', 'c'));
   });
@@ -368,12 +368,12 @@ void main() {
     );
     await tester.tap(find.byTooltip('Add pictures or files'));
     await run(tester, 600);
-    await tester.tap(find.text('Images'));
+    await tester.tap(find.text('Pictures'));
     await run(tester, 800);
     expect(find.byTooltip('Send'), findsOneWidget);
     await tester.tap(find.byTooltip('Send'));
     await run(tester, 500);
-    expect(said, [('r1', 1, '见附件')]);
+    expect(said, [('r1', 1, 'See attached')]);
     // The tray is empty again: another send has nothing to go with.
     await tester.tap(find.byTooltip('Send'));
     await run(tester, 300);
@@ -414,7 +414,7 @@ void main() {
   Future<void> pick(WidgetTester tester) async {
     await tester.tap(find.byTooltip('Add pictures or files'));
     await run(tester, 600);
-    await tester.tap(find.text('Images'));
+    await tester.tap(find.text('Pictures'));
     await run(tester, 800);
   }
 
@@ -508,12 +508,12 @@ void main() {
     // A task that is done names what it made, the first few of it.
     expect(find.text('submit_button.dart'), findsOneWidget);
     // Nobody has said a word about it, and still it is there: one of them on the line, the rest counted.
-    expect(find.text('编辑 login_test.dart'), findsOneWidget);
+    expect(find.text('Edit login_test.dart'), findsOneWidget);
     final more = find.descendant(of: find.byType(RoomDock), matching: find.text('+1'));
     expect(more, findsOneWidget);
     expect(find.text('读取 api.dart'), findsNothing);
     // Folded, a tap lays the two cards out; then each answers for itself.
-    await tester.tap(find.text('编辑 login_test.dart'), warnIfMissed: false);
+    await tester.tap(find.text('Edit login_test.dart'), warnIfMissed: false);
     await run(tester, 900);
     expect(find.text('写更新说明').hitTestable(), findsNothing);
     await tester.tap(find.text('2/5'));
@@ -526,7 +526,7 @@ void main() {
 
     await tester.tap(more);
     await run(tester, 600);
-    expect(find.text('读取 api.dart').hitTestable(), findsOneWidget, reason: 'everybody at work, a line each');
+    expect(find.text('Read api.dart').hitTestable(), findsOneWidget, reason: 'everybody at work, a line each');
   });
 
   testWidgets('the rest of a room is a pull to the left away, and "back" puts it away first', (tester) async {
@@ -544,10 +544,10 @@ void main() {
     expect(find.byType(RoomSide), findsNothing);
     await pull();
     expect(find.byType(RoomSide), findsOneWidget);
-    expect(find.text('Working directory'), findsOneWidget);
-    expect(find.text('57  min'), findsOneWidget);
+    expect(find.text('Working folder'), findsOneWidget);
+    expect(find.text('57 min'), findsOneWidget);
     // Where it stands, worked out from the records: what got done first.
-    expect(find.text('Progress'), findsOneWidget);
+    expect(find.text('Tasks'), findsOneWidget);
     // What the tasks came to is all there: what was said of each, and the files it named.
     expect(find.text('Results'), findsOneWidget);
     expect(find.text('trace.png'), findsOneWidget);
@@ -571,7 +571,7 @@ void main() {
     await tester.tap(find.byTooltip('Speak to Codex'));
     await run(tester, 600);
     expect(find.byType(RoomSide), findsNothing);
-    expect(find.text('Say to  Codex …'), findsOneWidget);
+    expect(find.text('Say to Codex…'), findsOneWidget);
   });
 
   testWidgets('sliding left over the dial picks, and does not pull the side out', (tester) async {
@@ -688,7 +688,7 @@ void main() {
       await run(tester, 400);
 
       expect(find.text('2 devices · 4 agents'), findsOneWidget);
-      expect(find.text('This computer'), findsOneWidget);
+      expect(find.text('这台电脑'), findsOneWidget);
       expect(find.text('小米 14'), findsOneWidget);
 
       // Tapping the neighbour phone cell opens its panel without a broken "进入对话"/"新对话" button,
@@ -697,7 +697,7 @@ void main() {
       final phoneDsh = find.bySemanticsLabel(RegExp('^DSH，小米 14'));
       await tester.tap(phoneDsh);
       await run(tester, 500);
-      expect(find.text('Say to  DSH …'), findsOneWidget);
+      expect(find.text('Say to DSH…'), findsOneWidget);
       expect(find.text('New chat'), findsNothing);
       expect(find.text('Open chat'), findsNothing);
       await tester.tap(phoneDsh);
@@ -724,8 +724,8 @@ void main() {
       await run(tester, 150);
       await tester.tap(dshPills.last);
       await run(tester, 150);
-      await tester.ensureVisible(find.text('Started '));
-      await tester.tap(find.text('Started '));
+      await tester.ensureVisible(find.text('Start'));
+      await tester.tap(find.text('Start'));
       await run(tester, 500);
       expect(watch.opened.single.$1, ['dsh@phone-1']);
       expect(tester.takeException(), isNull);

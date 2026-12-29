@@ -3,8 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('retired plugin operation notice uses the requested Chinese copy', () {
-    expect(lookupL10n(AppLocale.en).pluginsOperationHostChanged, '主机已切换，未执行');
+  test('retired plugin operation notice uses the requested Japanese copy', () {
+    expect(lookupL10n(AppLocale.ja).pluginsOperationHostChanged, 'ホストが切り替わったため実行されませんでした');
   });
 
   test('retired plugin operation notice uses the requested English copy', () {

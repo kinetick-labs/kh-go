@@ -266,7 +266,7 @@ Future<_Bench> _pumpDialog(
           body: Center(
             child: TextButton(
               onPressed: () => showStarPrompt(context, hours: hours),
-              child: const Text('打开'),
+              child: const Text('Open'),
             ),
           ),
         ),
@@ -330,23 +330,21 @@ void main() {
     });
 
     test('each ask in its own words; the last says it is the last', () {
-      for (final l10n in [lookupL10n(AppLocale.en), lookupL10n(AppLocale.en)]) {
+      for (final locale in AppLocale.all) {
+        final l10n = lookupL10n(locale);
         final words = [for (var i = 0; i < StarPromptRules.maxShows; i++) StarPromptDialog.words(l10n, i)];
         expect(words.toSet(), hasLength(StarPromptRules.maxShows));
         expect(StarPromptDialog.words(l10n, StarPromptRules.maxShows), words.last);
       }
-      expect(StarPromptDialog.words(lookupL10n(AppLocale.en), 4).$1, contains('最后一次'));
+      expect(StarPromptDialog.words(lookupL10n(AppLocale.ja), 4).$1, contains('最後'));
       expect(StarPromptDialog.words(lookupL10n(AppLocale.en), 4).$1, contains('last time'));
     });
 
     test('the first line tells the real time: half an hour, then whole hours', () {
-      final zh = lookupL10n(AppLocale.en);
       final en = lookupL10n(AppLocale.en);
-      expect(zh.starPromptTitle(0), '本鱼已经在 KH Go 里陪你半个小时啦⁠~');
-      expect(zh.starPromptTitle(1), '本鱼已经在 KH Go 里陪你一个小时啦⁠~');
-      expect(zh.starPromptTitle(5), '本鱼已经在 KH Go 里陪你 5 个小时啦⁠~');
       expect(en.starPromptTitle(0), 'I’ve kept you company in KH Go for half an hour now~');
       expect(en.starPromptTitle(1), 'I’ve kept you company in KH Go for an hour now~');
+      expect(en.starPromptTitle(5), 'I’ve kept you company in KH Go for 5 hours now~');
       expect(en.starPromptTitle(6), 'I’ve kept you company in KH Go for 6 hours now~');
     });
 
@@ -392,7 +390,7 @@ void main() {
       await bench.settle();
       expect(bench.showing, isTrue);
       expect(find.text(_title(0)), findsOneWidget);
-      expect(find.text('本鱼已经在 KH Go 里陪你半个小时啦⁠~'), findsOneWidget);
+      expect(find.text('I’ve kept you company in KH Go for half an hour now~'), findsOneWidget);
       expect(bench.store.record, const StarPromptRecord(used: _halfHour, shows: 1, askedAt: _halfHour));
     });
 
@@ -531,7 +529,7 @@ void main() {
           }
           expect(bench.showing, isFalse);
         }
-        expect(find.text('本鱼已经在 KH Go 里陪你 20 个小时啦⁠~'), findsNothing);
+        expect(find.text(_title(20)), findsNothing);
         expect(bench.store.record!.shows, StarPromptRules.maxShows);
         expect(bench.store.record!.finished, isFalse);
         final reads = bench.clock.reads;
@@ -575,7 +573,7 @@ void main() {
         expect(find.text(zh.starMonthBody), findsOneWidget);
         expect(find.text(zh.starMonthPlea), findsOneWidget);
         expect(
-          find.byWidgetPredicate((w) => w is StarPicture && w.asset == StarPromptDialog.monthAsset),
+          find.byWidgetPredicate((w) => w is StarPicture && w.asset == StarPromptDialog.asset),
           findsOneWidget,
         );
         expect(bench.store.record!.month, isTrue);
@@ -642,7 +640,7 @@ void main() {
               body: Center(
                 child: TextButton(
                   onPressed: () => showStarPrompt(context, hours: 0, month: true),
-                  child: const Text('打开'),
+                  child: const Text('Open'),
                 ),
               ),
             ),

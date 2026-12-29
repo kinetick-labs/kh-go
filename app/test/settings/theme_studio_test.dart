@@ -68,7 +68,7 @@ void main() {
 
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('青瓷'));
+    await tester.tap(find.text('Celadon'));
     await tester.pumpAndSettle();
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
@@ -89,13 +89,13 @@ void main() {
     expect(find.byType(CodeBlock), findsOneWidget);
     expect(find.byType(ChatEmptyState), findsNothing);
 
-    await tester.tap(find.text('New conversation').first);
+    await tester.tap(find.text('New chat').first);
     await tester.pumpAndSettle();
     expect(find.byType(ChatEmptyState), findsOneWidget);
     expect(find.byType(CodeBlock), findsNothing);
 
     // The jump row brings a group up from below the fold.
-    final shapes = find.text('形状与间距').last;
+    final shapes = find.text('Shape & spacing').last;
     expect(tester.getTopLeft(shapes).dy, greaterThan(844));
     final jump = find.byKey(const ValueKey('theme-studio-jump-shapes'));
     await tester.ensureVisible(jump);
@@ -111,18 +111,21 @@ void main() {
 
     // The draft reaches the preview's theme a beat after the control.
     await tester.tap(find.text('Dark'));
-    await tester.tap(find.text('青瓷'));
+    await tester.tap(find.text('Celadon'));
     await tester.pump(const Duration(milliseconds: 200));
     final preview = Theme.of(tester.element(find.byType(ChatEmptyState)));
     expect(preview.brightness, Brightness.dark);
     expect(preview.extension<DshThemeStyle>()!.pack!.palette.seed, 0xFF2B6A58);
 
     // A swatch of the quick fields opens the same picker as the colour list.
+    final seed = find.byKey(const ValueKey('theme-studio-seed-hex'));
+    await tester.ensureVisible(seed);
+    await tester.pumpAndSettle();
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('theme-studio-seed-hex')), matching: find.byType(InkResponse)),
+      find.descendant(of: seed, matching: find.byType(InkResponse)),
     );
     await tester.pumpAndSettle();
-    expect(find.text('选颜色'), findsOneWidget);
+    expect(find.text('Pick a Color'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -131,18 +134,18 @@ void main() {
     await tester.pumpWidget(
       _app(
         StudioSlider(
-          label: '顶栏模糊',
+          label: 'Top bar blur',
           value: null,
           min: 0,
           max: 40,
           step: 1,
           effective: 20,
-          follows: '跟随材质',
+          follows: 'Follows material',
           onChanged: (v) => written = v,
         ),
       ),
     );
-    expect(find.text('跟随材质 · 当前 20'), findsOneWidget);
+    expect(find.text('Follows material · now 20'), findsOneWidget);
     expect(tester.widget<Slider>(find.byType(Slider)).value, 20);
     expect(written, -1);
     final track = tester.getRect(find.byType(Slider));
@@ -201,14 +204,23 @@ void main() {
   });
 
   test('parser messages are said in the studio\'s words', () {
-    expect(studioProblemText('shapes.cornerScale must be between 0.0 and 1.6'), '「整体圆角」要在 0 到 1.6 之间。');
-    expect(studioProblemText('palette.light.link must be #RRGGBB or #AARRGGBB'), '「浅色 · 链接」的颜色要写成 #RRGGBB。');
-    expect(studioProblemText('components.codeBlockStyle is invalid'), '「代码块」填得不对。');
-    expect(studioProblemText('surfaces.sparkle is not supported'), '「surfaces.sparkle」这一项不认识。');
-    expect(studioProblemText('surfaces.backdropImage must be a local .png, .webp or .gif filename'), '「背景图」要选一个包里的文件。');
-    expect(studioProblemText('emptyState.heroImage is required when heroStyle is customImage'), '「主视觉图」还没填。');
-    expect(studioProblemText('components.userLabel.zh must be non-empty up to 16 chars'), '「我的小标签（中文）」要填 1 到 16 个字。');
-    expect(studioProblemText('theme.json name must be non-empty up to 120 chars'), '「主题名称」要填 1 到 120 个字。');
+    expect(studioProblemText('shapes.cornerScale must be between 0.0 and 1.6'), 'Overall roundness must be between 0.0 and 1.6');
+    expect(studioProblemText('palette.light.link must be #RRGGBB or #AARRGGBB'), 'Light · Links must be #RRGGBB or #AARRGGBB');
+    expect(studioProblemText('components.codeBlockStyle is invalid'), 'Code blocks is invalid');
+    expect(studioProblemText('surfaces.sparkle is not supported'), 'surfaces.sparkle is not supported');
+    expect(
+      studioProblemText('surfaces.backdropImage must be a local .png, .webp or .gif filename'),
+      'Backdrop must be a local .png, .webp or .gif filename',
+    );
+    expect(
+      studioProblemText('emptyState.heroImage is required when heroStyle is customImage'),
+      'Hero image is required when heroStyle is customImage',
+    );
+    expect(
+      studioProblemText('components.userLabel.zh must be non-empty up to 16 chars'),
+      'My label (Chinese) must be non-empty up to 16 chars',
+    );
+    expect(studioProblemText('theme.json name must be non-empty up to 120 chars'), 'Theme name must be non-empty up to 120 chars');
     // A sentence it has no words for is left alone.
     expect(studioProblemText('theme.json schema must be 1'), 'theme.json schema must be 1');
   });
@@ -274,8 +286,8 @@ void main() {
     await tester.ensureVisible(more);
     await tester.tap(more);
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('切角'));
-    await tester.tap(find.text('切角'));
+    await tester.ensureVisible(find.text('Bevel'));
+    await tester.tap(find.text('Bevel'));
     await tester.pump();
 
     final save = find.byKey(const ValueKey('theme-studio-save'));
@@ -331,14 +343,14 @@ void main() {
       }),
     );
     await tester.pump();
-    expect(find.text('“整体圆角”: 要在 0 到 1.6 之间。'), findsOneWidget);
+    expect(find.text('Overall roundness must be between 0.0 and 1.6'), findsOneWidget);
     expect(apply().onPressed, isNull);
     expect(c.pack.name, 'JSON 主题');
 
     // Broken JSON: the status says which line, and a tap on it puts the caret there.
     await tester.enterText(field, '{\n  "schema": 1,\n  "id": oops\n}');
     await tester.pump();
-    expect(find.text('JSON 在第 3 行附近写错了，点这里跳过去。'), findsOneWidget);
+    expect(find.text('Not valid JSON near line 3. Tap here to go there.'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('theme-json-status')));
     await tester.pump();
     final caret = tester.widget<EditableText>(find.byType(EditableText)).controller.selection;
@@ -418,8 +430,8 @@ void main() {
     c.randomizeLook(math.Random(42));
     expect(c.canUndo, isTrue);
     expect(c.pack.id, originalId);
-    expect(studioProblemText('shapes.bubbleMaxWidth must be between 0.65 and 0.92'), '「气泡最大宽度」要在 0.65 到 0.92 之间。');
-    expect(studioProblemText('surfaces.backdropGradient is invalid'), '「背景渐变方向」填得不对。');
+    expect(studioProblemText('shapes.bubbleMaxWidth must be between 0.65 and 0.92'), 'Bubble max width must be between 0.65 and 0.92');
+    expect(studioProblemText('surfaces.backdropGradient is invalid'), 'Backdrop gradient is invalid');
 
     // Rename is undoable, clearing one gradient end preserves the other, and same-format image replacement undoes.
     final beforeName = c.pack.name;

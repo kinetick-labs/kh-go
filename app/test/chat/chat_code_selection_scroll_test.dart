@@ -168,7 +168,7 @@ void main() {
             builder: (context) => Center(
               child: TextButton(
                 onPressed: () => showSelectTextSheet(context, markdown, markdown: true),
-                child: const Text('打开'),
+                child: const Text('Open'),
               ),
             ),
           ),

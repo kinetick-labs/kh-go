@@ -326,7 +326,7 @@ void main() {
           },
         );
         await pumpScreen(tester, harness);
-        expect(tester.widget<TextField>(field).decoration!.hintText, count == 1 ? '输入回答…' : '等你回答');
+        expect(tester.widget<TextField>(field).decoration!.hintText, count == 1 ? 'Type your answer…' : 'Needs your answer');
         await tester.enterText(field, '蓝色');
         await tester.pump();
         expect(find.text(count == 1 ? 'Send text as an answer' : 'Send a new message'), findsOneWidget);
@@ -560,7 +560,7 @@ void main() {
       final harness = ChatHarness(connected: false);
       await pumpScreen(tester, harness);
       expect(find.text('Connect to the engine to send'), findsOneWidget);
-      expect(find.text('Engine disconnected'), findsOneWidget);
+      expect(find.text('Engine not connected'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), '你好');
       await tester.pump();
@@ -635,7 +635,7 @@ void main() {
       final field = tester.widget<TextField>(
         find.descendant(of: find.byType(Composer), matching: find.byType(TextField)),
       );
-      expect(field.controller!.text, '/dsh-go-guide 「本对话都允许」会放行哪些操作？怎么关掉？');
+      expect(field.controller!.text, '/dsh-go-guide What does “Allow for chat” let through, and how do I turn it off?');
       // Waits for the person to send it.
       expect(harness.sessions.creates, 0);
     });
@@ -747,11 +747,11 @@ void main() {
       );
       await pumpScreen(tester, harness);
       expect(find.text('ls -la'), findsOneWidget);
-      expect(find.text('out'), findsNothing);
+      expect(find.text('Output'), findsNothing);
       await tester.tap(find.text('ls -la'));
       await pumpFrames(tester, 4);
       expect(find.text('Command'), findsOneWidget);
-      expect(find.text('out'), findsOneWidget);
+      expect(find.text('Output'), findsOneWidget);
       expect(
         find.byWidgetPredicate((w) => w is SelectableText && (w.textSpan?.toPlainText().contains('lib') ?? false)),
         findsOneWidget,
@@ -819,12 +819,12 @@ void main() {
       await pumpFrames(tester, 10);
       expect(chat.loadOlderCalls, greaterThan(0));
 
-      final anchor = find.textContaining('第 13 messages');
+      final anchor = find.textContaining('第 13 条消息');
       final before = tester.getTopLeft(anchor);
       chat.emit(page(0));
       await pumpFrames(tester, 4);
       expect(tester.getTopLeft(anchor).dy, closeTo(before.dy, 1));
-      expect(find.textContaining('第 11 messages'), findsOneWidget);
+      expect(find.textContaining('第 11 条消息'), findsOneWidget);
     });
 
     testWidgets('a captured DSH turn renders through the transcript', (tester) async {

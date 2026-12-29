@@ -97,7 +97,7 @@ Future<ProviderContainer> _open(
   usePhoneView(tester);
   await tester.pumpWidget(
     testApp(
-      const Scaffold(body: Center(child: Text('聊天'))),
+      const Scaffold(body: Center(child: Text('Chat'))),
       brightness: brightness,
       overrides: _overrides(subagent: subagent, selected: selected),
     ),

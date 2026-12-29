@@ -11,6 +11,7 @@ import 'dart:ui' as ui;
 
 import 'package:kh_app/links/app_links.dart';
 import 'package:kh_app/links/page_links.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/state/cot_translation_state.dart';
 import 'package:kh_app/state/sessions_state.dart';
 import 'package:kh_app/ui/chat/render/markdown_body.dart';
@@ -49,7 +50,7 @@ Finder get _body => find.byType(MarkdownBody);
 Finder get _ticker => find.byType(ThinkingTicker);
 
 Future<void> _expand(WidgetTester tester, {bool active = false}) async {
-  await tester.tap(find.text(active ? 'Thinking' : 'Thinking'));
+  await tester.tap(find.text(appL10n.chatThinking));
   await pumpFrames(tester, 6);
 }
 
@@ -110,7 +111,7 @@ void main() {
     expect(_body, findsOneWidget);
 
     // 再点头部:收起。
-    await tester.tap(find.text('Thinking'));
+    await tester.tap(find.text(appL10n.chatThinking));
     await pumpFrames(tester, 8);
     expect(_body, findsNothing);
     expect(find.text(_preview), findsOneWidget);
@@ -168,6 +169,8 @@ void main() {
   });
 
   testWidgets('the translate chip toggles in place and does not fold the body', (tester) async {
+    AppLocale.use(AppLocale.ja);
+    addTearDown(() => AppLocale.use(AppLocale.en));
     await tester.pumpWidget(
       testApp(
         Scaffold(
@@ -187,16 +190,16 @@ void main() {
     );
     await pumpFrames(tester, 2);
     await _expand(tester);
-    expect(find.text('Translate'), findsOneWidget);
+    expect(find.text(appL10n.chatTranslate), findsOneWidget);
 
-    await tester.tap(find.text('Translate'));
+    await tester.tap(find.text(appL10n.chatTranslate));
     await pumpFrames(tester, 4);
     expect(find.text(_translated), findsOneWidget);
     // 工具栏不在收起手势里:切译文不会把正文收起来。
     expect(_body, findsOneWidget);
     expect(_ticker, findsNothing);
 
-    await tester.tap(find.text('View original'));
+    await tester.tap(find.text(appL10n.chatViewOriginal));
     await pumpFrames(tester, 2);
     expect(find.textContaining('double taps'), findsOneWidget);
     expect(_body, findsOneWidget);
@@ -207,20 +210,20 @@ void main() {
     await tester.pumpWidget(_app(const ThinkingPill(reasoning: '只有一段思考。')));
     await pumpFrames(tester, 2);
 
-    final collapsed = tester.getSemantics(find.text('Thinking')).getSemanticsData();
+    final collapsed = tester.getSemantics(find.text(appL10n.chatThinking)).getSemanticsData();
     expect(collapsed.flagsCollection.isExpanded, ui.Tristate.isFalse);
 
     await _expand(tester);
-    final header = tester.getSemantics(find.text('Thinking')).getSemanticsData();
+    final header = tester.getSemantics(find.text(appL10n.chatThinking)).getSemanticsData();
     expect(header.flagsCollection.isButton, isTrue);
     expect(header.flagsCollection.isExpanded, ui.Tristate.isTrue);
 
-    final bodySemantics = find.byWidgetPredicate((w) => w is Semantics && w.properties.hint == '收起');
+    final bodySemantics = find.byWidgetPredicate((w) => w is Semantics && w.properties.hint == appL10n.commonCollapse);
     expect(bodySemantics, findsOneWidget);
     final data = tester.getSemantics(bodySemantics).getSemanticsData();
     expect(data.flagsCollection.isButton, isTrue);
     expect(data.hasAction(SemanticsAction.tap), isTrue);
-    expect(data.hint, '收起');
+    expect(data.hint, appL10n.commonCollapse);
     handle.dispose();
   });
 

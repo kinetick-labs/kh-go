@@ -160,7 +160,7 @@ void main() {
     await _pump(tester, inventory: _inventory());
     await _reveal(tester, _customEntry());
     expect(_settingsRows(), findsNWidgets(2));
-    expect(find.byWidgetPredicate((w) => w is ListPageRow && w.title == '设置'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is ListPageRow && w.title == 'Settings'), findsOneWidget);
     await _tapCustom(tester);
     final page = tester.widget<PluginSeatPage>(find.byType(PluginSeatPage));
     expect(
@@ -196,7 +196,7 @@ void main() {
         budget: guarded ? const NoIslandBudget() : const OpenIslandBudget(),
       );
       await _reveal(tester, _customEntry());
-      expect(tester.widget<ListPageRow>(_customEntry()).meta, '网页版');
+      expect(tester.widget<ListPageRow>(_customEntry()).meta, 'Web');
       await _tapCustom(tester);
       expect(find.byType(PluginSeatPage), findsNothing);
       expect(find.byType(FakeIsland), findsNothing);
@@ -227,7 +227,7 @@ void main() {
     await _pump(tester, inventory: inventory);
     await _reveal(tester, _settingsRows());
     expect(_settingsRows(), findsOneWidget);
-    expect(tester.widget<ListPageRow>(_settingsRows()).title, '设置');
+    expect(tester.widget<ListPageRow>(_settingsRows()).title, 'Settings');
     expect(tester.widget<ListPageRow>(_settingsRows()).meta, isNull);
     expect(_customEntry(), findsNothing);
     expect(find.byType(PluginSeat), findsNothing);
@@ -240,7 +240,7 @@ void main() {
     await _reveal(tester, _settingsRows());
     expect(_settingsRows(), findsOneWidget);
     expect(tester.widget<PluginSeat>(find.byType(PluginSeat)).slot, Slots.bundleConfig);
-    expect(tester.widget<ListPageRow>(_settingsRows()).meta, '网页版');
+    expect(tester.widget<ListPageRow>(_settingsRows()).meta, 'Web');
     expect(_customEntry(), findsNothing);
     await tester.tap(_settingsRows());
     expect(openedWeb.single.pluginItem, ['混合设置', 'Mixed settings', probe]);

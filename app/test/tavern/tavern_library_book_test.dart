@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:kh_app/tavern/tavern_book_entry.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_library_book_page.dart';
@@ -59,7 +60,7 @@ Future<(PreviewTavern, String)> _openBook(WidgetTester tester, String text, {Str
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: const TavernLorebooksPage(),
       ),
     ),
@@ -197,7 +198,7 @@ void main() {
     final added = ((await _raw(tester, tavern, id))['entries']! as Map)['2'] as Map<String, Object?>;
     expect(added['key'], ['旅店']);
     expect((added['uid'], added['disable'], added['content']), (2, false, '旅店只有三间房。'));
-    expect(find.text('3 条'), findsOneWidget);
+    expect(find.text('3 entries'), findsOneWidget);
   });
 
   testWidgets('a library book kept as a list edits in place; delete asks, then it goes', (tester) async {
@@ -234,6 +235,6 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Delete'));
     await tester.pumpAndSettle();
     expect((await _raw(tester, tavern, id))['entries'], hasLength(1));
-    expect(find.text('1 条'), findsOneWidget);
+    expect(find.text('1 entry'), findsOneWidget);
   });
 }

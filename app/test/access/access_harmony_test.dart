@@ -46,7 +46,7 @@ class _HarmonyBridge extends RuntimeBridge {
   Future<bool?> batteryExempt() => Future.error(PlatformException(code: 'ohos_unsupported'));
 }
 
-final _zh = lookupL10n(AppLocale.en);
+final _ja = lookupL10n(AppLocale.ja);
 final _en = lookupL10n(AppLocale.en);
 
 void main() {
@@ -59,6 +59,7 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
+    AppLocale.use(AppLocale.ja);
     calls.clear();
     answer = (_) async => true;
     messenger.setMockMethodCallHandler(notify, (call) {
@@ -67,6 +68,7 @@ void main() {
     });
   });
   tearDown(() {
+    AppLocale.use(AppLocale.en);
     messenger.setMockMethodCallHandler(notify, null);
     messenger.setMockMethodCallHandler(voice, null);
   });
@@ -135,6 +137,7 @@ void main() {
         goldenApp(
           home: AccessWalk(items: const [AccessItem.notifications], onDone: () {}),
           brightness: Brightness.light,
+          locale: AppLocale.ja,
           overrides: [...accessOverrides(phone), operatingSystemProvider.overrideWithValue(os)],
         ),
       );
@@ -144,12 +147,12 @@ void main() {
 
     testWidgets('on HarmonyOS the dialog answers at once; 重试 goes to settings', (tester) async {
       final phone = await pump(tester, 'ohos');
-      expect(_primaryLabel(tester), 'Turn on');
+      expect(_primaryLabel(tester), _ja.accessTurnOn);
       await tester.tap(find.byKey(_primary));
       await _frames(tester);
       expect(phone.opened, ['notifications']);
-      expect(find.text('Not on yet'), findsOneWidget);
-      expect(_primaryLabel(tester), 'Retry');
+      expect(find.text(_ja.accessNotOnYet), findsOneWidget);
+      expect(_primaryLabel(tester), _ja.commonRetry);
 
       await tester.tap(find.byKey(_primary));
       await _frames(tester);
@@ -161,7 +164,7 @@ void main() {
       phone.answer = (_, r) => readingsWith(r, notifications: true);
       await tester.tap(find.byKey(_primary));
       await _frames(tester);
-      expect(find.text('Active'), findsOneWidget);
+      expect(find.text(_ja.accessStateOn), findsOneWidget);
     });
 
     testWidgets('on Android a settings page: nothing to say until the person is back', (tester) async {
@@ -169,21 +172,21 @@ void main() {
       await tester.tap(find.byKey(_primary));
       await _frames(tester);
       expect(phone.opened, ['notifications']);
-      expect(find.text('Not on yet'), findsNothing);
+      expect(find.text(_ja.accessNotOnYet), findsNothing);
       await awayAndBack(tester);
-      expect(find.text('Not on yet'), findsOneWidget);
+      expect(find.text(_ja.accessNotOnYet), findsOneWidget);
     });
 
     testWidgets('why it asks: on HarmonyOS only while the app runs', (tester) async {
       await pump(tester, 'ohos');
-      expect(find.text(_zh.harmonyNotifyWhy), findsOneWidget);
-      expect(find.text(_zh.accessNotifyWhy), findsNothing);
+      expect(find.text(_ja.harmonyNotifyWhy), findsOneWidget);
+      expect(find.text(_ja.accessNotifyWhy), findsNothing);
     });
 
     testWidgets('why it asks: on Android as ever', (tester) async {
       await pump(tester, 'android');
-      expect(find.text(_zh.accessNotifyWhy), findsOneWidget);
-      expect(find.text(_zh.harmonyNotifyWhy), findsNothing);
+      expect(find.text(_ja.accessNotifyWhy), findsOneWidget);
+      expect(find.text(_ja.harmonyNotifyWhy), findsNothing);
     });
   });
 
@@ -280,6 +283,7 @@ void main() {
         goldenApp(
           home: AccessStepPage(onDone: () {}),
           brightness: Brightness.light,
+          locale: AppLocale.ja,
           overrides: [...accessOverrides(phone), operatingSystemProvider.overrideWithValue(os)],
         ),
       );
@@ -289,31 +293,31 @@ void main() {
 
     testWidgets('on HarmonyOS: three rows, and no model promised', (tester) async {
       await pick(tester, 'ohos', metered: true);
-      expect(find.text(_zh.accessFeatureAlerts), findsOneWidget);
-      expect(find.text(_zh.accessFeatureAlertsNeeds), findsOneWidget);
-      expect(find.text(_zh.systemActionsTitle), findsOneWidget);
-      expect(find.text(_zh.catalogSystemActionsSummary), findsOneWidget);
-      expect(find.text(_zh.accessFeatureVoice), findsOneWidget);
-      expect(find.text(_zh.accessFeatureVoiceNeeds), findsOneWidget);
+      expect(find.text(_ja.accessFeatureAlerts), findsOneWidget);
+      expect(find.text(_ja.accessFeatureAlertsNeeds), findsOneWidget);
+      expect(find.text(_ja.systemActionsTitle), findsOneWidget);
+      expect(find.text(_ja.catalogSystemActionsSummary), findsOneWidget);
+      expect(find.text(_ja.accessFeatureVoice), findsOneWidget);
+      expect(find.text(_ja.accessFeatureVoiceNeeds), findsOneWidget);
       for (final other in [
-        _zh.accessFeatureFiles,
-        _zh.accessFeaturePet,
-        _zh.accessFeaturePhone,
-        _zh.accessFeatureBackground,
+        _ja.accessFeatureFiles,
+        _ja.accessFeaturePet,
+        _ja.accessFeaturePhone,
+        _ja.accessFeatureBackground,
       ]) {
         expect(find.text(other), findsNothing, reason: other);
       }
-      expect(find.text(_zh.accessVoiceModel(voiceModelApproxMb)), findsNothing);
-      expect(find.text(_zh.accessVoiceMetered), findsNothing);
+      expect(find.text(_ja.accessVoiceModel(voiceModelApproxMb)), findsNothing);
+      expect(find.text(_ja.accessVoiceMetered), findsNothing);
     });
 
     testWidgets('on HarmonyOS: 系统操作 shows its disclosure; turned down, the box stays empty', (tester) async {
       await pick(tester, 'ohos');
-      await tester.tap(find.text(_zh.systemActionsTitle));
+      await tester.tap(find.text(_ja.systemActionsTitle));
       await _frames(tester);
       expect(find.byType(PhoneDisclosureSheet), findsOneWidget);
-      expect(find.text(_zh.systemActionsDisclosureNeverBody), findsOneWidget);
-      await tester.tap(find.text(_zh.phoneDisclosureNotNow));
+      expect(find.text(_ja.systemActionsDisclosureNeverBody), findsOneWidget);
+      await tester.tap(find.text(_ja.phoneDisclosureNotNow));
       await _frames(tester);
       expect(tester.widget<FilledButton>(find.byKey(_primary)).onPressed, isNull);
       final prefs = await SharedPreferences.getInstance();
@@ -322,9 +326,9 @@ void main() {
 
     testWidgets('on HarmonyOS: 系统操作 alone asks the phone for nothing, and is on when the step ends', (tester) async {
       final phone = await pick(tester, 'ohos');
-      await tester.tap(find.text(_zh.systemActionsTitle));
+      await tester.tap(find.text(_ja.systemActionsTitle));
       await _frames(tester);
-      await tester.tap(find.text(_zh.phoneDisclosureAgreeEnable));
+      await tester.tap(find.text(_ja.phoneDisclosureAgreeEnable));
       await _frames(tester);
       await tester.tap(find.byKey(_primary));
       await _frames(tester, 12);
@@ -338,27 +342,27 @@ void main() {
 
     testWidgets('on Android: voice still says its download, and never 回复提醒', (tester) async {
       await pick(tester, 'android', metered: true);
-      expect(find.text(_zh.accessVoiceModel(voiceModelApproxMb)), findsOneWidget);
-      expect(find.text(_zh.accessVoiceMetered), findsOneWidget);
-      expect(find.text(_zh.accessFeatureAlerts), findsNothing);
-      expect(find.text(_zh.systemActionsTitle), findsNothing);
-      expect(find.text(_zh.accessFeatureFiles), findsOneWidget);
+      expect(find.text(_ja.accessVoiceModel(voiceModelApproxMb)), findsOneWidget);
+      expect(find.text(_ja.accessVoiceMetered), findsOneWidget);
+      expect(find.text(_ja.accessFeatureAlerts), findsNothing);
+      expect(find.text(_ja.systemActionsTitle), findsNothing);
+      expect(find.text(_ja.accessFeatureFiles), findsOneWidget);
     });
 
     testWidgets('on HarmonyOS: picked, walked, summed up, and nothing set to download', (tester) async {
       final phone = await pick(tester, 'ohos');
-      await tester.tap(find.text(_zh.accessFeatureVoice));
+      await tester.tap(find.text(_ja.accessFeatureVoice));
       await _frames(tester);
-      await tester.tap(find.text(_zh.accessFeatureAlerts));
+      await tester.tap(find.text(_ja.accessFeatureAlerts));
       await _frames(tester);
       await tester.tap(find.byKey(_primary));
       await _frames(tester);
 
       // Microphone, then notifications, each answered by its dialog.
-      expect(find.text(_zh.accessMicTitle), findsOneWidget);
+      expect(find.text(_ja.accessMicTitle), findsOneWidget);
       await tester.tap(find.byKey(_primary));
       await _frames(tester, 12);
-      expect(find.text(_zh.accessNotifyTitle), findsOneWidget);
+      expect(find.text(_ja.accessNotifyTitle), findsOneWidget);
       await tester.tap(find.byKey(_primary));
       await _frames(tester, 12);
       expect(phone.opened, ['mic', 'notifications']);
@@ -372,7 +376,7 @@ void main() {
 
     testWidgets('on Android: the same pick writes the wish and says so', (tester) async {
       await pick(tester, 'android');
-      await tester.tap(find.text(_zh.accessFeatureVoice));
+      await tester.tap(find.text(_ja.accessFeatureVoice));
       await _frames(tester);
       await tester.tap(find.byKey(_primary));
       await _frames(tester);
@@ -391,6 +395,7 @@ void main() {
         goldenApp(
           home: const SystemAccessPage(),
           brightness: Brightness.light,
+          locale: AppLocale.ja,
           overrides: [
             ...accessOverrides(FakeAccessDriver(const AccessReadings(mic: true, notifications: false))),
             operatingSystemProvider.overrideWithValue(os),
@@ -409,14 +414,14 @@ void main() {
         expect(find.byKey(ValueKey('access-section-$other')), findsNothing, reason: other);
       }
       expect(
-        find.descendant(of: find.byKey(const ValueKey('access-item-notifications')), matching: find.text('Off')),
+        find.descendant(of: find.byKey(const ValueKey('access-item-notifications')), matching: find.text(_ja.accessStateOff)),
         findsOneWidget,
       );
       expect(
-        find.descendant(of: find.byKey(const ValueKey('access-item-mic')), matching: find.text('Active')),
+        find.descendant(of: find.byKey(const ValueKey('access-item-mic')), matching: find.text(_ja.accessStateOn)),
         findsOneWidget,
       );
-      expect(find.text('Off'), findsOneWidget);
+      expect(find.text(_ja.accessStateOff), findsOneWidget);
     });
 
     test('the subtitle names the right system', () {
@@ -427,7 +432,7 @@ void main() {
 
     testWidgets('on HarmonyOS the subtitle is its own', (tester) async {
       await page(tester, 'ohos');
-      expect(find.text(_zh.harmonyAccessSubtitle), findsOneWidget);
+      expect(find.text(_ja.harmonyAccessSubtitle), findsOneWidget);
     });
   });
 
@@ -437,6 +442,7 @@ void main() {
         q,
         spots: SettingsIndex.spots,
         features: featureSections,
+        active: _ja,
         en: _en,
         androidFeatures: android,
       ))
@@ -444,13 +450,24 @@ void main() {
     ];
 
     test('by name and by what it has on HarmonyOS', () {
-      for (final q in ['System permissions', 'System permissions', '麦克风', '通知权限', 'Reply alerts']) {
+      for (final q in [
+        _ja.accessPageTitle,
+        _ja.harmonyKwSystemAccess.split(',').first,
+        _ja.accessFeatureAlerts,
+      ]) {
         expect(ids(q, android: false), contains('page:systemAccess'), reason: q);
       }
     });
 
     test('not by what only Android has', () {
-      for (final q in ['Accessibility', '后台弹出界面', '受限制的设置', 'overlay', 'restricted settings']) {
+      for (final q in [
+        _ja.searchKwSystemAccess.split(',').where((word) => word == 'ユーザー補助').single,
+        _ja.searchKwSystemAccess.split(',').where((word) => word == 'バックグラウンドポップアップ').single,
+        _ja.searchKwSystemAccess.split(',').where((word) => word == '制限付き設定').single,
+        _ja.searchKwSystemAccess.split(',').where((word) => word == 'オーバーレイ').single,
+        'overlay',
+        'restricted settings',
+      ]) {
         expect(ids(q, android: false), isNot(contains('page:systemAccess')), reason: q);
         expect(ids(q, android: true), contains('page:systemAccess'), reason: q);
       }

@@ -35,7 +35,7 @@ void main() {
 
   Future<NavigatorState> open(WidgetTester tester, Widget page, List<Override> overrides) async {
     usePhoneView(tester);
-    await tester.pumpWidget(testApp(const Scaffold(body: Text('首页')), overrides: overrides));
+    await tester.pumpWidget(testApp(const Scaffold(body: Text('Home')), overrides: overrides));
     final navigator = tester.state<NavigatorState>(find.byType(Navigator));
     navigator.push(MaterialPageRoute<void>(builder: (_) => page));
     await pumpFrames(tester, 12);
@@ -122,7 +122,7 @@ void main() {
             data: MediaQuery.of(context).copyWith(disableAnimations: false),
             child: HomeShell(
               chatBuilder: (open) => Center(
-                child: TextButton(onPressed: open, child: const Text('打开抽屉')),
+                child: TextButton(onPressed: open, child: const Text('Open drawer')),
               ),
             ),
           ),
@@ -139,7 +139,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.binding.hasScheduledFrame, isFalse);
     expect(find.byType(StatusDot), findsNothing);
-    await tester.tap(find.text('Open 抽屉'));
+    await tester.tap(find.text('Open drawer'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 450));
     final busy = find.byWidgetPredicate((widget) => widget is StatusDot && widget.tone == StatusTone.busy);

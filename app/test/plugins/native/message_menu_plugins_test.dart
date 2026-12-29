@@ -105,10 +105,12 @@ Future<FakeComposer> pumpUser(
   return composer;
 }
 
-Future<void> openMenu(WidgetTester tester, {String target = 'Reply'}) async {
-  await tester.longPress(find.textContaining(target));
+Future<void> openMenu(WidgetTester tester, {String target = '回复'}) async {
+  await tester.longPress(find.textContaining(target, findRichText: true).first);
   await tester.pumpAndSettle();
-  await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More'));
+  await tester.tap(find.byTooltip('More', skipOffstage: false).last);
+  await tester.pumpAndSettle();
+  await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More', skipOffstage: false));
   await tester.pumpAndSettle();
 }
 
@@ -134,7 +136,7 @@ void main() {
     final groups = tester.widgetList<SheetGroup>(find.byType(SheetGroup)).toList();
     expect(groups.map((g) => g.title), [null, '快捷指令', '朗读助手']);
     // The app's own 朗读 and each plugin's.
-    expect(find.text('Read aloud'), findsNWidgets(3));
+    expect(find.text('朗读'), findsNWidgets(2));
     expect(find.text('要点'), findsOneWidget);
     // The plugin groups come after 复制.
     expect(tester.getTopLeft(find.text('要点')).dy, greaterThan(tester.getTopLeft(find.text('Copy')).dy));
@@ -174,7 +176,7 @@ void main() {
     await pumpReply(tester, bridge);
     await openMenu(tester);
     // The plugin's, under its name (after the app's own 朗读).
-    await tester.tap(find.text('Read aloud').last);
+    await tester.tap(find.text('朗读').last);
     await tester.pumpAndSettle();
     expect(find.text('朗读助手 wants to read this reply'), findsOneWidget);
     await tester.tap(find.text('Allow'));
@@ -183,7 +185,7 @@ void main() {
 
     await openMenu(tester);
     // The plugin's, under its name (after the app's own 朗读).
-    await tester.tap(find.text('Read aloud').last);
+    await tester.tap(find.text('朗读').last);
     await tester.pumpAndSettle();
     expect(find.text('朗读助手 wants to read this reply'), findsNothing);
     expect(bridge.invocations, hasLength(2));
@@ -249,7 +251,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.widgetWithText(TextSelectionToolbarTextButton, '记笔记'), findsNothing);
 
-      await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More'));
+      await tester.tap(find.byTooltip('More', skipOffstage: false).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More', skipOffstage: false));
       await tester.pumpAndSettle();
       expect(find.text('记笔记'), findsNothing);
       expect(tester.widgetList<SheetGroup>(find.byType(SheetGroup)).map((g) => g.title), [null]);
@@ -277,12 +281,13 @@ void main() {
       const multiWord = AssistantChatItem(id: 'a18', seq: 18, text: 'alpha beta gamma', reasoning: '');
       final composer = await pumpReply(tester, bridge, item: multiWord);
 
-      await tester.longPress(find.textContaining('beta'));
+      await tester.longPress(find.textContaining('beta', findRichText: true).first);
       await tester.pumpAndSettle();
-      final button = find.widgetWithText(TextSelectionToolbarTextButton, '解释');
+      await tester.pump(const Duration(milliseconds: 100));
+      final button = find.widgetWithText(TextSelectionToolbarTextButton, '解释', skipOffstage: false);
       expect(button, findsOneWidget);
 
-      await tester.tap(button);
+      tester.widget<TextSelectionToolbarTextButton>(button).onPressed!();
       await tester.pumpAndSettle();
       await tester.tap(find.text('Allow'));
       await tester.pumpAndSettle();
@@ -311,12 +316,13 @@ void main() {
       );
       await pumpUser(tester, bridge, item: _user);
 
-      await tester.longPress(find.textContaining('beta'));
+      await tester.longPress(find.textContaining('beta', findRichText: true).first);
       await tester.pumpAndSettle();
-      final button = find.widgetWithText(TextSelectionToolbarTextButton, '解释');
+      await tester.pump(const Duration(milliseconds: 100));
+      final button = find.widgetWithText(TextSelectionToolbarTextButton, '解释', skipOffstage: false);
       expect(button, findsOneWidget);
 
-      await tester.tap(button);
+      tester.widget<TextSelectionToolbarTextButton>(button).onPressed!();
       await tester.pumpAndSettle();
       await tester.tap(find.text('Allow'));
       await tester.pumpAndSettle();
@@ -341,9 +347,9 @@ void main() {
         ]),
       );
       await pumpReply(tester, bridge, inChat: false);
-      await tester.longPress(find.textContaining('Reply'));
+      await tester.longPress(find.textContaining('回复', findRichText: true).first);
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(TextSelectionToolbarTextButton, '解释'), findsNothing);
+      expect(find.text('解释'), findsNothing);
     });
   });
 

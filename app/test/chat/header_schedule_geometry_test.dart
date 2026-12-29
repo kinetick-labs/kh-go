@@ -12,6 +12,7 @@ import 'package:kh_app/state/sessions_state.dart';
 import 'package:kh_app/ui/chat/chat_header.dart';
 import 'package:kh_app/ui/chat/header_schedule.dart';
 import 'package:kh_app/ui/chat/model_sheet.dart';
+import 'package:kh_app/ui/chat/header_schedule_format.dart';
 import 'package:kh_app/ui/common/status_dot.dart';
 import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
@@ -46,7 +47,7 @@ Future<void> _pump(
   required double width,
   required double scale,
   required _Scheduled scheduled,
-  String status = '连接已断开',
+  String status = 'Disconnected',
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = Size(width, 800);
@@ -90,6 +91,10 @@ Rect _rect(WidgetTester tester, String key) => tester.getRect(find.byKey(ValueKe
 /// Where the bar can't keep the title's four characters beside the clock
 /// even with the model chip down to ✦ ⌄: the clock gives way.
 final _clockGoes = {(360.0, 2.0), (390.0, 2.0)};
+
+/// The English status is wider than the old Chinese fixture: at 360 × 1.5 the
+/// clock gives way before the title reaches its four-character floor.
+final _clockGoesEnglish = {(360.0, 1.5)};
 
 /// How many of [text]'s characters are on screen (before the ellipsis).
 int _titleChars(WidgetTester tester, String text) {
@@ -147,8 +152,8 @@ void main() {
         expect(title.left - pill.left, moreOrLessEquals(16, epsilon: 0.5));
 
         final clock = find.byKey(const ValueKey('chat-schedule'));
-        final readOut = find.bySemanticsLabel(RegExp('^自动化任务'));
-        if (_clockGoes.contains((width, scale))) {
+        final readOut = find.bySemanticsLabel(headerScheduleLabel([_task], _now));
+        if (_clockGoes.contains((width, scale)) || _clockGoesEnglish.contains((width, scale))) {
           // Not enough room: the clock gives way, the pill ends in its 16,
           // nothing to tap or read out there.
           expect(clock.hitTestable(), findsNothing);
@@ -196,8 +201,8 @@ void main() {
 
   testWidgets('the model chip makes the room for the clock', (tester) async {
     final scheduled = _Scheduled(false);
-    // The narrowest phone: with real glyphs a 390 bar has room to spare.
-    await _pump(tester, width: 320, scale: 1, scheduled: scheduled);
+    // The narrowest phone: the chip gives its words up for the clock.
+    await _pump(tester, width: 320, scale: 1, scheduled: scheduled, status: 'Offline');
     final plainChip = tester.getRect(find.byType(ModelChip));
     final plainPill = _rect(tester, 'chat-title-pill');
     final menu = _rect(tester, 'chat-menu');
@@ -225,5 +230,30 @@ void main() {
     expect(find.byKey(const ValueKey('chat-schedule')), findsNothing);
     expect(_rect(tester, 'chat-title-pill'), plainPill);
     expect(tester.getRect(find.byType(ModelChip)), plainChip);
+  });
+
+  testWidgets('the default Disconnected status keeps the clock at 320', (tester) async {
+    final scheduled = _Scheduled(false);
+    await _pump(tester, width: 320, scale: 1, scheduled: scheduled);
+    final plainPill = _rect(tester, 'chat-title-pill');
+    final plainText = tester.getRect(find.byType(Column).first);
+    final plainChip = tester.getRect(find.byType(ModelChip));
+    expect(find.byKey(const ValueKey('chat-schedule')), findsNothing);
+
+    scheduled.on = true;
+    ProviderScope.containerOf(tester.element(find.byType(ChatHeader))).invalidate(sessionSchedulesProvider('s1'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('chat-schedule')), findsOneWidget);
+    final pill = _rect(tester, 'chat-title-pill');
+    final text = tester.getRect(find.byType(Column).first);
+    final clock = _rect(tester, 'chat-schedule');
+    // The chip is already compact here; the clock takes the pill's right end
+    // without taking room from the title or status.
+    expect(tester.getRect(find.byType(ModelChip)).width, plainChip.width);
+    expect(pill.width, plainPill.width);
+    expect(text.width, lessThan(plainText.width));
+    expect(clock.right, pill.right);
+    expect(clock.left, text.right);
+    expect(tester.getRect(find.text('Disconnected')).right, lessThanOrEqualTo(clock.left));
   });
 }

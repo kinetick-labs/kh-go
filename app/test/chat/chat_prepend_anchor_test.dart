@@ -46,7 +46,7 @@ ChatState _snapshot({
 ScrollPosition _position(WidgetTester tester) =>
     tester.widget<CustomScrollView>(find.byType(CustomScrollView)).controller!.position;
 
-Finder _reading(_Head head) => find.text(head == _Head.assistant ? 'Opening text' : 'Issues', findRichText: true);
+Finder _reading(_Head head) => find.text(head == _Head.assistant ? 'Opening text' : '问题', findRichText: true);
 
 Future<FakeChatController> _open(
   WidgetTester tester, {
@@ -216,7 +216,7 @@ void main() {
             expect(harness.controllers['s1']!.loadOlderCalls, greaterThan(0));
             final reading = reasoningHead
                 ? find.textContaining('Current process reasoning', findRichText: true)
-                : find.text('Issues', findRichText: true);
+                : find.text('问题', findRichText: true);
             final before = _visibleTop(tester, reading);
 
             transcript.prependHistory(

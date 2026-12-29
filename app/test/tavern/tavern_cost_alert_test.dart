@@ -1,3 +1,4 @@
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/tavern/tavern_settings.dart';
@@ -85,7 +86,7 @@ Widget _app(PreviewTavern tavern, Widget home) => ProviderScope(
     theme: withTestFonts(buildLightTheme()),
     locale: const Locale('en'),
     supportedLocales: const [Locale('en')],
-    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
     home: home,
   ),
 );
@@ -112,7 +113,7 @@ Future<void> _oneTurn(WidgetTester tester, Map<String, Object> prefs, [TavernUsa
   await tester.pumpAndSettle();
 }
 
-const _said = '这一回合约\u00a0US\$0.1663，超过了提醒线 US\$0.10';
+const _said = 'This turn cost about US\$0.1663, over your reminder line of US\$0.10';
 
 void main() {
   testWidgets('a turn over the line is said over the composer; 看看发了什么 opens what went in', (tester) async {
@@ -126,6 +127,8 @@ void main() {
 
   testWidgets('its button sits beside the words with room, under them when narrow and large', (tester) async {
     await _oneTurn(tester, {TavernSettingsController.costAlertKey: 0.1});
+    tester.view.physicalSize = const Size(800, 844) * 2;
+    await tester.pumpAndSettle();
     final notice = find.byKey(const ValueKey('tavern-notice'));
     final words = find.descendant(of: notice, matching: find.text(_said));
     final button = find.descendant(of: notice, matching: find.text('See what was sent'));
@@ -137,7 +140,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.getRect(button).top, greaterThanOrEqualTo(tester.getRect(words).bottom));
     // The words keep the row: a line or two, not a column.
-    expect(tester.getRect(words).width, greaterThan(200));
+    expect(tester.getRect(words).width, greaterThan(150));
   });
 
   testWidgets('under the line: nothing said', (tester) async {

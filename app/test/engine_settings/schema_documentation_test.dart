@@ -34,7 +34,7 @@ void main() {
   test('headings name the place in words, never the raw schema path', () {
     const voice = 'goodandready-dsh-voice-0.9.42';
     expect(heading(voice, r'$.hotkey'), 'Hotkey');
-    expect(heading(voice, r'$.dictation.chain[].provider'), 'Dictation › Chain › 每一项 › ${appL10n.engineFieldService}');
+    expect(heading(voice, r'$.dictation.chain[].provider'), 'Dictation › Chain › Each item › ${appL10n.engineFieldService}');
     final all = [
       for (final fixture in [voice, 'schemastery-description'])
         ...schemaDocumentation(SchemaNode.fromJson(catalogFixture(fixture)), 'en'),
@@ -48,8 +48,8 @@ void main() {
   test('documentation toolbar title follows the generated app locale', () {
     AppLocale.use(AppLocale.en);
     expect(schemaDocumentationLabel, 'Field descriptions');
-    AppLocale.use(AppLocale.en);
-    expect(schemaDocumentationLabel, '字段说明');
+    AppLocale.use(AppLocale.ja);
+    expect(schemaDocumentationLabel, 'フィールド説明');
   });
 
   test('a row reads a Markdown description as plain text; the sheet keeps the Markdown', () {
@@ -59,9 +59,9 @@ void main() {
     expect(plainSchemaText('2 * 3 = 6, a_b_c'), '2 * 3 = 6, a_b_c');
     final hotkey = SchemaNode.fromJson(catalogFixture('schemastery-description')).dict['hotkey']!;
     // Its first sentence names the field; the list under it is the hint.
-    expect(labelFor('hotkey', hotkey, const FieldCopy()), '按住快捷键开始录音');
-    expect(hintFor(hotkey, const FieldCopy()), '松开后发送。');
-    expect(hintFor(hotkey, const FieldCopy(label: '快捷键')), '按住快捷键开始录音。');
+    expect(labelFor('hotkey', hotkey, const FieldCopy()), 'Hotkey');
+    expect(hintFor(hotkey, const FieldCopy()), 'Hold the shortcut to record.');
+    expect(hintFor(hotkey, const FieldCopy(label: '快捷键')), 'Hold the shortcut to record.');
   });
 
   test('raw nested intersect and transform documentation keeps every visible structural layer', () {

@@ -161,14 +161,22 @@ Future<void> _openSheet(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 600));
 }
 
+Widget _goldenPage() => Builder(
+  builder: (context) => Localizations.override(
+    context: context,
+    locale: AppLocale.en,
+    child: const _AboutPage(),
+  ),
+);
+
 void main() {
   setUp(() => AppLocale.use(AppLocale.en));
   // Settings → About with a new version waiting.
-  goldenBoth('settings_about_update', () => const _AboutPage(), overrides: () => _overrides(FakeUpdate(_offer())));
+  goldenBoth('settings_about_update', _goldenPage, overrides: () => _overrides(FakeUpdate(_offer())));
 
   goldenBoth(
     'update_sheet',
-    () => const _AboutPage(),
+    _goldenPage,
     overrides: () => _overrides(FakeUpdate(_offer())),
     before: (tester) async {
       await _openSheet(tester);
@@ -178,7 +186,7 @@ void main() {
   // Public builds: Later / Go to Star / Update now.
   goldenBoth(
     'update_sheet_star',
-    () => const _AboutPage(),
+    _goldenPage,
     overrides: () => [
       ..._overrides(FakeUpdate(_offer())),
       starPromptGateProvider.overrideWithValue(true),
@@ -191,7 +199,7 @@ void main() {
 
   goldenBoth(
     'update_sheet_downloading',
-    () => const _AboutPage(),
+    _goldenPage,
     overrides: () => _overrides(
       FakeUpdate(_offer(task: UpdateTaskPhase.downloading, received: 81 * 1024 * 1024 + 300000, source: 'ghfast.top')),
     ),
@@ -202,7 +210,7 @@ void main() {
 
   goldenBoth(
     'update_sheet_signature',
-    () => const _AboutPage(),
+    _goldenPage,
     overrides: () => _overrides(FakeUpdate(_offer(task: UpdateTaskPhase.failed, problem: UpdateProblem.signature))),
     before: (tester) async {
       await _openSheet(tester);

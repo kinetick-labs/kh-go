@@ -193,7 +193,7 @@ void main() {
       final failure = _failure(rig);
       expect(failure.kind, PluginConfigFailureKind.reloadFailed);
       expect(failure.settled, isTrue);
-      expect(failure.message, '已恢复原设置');
+      expect(failure.message, 'Previous settings restored');
       expect(_state(rig).hasDraft(_ns), isTrue);
       expect(rig.host.entries[_ns]!.user, isEmpty);
       expect(await rig.controller.retry(_ns), isTrue);
@@ -205,7 +205,7 @@ void main() {
       final rig = await refused(BridgeOutcome.recoveryFailed);
       final failure = _failure(rig);
       expect(failure.settled, isFalse);
-      expect(failure.message, '没能生效，原设置也没能恢复');
+      expect(failure.message, 'Didn\'t take effect, and the previous settings couldn\'t be restored');
       expect(rig.host.entries[_ns]!.user, {'threads': 4});
       expect(await rig.controller.rollback(_ns), isTrue);
       expect((rig.host.writes().last! as Map)['ops'], [
@@ -251,9 +251,9 @@ void main() {
     });
 
     for (final (outcome, kind, message) in [
-      (BridgeOutcome.overridden, PluginConfigFailureKind.rejected, '由配置文件固定'),
-      (BridgeOutcome.invalidOperation, PluginConfigFailureKind.rejected, '这项改动无法应用'),
-      (BridgeOutcome.hostUnavailable, PluginConfigFailureKind.unreachable, '没能连上引擎'),
+      (BridgeOutcome.overridden, PluginConfigFailureKind.rejected, 'Set by configuration file'),
+      (BridgeOutcome.invalidOperation, PluginConfigFailureKind.rejected, 'This change can\'t be applied'),
+      (BridgeOutcome.hostUnavailable, PluginConfigFailureKind.unreachable, 'Can’t reach the engine'),
     ]) {
       test('${outcome.status} ${outcome.code}: nothing written, said in words', () async {
         final rig = await refused(outcome);
@@ -276,7 +276,7 @@ void main() {
         ..invalidPath = ['threads'];
       await rig.controller.save(_ns);
       expect(_failure(rig).path, ['threads']);
-      expect(_state(rig).settingsFor(_ns).errorOf(_threads), '值不合法');
+      expect(_state(rig).settingsFor(_ns).errorOf(_threads), 'Invalid value');
     });
 
     test('404 entry-unavailable: gone after a re-read, edits with it', () async {
@@ -286,7 +286,7 @@ void main() {
       rig.host.entries.remove(_ns);
       expect(await rig.controller.save(_ns), isFalse);
       expect(_failure(rig).kind, PluginConfigFailureKind.gone);
-      expect(_failure(rig).message, '插件已不在运行，已刷新');
+      expect(_failure(rig).message, 'The plugin is no longer running. Refreshed.');
       await rig.controller.refresh();
       expect(_state(rig)[_ns], isNull);
       expect(_state(rig).entries.containsKey(_ns), isFalse);
@@ -300,7 +300,7 @@ void main() {
       rig.host.next = BridgeOutcome.lostAfterWrite;
       expect(await rig.controller.save(_ns), isFalse);
       expect(_failure(rig).kind, PluginConfigFailureKind.unknown);
-      expect(_failure(rig).message, '连接中断，已重新读取');
+      expect(_failure(rig).message, 'Connection lost. Settings reloaded.');
       // The write reached the Host (and landed) before its answer was lost.
       await _until(() => rig.host.writes().length == 1, what: 'the write at the Host');
       expect(await rig.controller.retry(_ns), isTrue);
@@ -354,7 +354,7 @@ void main() {
       expect(shown.secretConfigured(token), isTrue, reason: 'its presence is still a fact');
       await expectLater(
         rig.controller.setSecret(token, 'tok'),
-        throwsA(isA<EngineSettingsFailure>().having((e) => e.message, 'message', '需插件适配后设置')),
+        throwsA(isA<EngineSettingsFailure>().having((e) => e.message, 'message', 'Needs plugin support')),
       );
       expect(rig.host.writes(), isEmpty);
     });

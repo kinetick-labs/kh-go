@@ -139,16 +139,16 @@ void main() {
       expect(find.text('2 turns · In progress'), findsOneWidget);
       expect(find.text('Files changed'), findsOneWidget);
       // No subagent was ever called: no such tab.
-      expect(find.text('Subagent'), findsNothing);
+      expect(find.text('Subagents'), findsNothing);
       // Newest turn first and open; the older one is collapsed.
-      expect(find.text('Round 2'), findsOneWidget);
+      expect(find.text('Turn 2'), findsOneWidget);
       await tester.scrollUntilVisible(
-        find.text('Round 1'),
+        find.text('Turn 1'),
         200,
         scrollable: find.descendant(of: find.byType(TrajectoryTab), matching: find.byType(Scrollable)).first,
       );
-      expect(find.text('Round 1'), findsOneWidget);
-      expect(find.text('working'), findsOneWidget);
+      expect(find.text('Turn 1'), findsOneWidget);
+      expect(find.text('In progress'), findsOneWidget);
 
       await tester.tap(find.text('Progress'));
       await pumpFrames(tester, 8);
@@ -157,9 +157,9 @@ void main() {
 
       // A screen reader's tap switches too (#157).
       final semantics = tester.ensureSemantics();
-      tester.semantics.tap(find.semantics.byLabel('轨迹'));
+      tester.semantics.tap(find.semantics.byLabel('Trajectory'));
       await pumpFrames(tester, 8);
-      expect(find.text('Round 2'), findsOneWidget);
+      expect(find.text('Turn 2'), findsOneWidget);
       semantics.dispose();
     });
 
@@ -176,12 +176,12 @@ void main() {
       await tester.tap(find.text('修复登录重复提交'));
       await pumpFrames(tester, 8);
       await tester.scrollUntilVisible(
-        find.text('Round 1'),
+        find.text('Turn 1'),
         200,
         scrollable: find.descendant(of: find.byType(TrajectoryTab), matching: find.byType(Scrollable)).first,
       );
 
-      await tester.tap(find.text('Round 1'));
+      await tester.tap(find.text('Turn 1'));
       await pumpFrames(tester, 10);
 
       expect(find.byType(SessionDetailPage), findsNothing);
@@ -191,7 +191,7 @@ void main() {
 
     testWidgets('a turn card\'s chevron strip opens its steps instead', (tester) async {
       await _pumpPage(tester, finished: true);
-      final collapsed = find.text('Round 1');
+      final collapsed = find.text('Turn 1');
       await tester.scrollUntilVisible(
         collapsed,
         200,
@@ -226,8 +226,8 @@ void main() {
       expect(find.text('Jobs'), findsNothing);
       jobs.add([const JobInfo(id: 'j1', kind: 'bash', label: 'npm run dev', status: 'running')]);
       await pumpFrames(tester, 6);
-      expect(find.text('Background jobs'), findsOneWidget, reason: 'the head counts the running job');
-      await tester.tap(find.text('Jobs'));
+      expect(find.text('Jobs'), findsNWidgets(2), reason: 'the head counts the running job');
+      await tester.tap(find.text('Jobs').last);
       await pumpFrames(tester, 8);
       expect(find.byType(JobsTab), findsOneWidget);
       expect(find.text('npm run dev'), findsOneWidget);
@@ -251,7 +251,7 @@ void main() {
     testWidgets('changes: one row per file across turns → change page', (tester) async {
       await _pumpPage(tester, tab: SessionTab.changes);
       expect(find.text('Changed 3 files'), findsOneWidget);
-      expect(find.textContaining('Round 2'), findsOneWidget);
+      expect(find.textContaining('Turn 2'), findsOneWidget);
       await tester.tap(find.text('README.md'));
       await pumpFrames(tester, 8);
       expect(find.byType(ChangeDiffPage), findsOneWidget);

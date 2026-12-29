@@ -2,6 +2,7 @@
 
 import 'dart:io';
 
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/share_code/profile_export.dart';
 import 'package:kh_app/share_code/share_codec.dart';
 import 'package:kh_app/share_code/share_link.dart';
@@ -13,7 +14,7 @@ import 'package:kh_app/ui/share_code/plugin_share_sheet.dart';
 import 'package:kh_app/ui/share_code/profile_share_sheet.dart';
 import 'package:kh_app/ui/share_code/share_code_host.dart';
 import 'package:kh_app/ui/share_code/share_code_widgets.dart';
-import 'package:kh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -141,7 +142,7 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('share-code-gist-token')), 'bad');
     await tester.tap(find.byKey(const ValueKey('share-code-gist-make')));
     await _settle(tester);
-    expect(find.text('GitHub 令牌无效或没有 Gist 权限'), findsOneWidget);
+    expect(find.text(appL10n.pluginsGistTokenInvalid), findsOneWidget);
 
     await tester.enterText(find.byKey(const ValueKey('share-code-gist-token')), 'good');
     await tester.tap(find.byKey(const ValueKey('share-code-gist-make')));

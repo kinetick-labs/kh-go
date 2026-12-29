@@ -88,7 +88,7 @@ void main() {
     await settle(tester);
     expect(world.preferences.writes, 1);
     expect(world.client.pages, hasLength(1));
-    expect(find.text('小猫'), findsOneWidget);
+    expect(find.text('Cat'), findsOneWidget);
   });
 
   testWidgets('同意了但没能记在本机：照样读列表，并说明下次可能再问', (tester) async {
@@ -137,7 +137,7 @@ void main() {
     await _open(tester, world);
 
     expect(find.byType(WorkshopSubmissionRow), findsNWidgets(3));
-    expect(find.text('小猫'), findsNWidgets(3));
+    expect(find.text('Cat'), findsNWidgets(3));
     expect(find.text('${zh.workshopKindPet} · 1.0.0'), findsNWidgets(3));
     final chips = tester.widgetList<StatusChip>(find.byType(StatusChip)).map((chip) => chip.label).toList();
     expect(chips, [zh.workshopMineStatusPending, zh.workshopMineStatusRejected, zh.workshopMineStatusWithdrawn]);
@@ -284,7 +284,7 @@ void main() {
     );
     await settle(tester, 4);
     expect(find.byType(WorkshopSubmissionRow), findsNothing);
-    expect(find.text('小猫'), findsNothing);
+    expect(find.text('Cat'), findsNothing);
 
     next.complete(WorkshopSubmissionPage([personalRow(id: personalSecondId, userId: 43)], null));
     await settle(tester);
@@ -406,7 +406,7 @@ void main() {
       await tester.tap(find.text(zh.commonContinue));
       await settle(tester);
       expect(find.text(zh.workshopMineWithdrawConfirmTitle), findsOneWidget);
-      expect(find.text(zh.workshopMineWithdrawConfirmMessage('小猫')), findsOneWidget);
+      expect(find.text(zh.workshopMineWithdrawConfirmMessage('Cat')), findsOneWidget);
       expect(world.client.withdrawals, isEmpty);
 
       await tester.tap(find.text(zh.commonCancel).last);
@@ -556,7 +556,7 @@ void main() {
       );
       await settle(tester);
       expect(find.text(zh.workshopMineAccountChanged), findsOneWidget);
-      expect(find.text('小猫'), findsNothing);
+      expect(find.text('Cat'), findsNothing);
       expect(find.text(zh.workshopMineWithdraw), findsNothing);
     });
   });

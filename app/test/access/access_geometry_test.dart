@@ -29,6 +29,8 @@ import '../shell/golden_harness.dart';
 import '../support/test_fonts.dart';
 import 'support.dart';
 
+final _ja = lookupL10n(AppLocale.ja);
+
 Future<void> _pump(
   WidgetTester tester,
   Widget home,
@@ -37,7 +39,7 @@ Future<void> _pump(
   double scale = 1,
   bool english = false,
 }) async {
-  if (english) AppLocale.use(AppLocale.en);
+  AppLocale.use(english ? AppLocale.en : AppLocale.ja);
   addTearDown(() => AppLocale.use(AppLocale.en));
   tester.view.devicePixelRatio = 2;
   tester.view.physicalSize = size * 2;
@@ -56,7 +58,7 @@ Future<void> _pump(
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: withTestFonts(buildLightTheme()),
-        locale: english ? AppLocale.en : AppLocale.en,
+        locale: english ? AppLocale.en : AppLocale.ja,
         supportedLocales: AppLocale.supported,
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         builder: (context, child) => MediaQuery(
@@ -184,12 +186,12 @@ void main() {
       for (var i = 0; i < 6; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-      expect(find.text('Not on yet'), findsOneWidget);
+      expect(find.text(_ja.accessNotOnYet), findsOneWidget);
       expect(tester.getRect(find.byKey(const ValueKey('access-primary'))), before);
       // In line with the title and the tile, not centred.
       final tile = tester.getRect(find.byKey(const ValueKey('access-tile')));
-      expect(tester.getRect(find.text('Not on yet')).left, moreOrLessEquals(tile.left, epsilon: 0.01));
-      expect(tester.getRect(find.text('Allow background running')).left, moreOrLessEquals(tile.left, epsilon: 0.01));
+      expect(tester.getRect(find.text(_ja.accessNotOnYet)).left, moreOrLessEquals(tile.left, epsilon: 0.01));
+      expect(tester.getRect(find.text(_ja.accessBatteryTitle)).left, moreOrLessEquals(tile.left, epsilon: 0.01));
     });
   });
 
@@ -218,15 +220,15 @@ void main() {
       'settings': (() => const SystemAccessPage(), offPhone, null),
     };
     for (final MapEntry(key: name, value: (home, readings, before)) in screens.entries) {
-      for (final (english, scale) in [(false, 1.3), (false, 2.0), (true, 1.3), (true, 2.0)]) {
-        testWidgets('$name (${english ? 'en' : 'zh'}, ×$scale)', (tester) async {
+      for (final (locale, scale) in [(AppLocale.ja, 1.3), (AppLocale.ja, 2.0), (AppLocale.en, 1.3), (AppLocale.en, 2.0)]) {
+        testWidgets('$name (${locale.languageCode}, ×$scale)', (tester) async {
           await _pump(
             tester,
             home(),
             FakeAccessDriver(readings, answer: (_, r) => r),
             size: const Size(320, 640),
             scale: scale,
-            english: english,
+            english: locale == AppLocale.en,
           );
           if (before != null) await before(tester);
           expect(tester.takeException(), isNull);

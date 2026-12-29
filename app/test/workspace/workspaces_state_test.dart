@@ -297,7 +297,7 @@ void main() {
       final ws = [_w('1', 'a'), _w('2', 'b'), _w('3', 'c'), _w('4', 'd'), _w('5', 'e')];
       const prefs = WorkspacePrefs(loaded: true, pinned: ['4'], groups: {'3': '个人', '1': '工作', '5': '工作', '4': '工作'});
       final sections = workspaceSections(ws, prefs);
-      expect([for (final s in sections) s.title], ['置顶', '工作', '个人', '其他']);
+      expect([for (final s in sections) s.title], ['Pin', '工作', '个人', 'Other']);
       expect([for (final s in sections) s.items.map((w) => w.title).join()], ['d', 'ae', 'c', 'b']);
       // No pins or groups: one untitled block.
       final plain = workspaceSections(ws, const WorkspacePrefs(loaded: true));
@@ -309,13 +309,13 @@ void main() {
   group('text', () {
     test('titles: stored, the first-use default, else the folder', () {
       expect(workspaceTitle(_w('1', 'dsh-app')), 'dsh-app');
-      expect(workspaceTitle(_w('1', 'default-workspace')), '默认工作区');
+      expect(workspaceTitle(_w('1', 'default-workspace')), 'Default workspace');
       expect(workspaceTitle(_w('1', '', path: '/srv/site')), 'site');
     });
 
     test('paths: phone storage, home, elsewhere', () {
-      expect(displayPath('/sdcard', local: true), '手机存储');
-      expect(displayPath('/sdcard/Documents/notes', local: true), '手机存储/Documents/notes');
+      expect(displayPath('/sdcard', local: true), 'Phone storage');
+      expect(displayPath('/sdcard/Documents/notes', local: true), 'Phone storage/Documents/notes');
       expect(displayPath('/root', local: true), '~');
       expect(displayPath('/root/workspace', local: true), '~/workspace');
       expect(displayPath('/rootfs', local: true), '/rootfs');
@@ -344,20 +344,20 @@ void main() {
         );
       }
 
-      expect([for (final c in displayCrumbs(level('/sdcard/Download'), local: true)) c.label], ['手机存储', 'Download']);
-      expect([for (final c in displayCrumbs(level('/root/code'), local: true)) c.label], ['主目录', 'code']);
-      expect([for (final c in displayCrumbs(level('/srv/www'), local: true)) c.label], ['根目录', 'srv', 'www']);
-      expect([for (final c in displayCrumbs(level('/sdcard/x'), local: false)) c.label], ['根目录', 'sdcard', 'x']);
-      expect(levelTitle(level('/root'), local: true), '主目录');
+      expect([for (final c in displayCrumbs(level('/sdcard/Download'), local: true)) c.label], ['Phone storage', 'Download']);
+      expect([for (final c in displayCrumbs(level('/root/code'), local: true)) c.label], ['Home', 'code']);
+      expect([for (final c in displayCrumbs(level('/srv/www'), local: true)) c.label], ['Root', 'srv', 'www']);
+      expect([for (final c in displayCrumbs(level('/sdcard/x'), local: false)) c.label], ['Root', 'sdcard', 'x']);
+      expect(levelTitle(level('/root'), local: true), 'Home');
     });
 
     test('errors are one short line', () {
-      expect(workspaceErrorText(const DshRemoteException(WorkspaceErrors.nameConflict, 'x')), '已有同名的工作区');
-      expect(workspaceErrorText(const DshRemoteException(WorkspaceErrors.exists, 'x')), '已经有同名的文件夹');
-      expect(workspaceErrorText(const DshRemoteException('ALREADY_EXISTS', 'x')), '已经有同名的文件夹');
-      expect(workspaceErrorText(const DshRemoteException('DIRECTORY_CREATE_FAILED', 'x')), '没能新建文件夹');
-      expect(workspaceErrorText(const DshTransportException('down')), '没能连上引擎');
-      expect(workspaceErrorText(StateError('x'), fallback: '没能添加工作区'), '没能添加工作区');
+      expect(workspaceErrorText(const DshRemoteException(WorkspaceErrors.nameConflict, 'x')), 'A workspace with this name already exists');
+      expect(workspaceErrorText(const DshRemoteException(WorkspaceErrors.exists, 'x')), 'A folder with this name already exists');
+      expect(workspaceErrorText(const DshRemoteException('ALREADY_EXISTS', 'x')), 'A folder with this name already exists');
+      expect(workspaceErrorText(const DshRemoteException('DIRECTORY_CREATE_FAILED', 'x')), 'Couldn’t create folder');
+      expect(workspaceErrorText(const DshTransportException('down')), 'Can’t reach the engine');
+      expect(workspaceErrorText(StateError('x'), fallback: 'Couldn’t add workspace'), 'Couldn’t add workspace');
     });
   });
 

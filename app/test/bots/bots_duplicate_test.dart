@@ -90,7 +90,7 @@ void main() {
     final old = fake();
     await open(t, old, fake());
     await start(t);
-    expect(find.textContaining('先发送一句问候'), findsOneWidget);
+    expect(find.textContaining('opens with a greeting'), findsOneWidget);
     expect(old.endpoints, isNot(contains('duplicate-bot')));
     await t.tap(find.text('Cancel'));
     await frames(t);

@@ -473,7 +473,7 @@ void main() {
       await tester.pump();
       expect(find.text('贪吃蛇'), findsOneWidget);
       expect(find.textContaining('Writing'), findsOneWidget);
-      expect(find.textContaining('3 行'), findsOneWidget);
+      expect(find.textContaining('3 lines'), findsOneWidget);
       expect(find.byType(DshAppGhost), findsOneWidget);
       expect(find.byType(CodeBlock), findsNothing);
       // No title yet: the generic name.
@@ -655,8 +655,8 @@ void main() {
         await settle(tester);
         await tester.tap(find.text('Ask AI to fix'));
         await settle(tester);
-        expect(sent.single, contains('网页 “贪吃蛇”'));
-        expect(sent.single, contains('完整的 HTML'));
+        expect(sent.single, contains('The page “贪吃蛇” hit errors:'));
+        expect(sent.single, contains('Please fix them and give the complete HTML again.'));
         expect(sent.single, isNot(contains('dsh-app')));
       });
 
@@ -697,7 +697,7 @@ void main() {
         expect(find.byType(AlertDialog), findsNothing);
         expect(await app.navigate('https://example.com/docs'), NavigationDecision.prevent);
         await settle(tester);
-        expect(find.text('Open example.com in your browser?'), findsOneWidget);
+        expect(find.text('Open example.com in the browser?'), findsOneWidget);
         await tester.tap(find.text('Cancel'));
         await settle(tester);
         expect(find.byType(AlertDialog), findsNothing);

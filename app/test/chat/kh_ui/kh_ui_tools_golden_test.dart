@@ -81,7 +81,7 @@ void main() {
           ),
         );
         await tester.pump(const Duration(milliseconds: 600));
-        await tester.tap(find.text('Started '));
+        await tester.tap(find.text('Start'));
         now = now.add(const Duration(minutes: 8, seconds: 20));
         await tester.pump(const Duration(milliseconds: 100));
         await tester.tap(find.text('Pause'));

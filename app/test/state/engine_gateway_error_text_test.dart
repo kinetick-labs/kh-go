@@ -7,8 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  const serviceReason = '引擎服务未就绪，请查看日志或导出诊断包';
-  const operationReason = '引擎暂无法执行此操作，请查看日志';
+  final serviceReason = appL10n.stateEngineServiceUnavailable;
+  final operationReason = appL10n.stateEngineOperationUnavailable;
   const privateMessage = 'expected number >= private-key read-only no longer /private/profile';
 
   setUp(() {
@@ -27,7 +27,7 @@ void main() {
       'details': {'endpoint': 'session/create'},
     });
     expect(engineErrorReason(error), serviceReason);
-    expect(chatErrorText(error, action: '新建对话失败'), '新建对话失败：$serviceReason');
+    expect(chatErrorText(error, action: '新建对话失败'), appL10n.stateActionReason('新建对话失败', serviceReason));
     expect(describeSettingsError(error), serviceReason);
   });
 
@@ -39,7 +39,7 @@ void main() {
     test('$code takes precedence over private settings message guesses', () {
       final error = DshRemoteException(code, privateMessage, {'token': 'test-secret'});
       expect(engineErrorReason(error), serviceReason);
-      expect(chatErrorText(error, action: '提交失败'), '提交失败：$serviceReason');
+      expect(chatErrorText(error, action: '提交失败'), appL10n.stateActionReason('提交失败', serviceReason));
       expect(describeSettingsError(error), serviceReason);
       expect(describeSettingsError(error), isNot(contains('private-key')));
       expect(describeSettingsError(error), isNot(contains('test-secret')));
@@ -54,7 +54,7 @@ void main() {
     test('$code does not guess the engine version or a transient network failure', () {
       final error = DshRemoteException(code, privateMessage);
       expect(engineErrorReason(error), operationReason);
-      expect(chatErrorText(error, action: '提交失败'), '提交失败：$operationReason');
+      expect(chatErrorText(error, action: '提交失败'), appL10n.stateActionReason('提交失败', operationReason));
       expect(describeSettingsError(error), operationReason);
     });
   }

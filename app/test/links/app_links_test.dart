@@ -1,4 +1,5 @@
 import 'package:kh_app/links/app_links.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -149,7 +150,7 @@ void main() {
       await tester.pump(const Duration(seconds: 3));
       expect(h.toasts, isEmpty);
       await tester.pump(const Duration(seconds: 2));
-      expect(h.toasts, ['无法打开这个链接']);
+      expect(h.toasts, [appL10n.stateLinkOpenFailed]);
 
       h.links.add(Uri.parse('dshgo://nobody/again'));
       h.links.add(Uri.parse('mailto:a@b.c'));
@@ -178,7 +179,12 @@ void main() {
       // The unknown file type waits out the grace window (real time since attach is ~0 here).
       await tester.pump(const Duration(seconds: 5));
       expect(files, ['Team.dshgo']);
-      expect(h.toasts, ['无法打开这个文件', '无法打开这个链接', '无法打开这个链接', '无法打开这个文件']);
+      expect(h.toasts, [
+        appL10n.stateFileOpenFailed,
+        appL10n.stateLinkOpenFailed,
+        appL10n.stateLinkOpenFailed,
+        appL10n.stateFileOpenFailed,
+      ]);
 
       off();
       h.toasts.clear();

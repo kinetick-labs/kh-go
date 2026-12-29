@@ -168,7 +168,7 @@ void main() {
       rig.sessionReady = gate != 'sessionReady';
       rig.busy = gate == 'busy';
       await rig.pump(tester);
-      final send = find.byWidgetPredicate((w) => w is Semantics && w.properties.label == '发送');
+      final send = find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'Send');
       expect(tester.widget<Semantics>(send).properties.enabled, isFalse);
     }
     rig.connected = rig.sessionReady = true;

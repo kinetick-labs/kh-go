@@ -35,9 +35,8 @@ import '../shell/golden_harness.dart';
 
 /// The bundled guide pages, as a map (tests don't read the asset bundle).
 Future<String> _pages(String asset) async => switch (asset) {
-  'assets/skills/dsh-go-guide/zh-04-phone-control.md' => '# 手机操控\n让 DSH 看屏幕。',
   'assets/skills/dsh-go-guide/en-04-phone-control.md' => '# Phone control\nLet DSH read the screen.',
-  'assets/skills/dsh-go-guide/zh-03-engine-hosts.md' => '# 本机引擎与远程主机',
+  'assets/skills/dsh-go-guide/en-03-engine-hosts.md' => '# Engine and remote hosts',
   _ => throw StateError('no asset $asset'),
 };
 
@@ -56,18 +55,21 @@ void main() {
 
     test("this phone's engine: the skill's /name and the question", () async {
       final request = await askAiRequest(AskAiTopic.phoneControl, route: GuideRoute.skill, read: _pages);
-      expect(request.text, '/dsh-go-guide 手机操控是怎么工作的？有什么风险？');
+      expect(request.text, '/dsh-go-guide How does phone control work, and what are the risks?');
       expect(request.attachments, isEmpty);
       expect(request.note, isNull);
     });
 
     test('a remote host that takes files: the matching guide page rides along', () async {
       final request = await askAiRequest(AskAiTopic.phoneControl, route: GuideRoute.attachment, read: _pages);
-      expect(request.text, '关于 KH Go App：手机操控是怎么工作的？有什么风险？\n请按附件里的使用说明回答。');
+      expect(
+        request.text,
+        'About the KH Go app: How does phone control work, and what are the risks?\nPlease answer from the attached guide.',
+      );
       final file = request.attachments.single;
       expect(file.name, 'dsh-go-guide-phone-control.md');
       expect(file.isImage, isFalse);
-      expect(utf8.decode(file.bytes), '# 手机操控\n让 DSH 看屏幕。');
+      expect(utf8.decode(file.bytes), '# Phone control\nLet DSH read the screen.');
       expect(request.note, isNull);
     });
 
@@ -88,7 +90,7 @@ void main() {
       ]) {
         expect(request.text, startsWith('About the KH Go app:'));
         expect(request.attachments, isEmpty);
-        expect(request.note, '这台主机没有 KH Go 使用说明，回答可能不准确');
+        expect(request.note, 'This host doesn’t have the KH Go guide, so answers may be off');
       }
     });
 
@@ -131,13 +133,13 @@ void main() {
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => AppPage.list(
-                        title: '远程主机',
+                        title: 'Remote host',
                         actions: const [AskAiButton(AskAiTopic.remote)],
                         children: const [SizedBox(height: 400)],
                       ),
                     ),
                   ),
-                  child: const Text('进入'),
+                  child: const Text('Open'),
                 ),
               ),
             ),
@@ -166,7 +168,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(AppPage), findsNothing, reason: 'back at the chat');
       final request = _container(tester).read(composeInboxProvider).single;
-      expect(request.text, startsWith('About the KH Go app: 怎么连接自己的电脑或服务器？'));
+      expect(
+        request.text,
+        startsWith('About the KH Go app: How do I connect my own computer or server, and how is that different from this phone?'),
+      );
       expect(request.attachments.single.name, 'dsh-go-guide-engine-hosts.md');
     });
 
@@ -220,7 +225,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(row);
       await tester.pumpAndSettle();
-      expect(_container(tester).read(composeInboxProvider).single.text, '/dsh-go-guide KH Go 能做什么？我该从哪里开始？');
+      expect(
+        _container(tester).read(composeInboxProvider).single.text,
+        '/dsh-go-guide What can KH Go do, and where should I start?',
+      );
     });
 
     testWidgets('使用帮助 is not there in 网页模式', (tester) async {
@@ -319,7 +327,10 @@ void main() {
       await tester.tap(find.text('Not sure? Ask AI'));
       await tester.pumpAndSettle();
       expect(find.byType(RiskNoticeSheet), findsNothing);
-      expect(_container(tester).read(composeInboxProvider).single.text, '/dsh-go-guide 「访问手机文件」打开后，AI 能读写哪些文件？怎么关掉？');
+      expect(
+        _container(tester).read(composeInboxProvider).single.text,
+        '/dsh-go-guide With “Access phone files” on, which files can AI read and change, and how do I turn it off?',
+      );
     });
   });
 

@@ -201,7 +201,7 @@ void main() {
           _listing(args['path'] as String? ?? '/home/me', [('src', false)]);
       await tester.tap(find.byKey(const ValueKey('exec-host-ssh-build')));
       await settle(tester);
-      await tester.tap(find.byTooltip('Type 路径'));
+      await tester.tap(find.byTooltip('Enter a path'));
       await settle(tester);
       await tester.enterText(find.byKey(const ValueKey('exec-host-path')), '/srv/app');
       await tester.testTextInput.receiveAction(TextInputAction.go);

@@ -46,12 +46,12 @@ class _FakeWorkshopRunner implements ImportWorkshopRunner {
   final installed = <WorkshopEntry>[];
 
   @override
-  Future<Map<String, WorkshopImportItemState>> inspect(List<SharedWorkshopItem> items) async => {
+  Future<Map<String, WorkshopImportItemState>> inspect(List<SharedWorkshopItem> items, {String? locale}) async => {
     for (final item in items) item.identity: ?states[item.identity],
   };
 
   @override
-  Future<PluginStepOutcome> install(WorkshopEntry entry) async {
+  Future<PluginStepOutcome> install(WorkshopEntry entry, {String? locale}) async {
     if (failIds.contains(entry.metadata.identity)) {
       return const PluginStepOutcome.failed('模拟安装失败');
     }

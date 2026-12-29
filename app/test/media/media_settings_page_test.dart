@@ -301,7 +301,7 @@ void main() {
     await open(tester, describe: _describe(services: []));
     await tester.tap(find.text(_zh.mediaSettingsAddService));
     await settle(tester);
-    await tester.tap(find.text('火山方舟 · 图片'));
+    await tester.tap(find.text('Volcengine Ark · Image'));
     await flush(tester);
 
     expect(host.mutates().last['ns'], 'dsh-media');
@@ -333,7 +333,7 @@ void main() {
     expect(row['models'], 'doubao-seedream-5-0-pro');
     expect(row['keyRef'], 'DSH_MEDIA_ARK_API_KEY');
     // The preset's own page opened, ready for its key.
-    expect(find.text('火山方舟 · 图片'), findsWidgets);
+    expect(find.text('Volcengine Ark · Image'), findsWidgets);
     expect(find.text(_zh.mediaSettingsApiKey), findsOneWidget);
   });
 
@@ -341,7 +341,7 @@ void main() {
     await open(tester, describe: _describe(services: [_service()]));
     await tester.tap(find.text(_zh.mediaSettingsAddService));
     await settle(tester);
-    await tester.tap(find.text('火山方舟 · 视频'));
+    await tester.tap(find.text('Volcengine Ark · Video'));
     await flush(tester);
 
     final rows = lastOp()['value']! as List;
@@ -669,7 +669,7 @@ void main() {
     );
     await tester.tap(find.text(_zh.mediaSettingsAddService));
     await settle(tester);
-    await tester.tap(find.text('OpenAI · 图片'));
+    await tester.tap(find.text('OpenAI · Image'));
     await flush(tester);
 
     final row = (lastOp()['value']! as List).single as Map;

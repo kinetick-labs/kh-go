@@ -83,7 +83,7 @@ void main() {
     await tester.tap(find.text('Disable third-party plugins'));
     await tester.pumpAndSettle();
     expect(find.text('Disable third-party plugins and restart normally?'), findsOneWidget);
-    expect(find.textContaining('dshmarket、dsh-plugin-save-token'), findsOneWidget);
+    expect(find.textContaining('dshmarket, dsh-plugin-save-token'), findsOneWidget);
     await tester.tap(find.text('Disable and restart'));
     await tester.pumpAndSettle();
     expect(bridge.calls, contains('disableThirdPartyPlugins'));
@@ -145,9 +145,9 @@ void main() {
   test('the move-aside button names what it moves', () {
     const patch = SafeHazard(path: 'p', kind: 'homePatch', detail: '');
     const env = SafeHazard(path: 'e', kind: 'homeEnv', detail: '');
-    expect(SafeModeActions.moveAsideLabel(const [patch]), '移开补丁');
-    expect(SafeModeActions.moveAsideLabel(const [env]), '移开文件');
-    expect(SafeModeActions.moveAsideLabel(const [patch, env]), '移开文件');
+    expect(SafeModeActions.moveAsideLabel(const [patch]), 'Move patch aside');
+    expect(SafeModeActions.moveAsideLabel(const [env]), 'Move files aside');
+    expect(SafeModeActions.moveAsideLabel(const [patch, env]), 'Move files aside');
   });
 
   testWidgets('failure card: the log sheet shows the failure output', (tester) async {
@@ -173,7 +173,7 @@ void main() {
     await tester.tap(find.text('Help me fix it'));
     await tester.pump();
     final draft = container.read(repairDraftProvider);
-    expect(draft, startsWith('我的 KH Go 正常模式出了问题（启动失败, suspected plugins: break-required）'));
+    expect(draft, startsWith('My KH Go has a problem in normal mode (Failed to start, suspected plugins: break-required)'));
     expect(container.read(repairDraftProvider.notifier).take(), draft);
     expect(container.read(repairDraftProvider), isNull);
 

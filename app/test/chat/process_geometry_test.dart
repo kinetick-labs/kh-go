@@ -1,4 +1,5 @@
 import 'package:kh_app/ui/fx/orbs/thinking_orb.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/ui/chat/render/code_block.dart';
 import 'package:kh_app/ui/chat/widgets/stream_row.dart';
 import 'package:kh_app/ui/chat/widgets/thinking_pill.dart';
@@ -28,7 +29,7 @@ void main() {
     );
     final thought = tester.getRect(find.text('Thinking'));
     final verb = tester.getRect(find.text('Run'));
-    expect(tester.getTopLeft(find.text('Preview')).dx - thought.right, closeTo(15, 0.5));
+    expect(tester.getTopLeft(find.text('预览')).dx - thought.right, closeTo(15, 0.5));
     expect(tester.getTopLeft(find.text('echo')).dx - verb.right, closeTo(15, 0.5));
     final dots = find.byType(StreamDot);
     expect(tester.getCenter(dots.at(0)).dy, closeTo(thought.center.dy, 0.5));
@@ -155,9 +156,9 @@ void main() {
       await tester.tap(
         find.text(switch (item.name) {
           'bash' => 'Run',
-          'read' => '读取',
-          'write' => '写入',
-          _ => '编辑',
+          'read' => 'Read',
+          'write' => 'Write',
+          _ => 'Edit',
         }),
       );
       await pumpFrames(tester, 5);
@@ -178,10 +179,11 @@ void main() {
         final path = tester.widget<SelectableText>(
           find.byWidgetPredicate(
             (w) =>
-                w is SelectableText && (w.textSpan?.toPlainText().contains('第\u00a040\u2060–\u206044\u00a0行') ?? false),
+                w is SelectableText &&
+                    (w.textSpan?.toPlainText().contains(appL10n.chatToolLineRange(40, 44)) ?? false),
           ),
         );
-        expect(path.textSpan!.toPlainText(), contains('\u00a0·\u00a0第\u00a040\u2060–\u206044\u00a0行'));
+        expect(path.textSpan!.toPlainText(), contains(appL10n.chatToolLineRange(40, 44)));
         // A long path wraps; the line never starts with the 「·」 (or
         // inside 「第 40–44 行」): the range goes with the path's last
         // part.

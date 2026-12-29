@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_backup.dart';
@@ -98,7 +99,7 @@ Future<List<(String, String)>> _open(
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: const TavernSettingsPage(),
       ),
     ),
@@ -227,7 +228,7 @@ void main() {
     expect(restored, isEmpty);
 
     await _tap(tester, 'tavern-restore');
-    await tester.tap(find.widgetWithText(TextButton, 'Reset'));
+    await tester.tap(find.widgetWithText(TextButton, 'Restore'));
     await tester.pumpAndSettle();
     expect(restored, ['/backups/dshgo-tavern.zip']);
     expect(find.text('Restored: 30 files'), findsOneWidget);
@@ -247,7 +248,7 @@ void main() {
       restore: (path) async => throw const FormatException('not a tavern backup'),
     );
     await _tap(tester, 'tavern-restore');
-    await tester.tap(find.widgetWithText(TextButton, 'Reset'));
+    await tester.tap(find.widgetWithText(TextButton, 'Restore'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Couldn\'t restore; nothing here changed'), findsOneWidget);
   });

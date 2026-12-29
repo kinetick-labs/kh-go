@@ -20,7 +20,7 @@ void main() {
   test('running: the count and what is being done', () {
     final s = TodoDockSummary.of(const [_read, _fix, _test, _docs], running: true)!;
     expect(s.count, '1/4');
-    expect(s.label, '正在：给提交加锁');
+    expect(s.label, 'Working on: 给提交加锁');
     expect(s.fraction, 0.25);
     expect(s.current, _fix);
   });
@@ -28,12 +28,12 @@ void main() {
   test('between items: the next pending one', () {
     final s = TodoDockSummary.of(const [_read, TodoItem('给提交加锁', 'completed'), _test], running: true)!;
     expect(s.count, '2/3');
-    expect(s.label, '下一步：跑测试');
+    expect(s.label, 'Next: 跑测试');
   });
 
   test('the turn stopped short: what comes next, the bar stays', () {
     final s = TodoDockSummary.of(const [_read, _fix, _test], running: false)!;
-    expect(s.label, '下一步：给提交加锁');
+    expect(s.label, 'Next: 给提交加锁');
   });
 
   test('all done: stays after the turn ends (the next turn clears it)', () {
@@ -41,7 +41,7 @@ void main() {
     for (final running in [true, false]) {
       final s = TodoDockSummary.of(done, running: running)!;
       expect(s.count, '2/2');
-      expect(s.label, '全部完成');
+      expect(s.label, 'All done');
       expect(s.fraction, 1);
     }
   });

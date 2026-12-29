@@ -93,13 +93,13 @@ class _TileGallery extends StatelessWidget {
       child: SheetGroup(title: title, children: const [AccountTile()]),
     );
     return AppPage.list(
-      title: '设置',
+      title: 'Settings',
       children: [
         tile('Signed in', _signedIn),
-        tile('Signed in 未', _signedOut),
+        tile('Signed out', _signedOut),
         tile('Signing in', _waiting),
         tile(
-          '已登录 (只有手机号)',
+          'Signed in (phone only)',
           _signedIn.copyWith(
             profile: const AccountProfile(id: 'u-2', contact: '139****0021'),
           ),

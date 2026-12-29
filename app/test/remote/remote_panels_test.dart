@@ -114,7 +114,7 @@ void main() {
     relay.streams.finish('mcpManager/watch');
     await pumpFrames(tester);
     expect(find.text('writer'), findsOneWidget);
-    for (final label in ['Restart', 'Test']) {
+    for (final label in ['Restart', 'Test connection']) {
       await tester.tap(find.byTooltip('More actions'));
       await pumpFrames(tester);
       await tester.tap(find.text(label));

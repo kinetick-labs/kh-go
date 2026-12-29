@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:kh_app/ui_config/ui_config.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
@@ -41,6 +42,7 @@ void main() {
   group('check.mjs', () {
     for (final name in fixtureNames()) {
       test(name, () async {
+        AppLocale.use(AppLocale.en);
         final r = await run([fixturePath(name), '--json']);
         expect(json(r), expected(name));
         expect(json(r), summarize(parseUiConfig(fixture(name))));
@@ -63,6 +65,7 @@ void main() {
         '{"version":1,"density":"${'长' * 40}"}',
       ];
       for (final text in cases) {
+        AppLocale.use(AppLocale.en);
         final r = await run(['-', '--json'], stdin: text);
         expect(json(r), summarize(parseUiConfig(text)), reason: text.length > 120 ? text.substring(0, 120) : text);
       }
@@ -77,15 +80,20 @@ void main() {
 
       final r0 = await run([ok.path]);
       expect(r0.exitCode, 0);
-      expect(r0.stdout, 'ui.json：已应用 1 项\n');
+      expect(r0.stdout, 'ui.json: 1 item(s) applied\n');
       final r1 = await run([bad.path]);
       expect(r1.exitCode, 1);
-      expect(r1.stdout, 'ui.json：已应用 0 项，1 处没生效\n错误 /density：不支持的值「cozy」，可选：compact、comfortable\n');
+      expect(
+        r1.stdout,
+        'ui.json: 0 item(s) applied, 1 item(s) not applied\n'
+        'Error /density: Unsupported value “cozy”, options: compact, comfortable\n',
+      );
       final r2 = await run([broken.path]);
       expect(r2.exitCode, 2);
-      expect(r2.stdout, 'ui.json 没有生效：第 1 行第 14 列：多余的逗号\n');
+      expect(r2.stdout, 'ui.json does not apply: Line 1, column 14: Extra comma\n');
       final r3 = await run(['${dir.path}/missing.json']);
       expect(r3.exitCode, 3);
+      expect(r3.stdout, 'No ui.json found: ${dir.path}/missing.json\n');
     }, skip: skip);
 
     test('finds ui.json from where the skill is installed, or from KH_HOME', () async {

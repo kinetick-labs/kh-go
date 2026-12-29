@@ -1,3 +1,4 @@
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_regex_page.dart';
@@ -26,7 +27,7 @@ Future<void> _openTry(WidgetTester tester, String json) async {
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: const TavernRegexPage(),
       ),
     ),
@@ -67,7 +68,7 @@ void main() {
     expect(find.text('After (2 replaced)'), findsOneWidget);
     expect(
       tester.widget<SelectableText>(find.byKey(const ValueKey('tavern-regex-test-output'))).data,
-      ' (看了你一眼） 好啊。（笑)',
+      '（看了你一眼） 好啊。（笑）',
     );
     await _leave(tester);
   });
@@ -83,6 +84,6 @@ void main() {
 
   testWidgets('a rule with macros says they are taken as written', (tester) async {
     await _openTry(tester, r'{"scriptName": "名字", "findRegex": "/{{char}}/g", "replaceString": "她"}');
-    expect(find.textContaining('Leave'), findsOneWidget);
+    expect(find.textContaining('Macros like {{char}} are not filled in here'), findsOneWidget);
   });
 }

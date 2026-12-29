@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:kh_app/share_code/guest_fs.dart';
+import 'package:kh_app/share_code/plugin_share.dart';
 import 'package:kh_app/share_code/profile_export.dart';
 import 'package:kh_app/share_code/restore_point.dart';
 import 'package:kh_app/share_code/share_codec.dart';
@@ -10,12 +11,29 @@ import 'package:kh_app/share_code/share_import.dart';
 import 'package:kh_app/share_code/share_link.dart';
 import 'package:kh_app/share_code/share_models.dart';
 import 'package:kh_app/share_code/share_net.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/state/connection_state.dart';
 import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_app/plugins/native/native_state.dart' show nativeLocaleProvider;
+import 'package:kh_app/state/workshop_catalog_state.dart';
+import 'package:kh_app/state/workshop_dependencies.dart' show workshopOriginProvider, workshopRepositoryProvider;
+import 'package:kh_app/workshop/workshop_client.dart';
+import 'package:kh_app/workshop/workshop_models.dart';
 import 'package:kh_client/kh_client.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../state/workshop_state_support.dart';
 import 'support/fake_engine.dart';
+
+class _ShareCatalog extends WorkshopCatalogController {
+  _ShareCatalog(this.initial);
+
+  final WorkshopCatalogState initial;
+
+  @override
+  WorkshopCatalogState build() => initial;
+}
 
 const _integrity = 'sha512-41Cifkg6e8TylSpdtTpeLVMqvSBEVzTttHvERD741+pnZ8ANv0004MRL43QKPDlK9cGvNp6NZWZUBlbGXYxxng==';
 
@@ -130,6 +148,157 @@ void main() {
       final source = await loadProfileExport(client, hostLabel: 'Mac · SSH', isLocal: false, fs: fs);
       expect(source.section(ExportSection.skills), isEmpty);
       expect(source.section(ExportSection.agentsMd), isEmpty);
+    });
+
+    test('shared plugin text uses the requested locale', () {
+      final bundle = PluginBundle.fromJson({
+        'name': 'dsh-notes',
+        'version': '1.4.2',
+        'source': 'dsh-notes@1.4.2',
+        'installed': true,
+        'meta': {
+          'title': {'en': 'Notes', 'ja': 'ノート'},
+          'description': {'en': 'English summary', 'ja': '日本語の説明'},
+        },
+      });
+      final shared = sharedPluginFromBundle(bundle, locale: 'ja');
+      expect(shared!.title, 'ノート');
+      expect(shared.summary, '日本語の説明');
+    });
+
+    test('profile export uses the requested locale for plugin text', () async {
+      final engine = FakeEngine()
+        ..addBundle('dsh-notes', version: '1.4.2', source: 'dsh-notes@1.4.2');
+      engine.bundles.single['meta'] = {
+        'title': {'en': 'Notes', 'ja': 'ノート'},
+        'description': {'en': 'English summary', 'ja': '日本語の説明'},
+      };
+      final source = await loadProfileExport(
+        DshClient.withCarrier(engine),
+        hostLabel: 'Mac · SSH',
+        isLocal: false,
+        locale: 'ja',
+      );
+      expect(source.plugins['dsh-notes']!.title, 'ノート');
+      expect(source.plugins['dsh-notes']!.summary, '日本語の説明');
+      expect(source.section(ExportSection.plugins).single.title, 'ノート');
+    });
+
+    test('explicit locale controls every checklist label while the app stays English', () async {
+      AppLocale.use(AppLocale.en);
+      addTearDown(() => AppLocale.use(AppLocale.en));
+      final engine = FakeEngine()
+        ..addSettings('subagent', user: {'maxDepth': 3})
+        ..addBundle(
+          'dsh-notes',
+          version: '1.4.2',
+          source: 'dsh-notes@1.4.2',
+          rows: [
+            {'rowId': 'preset-writer', 'moduleName': agentPresetModule},
+          ],
+        )
+        ..addBundle('my-local', version: '0.0.1', source: '/root/plugins/my-local')
+        ..addBundle(
+          '@kinetick-labs/kh-experimental-session-titles-bundle',
+          official: true,
+          optional: true,
+          enabled: true,
+          installed: false,
+        );
+      engine.presets.add({'id': 'writer', 'name': 'ライター'});
+      final fs = tempGuest();
+      addTearDown(() => fs.root.parent.deleteSync(recursive: true));
+      writeGuest(fs, '/root/.kh/skills/deploy/SKILL.md', 'Use ghp_${'a' * 36}');
+      writeGuest(fs, '/root/.agents/AGENTS.md', 'first line\nsecond line');
+      final source = await loadProfileExport(
+        DshClient.withCarrier(engine),
+        hostLabel: 'Mac · SSH',
+        isLocal: true,
+        locale: 'ja',
+        fs: fs,
+        workshop: const [SharedWorkshopItem(kind: 'pet', id: 'dafeiyu')],
+      );
+
+      final byId = {for (final item in source.items) item.id: item};
+      expect(byId['settings:subagent']!.title, 'サブエージェント');
+      expect(byId['settings:subagent']!.subtitle, '1件');
+      expect(byId['plugin:dsh-notes']!.subtitle, 'npm · 1.4.2 · プリセット「ライター」を含む');
+      expect(byId['plugin:my-local']!.unavailable, 'ローカルインストールのため共有不可');
+      expect(
+        byId['plugin:@kinetick-labs/kh-experimental-session-titles-bundle']!.subtitle,
+        '公式プラグイン',
+      );
+      expect(byId['skill:deploy']!.unavailable, 'シークレットを含むため共有不可');
+      expect(byId['agents-md']!.subtitle, '2行');
+      expect(byId['workshop:pet/dafeiyu']!.subtitle, 'ピクセルペット');
+      expect(appL10n.localeName, 'en');
+    });
+
+    test('disconnected Workshop export uses the requested locale', () {
+      AppLocale.use(AppLocale.en);
+      addTearDown(() => AppLocale.use(AppLocale.en));
+      final source = buildWorkshopSetupExportSource(
+        workshop: const [SharedWorkshopItem(kind: 'theme', id: 'claude-paper')],
+        plugins: const [
+          SharedPlugin(name: 'official', source: PluginSourceKind.official),
+        ],
+        locale: 'ja-JP',
+      );
+
+      expect(source.section(ExportSection.workshop).single.subtitle, 'テーマ');
+      expect(source.section(ExportSection.plugins).single.subtitle, '公式プラグイン');
+      expect(appL10n.localeName, 'en');
+    });
+
+    test('profile export provider forwards the native locale', () async {
+      final engine = FakeEngine()
+        ..addBundle('dsh-notes', version: '1.4.2', source: 'dsh-notes@1.4.2');
+      engine.bundles.single['meta'] = {
+        'title': {'en': 'Notes', 'ja': 'ノート'},
+        'description': {'en': 'English summary', 'ja': '日本語の説明'},
+      };
+      final client = DshClient.withCarrier(engine);
+      addTearDown(client.close);
+      final container = ProviderContainer(overrides: [
+        activeConnectionProvider.overrideWithValue(AsyncData(_host(client, local: false))),
+        nativeLocaleProvider.overrideWithValue('ja'),
+        workshopOriginProvider.overrideWithValue(null),
+      ]);
+      addTearDown(container.dispose);
+      final source = await container.read(profileExportProvider.future);
+      expect(source!.plugins['dsh-notes']!.title, 'ノート');
+      expect(source.plugins['dsh-notes']!.summary, '日本語の説明');
+    });
+
+    test('installed Workshop titles accept the native underscore locale', () async {
+      final catalog = WorkshopCatalog.fromJson({
+        'schema': 1,
+        'generatedAt': '2026-11-11T00:00:00.000Z',
+        'features': {'uploads': true, 'companion': true},
+        'entries': [stateEntry().toJson()],
+        'withdrawn': [],
+      });
+      expect(catalog.find('pet', 'cat')!.metadata.title['zh'], '小猫');
+      final packages = StatePackages()..rows = [stateInstalled()];
+      final repository = StateRepository(StateClient(), packages);
+      final container = ProviderContainer(overrides: [
+        workshopOriginProvider.overrideWithValue(stateOrigin),
+        workshopRepositoryProvider.overrideWith((ref) async => repository),
+        workshopCatalogProvider.overrideWith(() => _ShareCatalog(
+          WorkshopCatalogState(snapshot: WorkshopCatalogSnapshot(
+            catalog: catalog,
+            fetchedAt: DateTime.utc(2026, 11, 11),
+            stale: false,
+          )),
+        )),
+      ]);
+      addTearDown(container.dispose);
+
+      final items = await container.read(
+        FutureProvider<List<SharedWorkshopItem>>((ref) => loadInstalledWorkshopShareItems(ref, locale: 'zh_CN')).future,
+      );
+
+      expect(items.single.title, '小猫');
     });
 
     test('npm integrity is added when the registry answers', () async {

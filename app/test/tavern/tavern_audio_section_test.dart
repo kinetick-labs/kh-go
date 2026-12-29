@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_canvas.dart';
 import 'package:kh_app/tavern/tavern_canvas_audio.dart';
 import 'package:kh_app/ui/settings/settings_widgets.dart';
@@ -112,7 +113,7 @@ void main() {
             theme: withTestFonts(buildLightTheme()),
             locale: const Locale('en'),
             supportedLocales: const [Locale('en')],
-            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
             home: const Scaffold(
               body: SingleChildScrollView(child: TavernAudioSection(chatId: 'c1')),
             ),
@@ -220,7 +221,7 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('tavern-audio-bgm-toggle')));
       await tester.tap(
-        find.descendant(of: find.byKey(const ValueKey('tavern-audio-ambient-mode')), matching: find.text('Random')),
+        find.descendant(of: find.byKey(const ValueKey('tavern-audio-ambient-mode')), matching: find.text('Shuffle')),
       );
       await tester.tap(
         find.descendant(of: find.byKey(const ValueKey('tavern-audio-bgm-allow')), matching: find.byType(Switch)),

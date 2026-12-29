@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_interact.dart';
 import 'package:kh_app/ui/tavern/tavern_interact_view.dart';
 import 'package:kh_app/ui/theme/theme.dart';
@@ -29,7 +30,7 @@ Future<Future<TavernInteractAnswer>> _ask(
       theme: withTestFonts(buildLightTheme()),
       locale: const Locale('en'),
       supportedLocales: const [Locale('en')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
       home: const Scaffold(body: SizedBox.expand()),
     ),
   );
@@ -155,7 +156,7 @@ void main() {
       'renderMarkdown': true,
     });
     expect(find.textContaining('**'), findsNothing);
-    expect(find.textContaining('Important', findRichText: true), findsWidgets);
+    expect(find.textContaining('重要', findRichText: true), findsWidgets);
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
     expect(await answer, const TavernInteractAnswer(_dismissed));

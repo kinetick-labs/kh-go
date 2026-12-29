@@ -225,7 +225,7 @@ void main() {
       expect(client.prompts[1].images, 0);
       expect(client.prompts[1].receipts, ['receipt-notes.md', 'receipt-cat.png']);
       expect(client.prompts[1].requestId, client.prompts[0].requestId);
-      expect(state().notice, contains('已按文件发送'));
+      expect(state().notice, contains('Sent as files'));
       expect(state().error, isNull);
 
       chat().dismissNotice();
@@ -243,7 +243,7 @@ void main() {
       client.promptError = const DshRemoteException('session/agent-busy', 'busy', {'reason': 'x'});
       expect(await chat().send('你好', attachments: [image]), isFalse);
       expect(client.prompts, hasLength(1));
-      expect(state().error, '发送失败：AI 正忙，稍后再试');
+      expect(state().error, 'Couldn’t send: AI is busy. Try again later.');
       expect(state().pending, isEmpty);
     });
   });
@@ -314,7 +314,7 @@ void main() {
       expect(await chat().send('read this', attachments: [file]), isFalse);
       expect(client.prompts, isEmpty);
       expect(state().pending, isEmpty);
-      expect(state().error, contains('主机拒绝了上传'));
+      expect(state().error, contains('The host refused the upload'));
     });
   });
 
@@ -366,7 +366,7 @@ void main() {
       expect(pending.requestId, client.prompts.single.requestId);
       expect(pending.mode, SendMode.steer);
       expect(state().stopping, isFalse);
-      expect(state().error, '没能停下本轮，已作为插话发送');
+      expect(state().error, 'Couldn’t stop this turn. Sent as a steer.');
     });
 
     test('interrupt: stopped but not sent goes back to the caller', () async {
@@ -379,7 +379,7 @@ void main() {
       expect(await sending, isFalse);
       expect(client.calls, ['cancel', 'prompt:queue:停一下']);
       expect(state().pending, isEmpty);
-      expect(state().error, '发送失败：AI 正忙，稍后再试');
+      expect(state().error, 'Couldn’t send: AI is busy. Try again later.');
     });
   });
 
@@ -437,10 +437,10 @@ void main() {
       const ApprovalRequest(eventId: 'a', sessionId: 's1', toolName: 'bash'),
       ApprovalDecision.allowOnce,
     );
-    expect(state().error, '审批提交失败');
+    expect(state().error, 'Couldn’t submit approval');
     const question = UserQuestionRequest(eventId: 'q', sessionId: 's1', questions: []);
     expect(await chat().answer(question, const []), isFalse);
-    expect(state().error, '回答提交失败');
+    expect(state().error, 'Couldn’t submit answer');
   });
 
   group('stopping', () {
@@ -464,7 +464,7 @@ void main() {
       client.cancelError = StateError('raw');
       await chat().cancel();
       expect(state().stopping, isFalse);
-      expect(state().error, '没能停下，再试一次');
+      expect(state().error, 'Couldn’t stop. Try again.');
     });
 
     testWidgets('a turn still going after ten seconds gets the key back', (tester) async {
@@ -509,7 +509,7 @@ void main() {
     expect(client.uploads, isEmpty);
     expect(client.prompts, hasLength(1));
     expect(state().pending, isEmpty);
-    expect(state().error, '模型未声明识图。请换模型，或将其输入设为「文本和图片」后再发');
+    expect(state().error, 'Model doesn’t declare vision. Switch models or set its Input to “Text + image” to send.');
   });
 
   test('P179 iOS same-named replacement image is a new request', () async {
@@ -1627,7 +1627,7 @@ void main() {
       expect(await chat().sendNow(bubble('用中文')), isEmpty);
       expect(client.calls, ['remove:i-用中文', 'cancel']);
       expect(state().stopping, isFalse);
-      expect(state().error, '没能停下，再试一次');
+      expect(state().error, 'Couldn’t stop. Try again.');
       splice('next-turn', start: 1, inserted: [msg('new', '另一条', 'new-request')]);
       await waitForChat((next) => next.pending.any((p) => p.inboxId == 'new'));
       splice('next-step', removed: 1, canceled: true);
@@ -1685,7 +1685,7 @@ void main() {
         expect(await sending, isEmpty);
         expect(client.calls, ['remove:i-用中文', 'cancel']);
         expect(state().stopping, isFalse);
-        expect(state().error, '没能停下，再试一次');
+        expect(state().error, 'Couldn’t stop. Try again.');
         expect(bubble('用中文').failed, isTrue);
         expect(bubble('用中文').requestId, ids.single);
       } finally {
@@ -1703,7 +1703,7 @@ void main() {
       expect([for (final p in lost) p.text], ['用中文']);
       await settle();
       expect(state().pending, isEmpty);
-      expect(state().error, '发送失败：AI 正忙，稍后再试');
+      expect(state().error, 'Couldn’t send: AI is busy. Try again later.');
     });
 
     test('立即发送: an unknown outcome keeps the request id for a retry', () async {
@@ -1786,7 +1786,7 @@ void main() {
       client.cancelError = StateError('raw');
       await chat().cancel();
       expect(client.calls, ['cancel']);
-      expect(state().error, '没能停下，再试一次');
+      expect(state().error, 'Couldn’t stop. Try again.');
     });
 
     test('stop: a last prompt that cannot go again stays put', () async {

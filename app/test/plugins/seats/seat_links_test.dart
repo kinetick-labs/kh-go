@@ -3,7 +3,9 @@
 // islands' security gate reads from the inventory.
 
 import 'package:kh_app/plugins/seams/seams.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_app/ui/features/feature_catalog.dart';
 import 'package:kh_app/ui/plugins/islands/island_gate.dart';
 import 'package:kh_app/ui/plugins/seats/seat_island.dart';
 import 'package:kh_app/ui/plugins/seats/seat_links.dart';
@@ -87,9 +89,31 @@ void main() {
       expect(seatEntryTitle(occupant(Slots.settingsSection, probe, 'k4-probe', label: '探针')), '探针');
       expect(seatEntryTitle(occupant(Slots.main, probe, 'k4-panel'), inventory: inventory), '探针面板');
       expect(seatEntryTitle(occupant(Slots.rightPaneTab, probe, 'k4-tab'), inventory: inventory), '探针页签');
-      expect(seatEntryTitle(occupant(Slots.main, probe, 'other'), bundle: probeBundle), '岛屿探针');
+      expect(seatEntryTitle(occupant(Slots.main, probe, 'other'), bundle: probeBundle, locale: 'zh'), '岛屿探针');
+      expect(seatEntryTitle(occupant(Slots.main, probe, 'other'), bundle: probeBundle, locale: 'en'), 'Island probe');
       expect(seatEntryTitle(occupant(Slots.main, 'dsh-x', 'other')), 'dsh-x');
-      expect(seatConfigTitle(occupant(Slots.bundleConfig, probe, probe)), '设置');
+      expect(seatConfigTitle(occupant(Slots.bundleConfig, probe, probe)), 'Settings');
+    });
+
+    test('the config fallback follows the supplied locale', () {
+      expect(seatConfigTitle(occupant(Slots.bundleConfig, probe, probe), locale: 'en'), 'Settings');
+      expect(seatConfigTitle(occupant(Slots.bundleConfig, probe, probe), locale: 'ja'), '設定');
+      expect(seatConfigTitle(occupant(Slots.rowConfig, probe, '$probe#missing'), locale: 'ja'), '設定');
+    });
+
+    test('plugin panel titles follow the requested locale', () {
+      final bundle = PluginBundle.fromJson({
+        'name': probe,
+        'version': '0.1.0',
+        'installed': true,
+        'meta': {'title': {'en': 'Island probe', 'ja': '島の探針'}},
+      });
+      final feature = pluginPanelFeature(
+        SeatItem.webLink(occupant(Slots.main, probe, 'other')),
+        bundles: [bundle],
+      );
+      expect(feature.titleIn(lookupL10n(AppLocale.en)), 'Island probe');
+      expect(feature.titleIn(lookupL10n(AppLocale.ja)), '島の探針');
     });
 
     test('an island looks for every language of the label, and a panel by its sidebar entry', () {

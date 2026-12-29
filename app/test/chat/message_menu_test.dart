@@ -46,7 +46,7 @@ Future<void> _host(
                 final value = await open(context);
                 result?.add(value);
               },
-              child: const Text('打开'),
+              child: const Text('Open'),
             ),
           ),
         ),
@@ -96,8 +96,8 @@ void main() {
     );
     final groups = find.byType(SheetGroup);
     expect(groups, findsNWidgets(2));
-    expect(_labels(tester, groups.at(0)), ['复制', '选择文字', '引用', '分享']);
-    expect(_labels(tester, groups.at(1)), ['重新回答', '从这里分叉']);
+    expect(_labels(tester, groups.at(0)), ['Copy', 'Select text', 'Quote', 'Share']);
+    expect(_labels(tester, groups.at(1)), ['Regenerate', 'Branch here']);
     // The preview drops Markdown marks.
     expect(find.textContaining('是超时重试多发了一次请求'), findsOneWidget);
     expect(find.text('Keep the original reply and switch versions in this chat.'), findsOneWidget);
@@ -118,8 +118,8 @@ void main() {
     );
     final groups = find.byType(SheetGroup);
     expect(groups, findsNWidgets(2));
-    expect(_labels(tester, groups.at(0)), ['复制', '选择文字']);
-    expect(_labels(tester, groups.at(1)), ['编辑后重发']);
+    expect(_labels(tester, groups.at(0)), ['Copy', 'Select text']);
+    expect(_labels(tester, groups.at(1)), ['Edit and resend']);
   });
 
   testWidgets('without fork actions there is one card', (tester) async {

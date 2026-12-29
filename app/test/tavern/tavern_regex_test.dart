@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_chat_files.dart';
@@ -46,7 +47,7 @@ Future<List<List<TavernChatFile>>> _open(
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: const TavernRegexPage(),
       ),
     ),
@@ -130,7 +131,7 @@ void main() {
             theme: withTestFonts(buildLightTheme()),
             locale: const Locale('en'),
             supportedLocales: const [Locale('en')],
-            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
             home: const Scaffold(body: Text('chat')),
           ),
         ),
@@ -139,7 +140,7 @@ void main() {
       await tester.pumpAndSettle();
       switch (action) {
         case 'toggle':
-          await _act(tester, first.id, '停用');
+          await _act(tester, first.id, 'Turn off');
         case 'delete':
           await _act(tester, first.id, 'Delete regex');
           await tester.tap(find.widgetWithText(TextButton, 'Delete'));
@@ -204,11 +205,11 @@ void main() {
     final id = (await tavern.listRegexScripts()).first.id;
     final row = find.byKey(ValueKey('tavern-regex-$id'));
 
-    await _act(tester, id, '停用');
+    await _act(tester, id, 'Turn off');
     expect((await tavern.listRegexScripts()).first.enabled, isFalse);
     expect(find.descendant(of: row, matching: find.text('Off')), findsOneWidget);
 
-    await _act(tester, id, '导出正则');
+    await _act(tester, id, 'Export regex');
     expect(shared.single.single.fileName, '去掉思考.json');
     expect(utf8.decode(shared.single.single.bytes), contains('<think>'));
 

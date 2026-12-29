@@ -20,11 +20,11 @@ void main() {
     test('line and column of a mistake, UTF-16 columns, 1-based', () {
       expect(
         () => readUiJson('{\n  "a": 1,\n}'),
-        throwsA(isA<UiJsonSyntaxError>().having((e) => e.message, 'message', '第 2 行第 9 列：多余的逗号')),
+        throwsA(isA<UiJsonSyntaxError>().having((e) => e.message, 'message', 'Line 2, column 9: Extra comma')),
       );
       expect(
         () => readUiJson('{"标题": tru}'),
-        throwsA(isA<UiJsonSyntaxError>().having((e) => e.message, 'message', '第 1 行第 8 列：无法识别的内容「t」')),
+        throwsA(isA<UiJsonSyntaxError>().having((e) => e.message, 'message', 'Line 1, column 8: Unrecognized content “t”')),
       );
     });
 
@@ -171,7 +171,7 @@ void main() {
     test('more than 64 KiB is not read', () {
       final big = '{"version": 1, "x": "${'a' * (64 * 1024)}"}';
       final load = parseUiConfig(big);
-      expect(load.issues.single, const UiConfigIssue('', '文件超过 64 KiB', UiIssueKind.fatal));
+      expect(load.issues.single, const UiConfigIssue('', 'File exceeds 64 KiB', UiIssueKind.fatal));
     });
 
     test('entries fingerprint the applied value', () {

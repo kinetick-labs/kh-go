@@ -76,7 +76,7 @@ void main() {
             image: image,
             generating: generating,
             onPhase: phases.add,
-            child: const Center(child: Text('生成中 · 42%')),
+            child: const Center(child: Text('Generating · 42%')),
           ),
         ),
       );

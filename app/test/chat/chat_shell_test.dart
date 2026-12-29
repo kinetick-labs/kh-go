@@ -95,7 +95,7 @@ void main() {
 
     testWidgets('disconnected: the chips do nothing', (tester) async {
       await _pump(tester, ChatHarness(connected: false));
-      expect(find.text('Engine disconnected'), findsOneWidget);
+      expect(find.text('Engine not connected'), findsOneWidget);
       await tester.tap(find.text(defaultSuggestions[0].label));
       await tester.pump();
       final field = tester.widget<TextField>(find.byType(TextField));
@@ -153,11 +153,11 @@ void main() {
       await tester.tap(find.text('V41 Flash'));
       await pumpFrames(tester, 2);
       expect(tester.takeException(), isNull);
-      await tester.tap(find.text('No thinking'));
+      await tester.tap(find.text('Off'));
       await pumpFrames(tester, 6);
       expect(tester.takeException(), isNull);
       expect(find.text('Thinking effort'), findsNothing, reason: 'closed at once');
-      expect(find.text('V41 Flash 不思考'), findsOneWidget);
+      expect(find.text('V41 Flash Off'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), '/');
       await pumpFrames(tester, 2);

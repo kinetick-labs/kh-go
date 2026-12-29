@@ -74,7 +74,7 @@ void main() {
         expect(polls, 1);
         await tester.enterText(find.byType(TextField), 'one-code');
         await tester.pump();
-        await tester.tap(find.widgetWithText(FilledButton, 'OK').hitTestable());
+        await tester.tap(find.widgetWithText(FilledButton, 'Confirm').hitTestable());
         await tester.pump();
         expect(answer, isNotNull, reason: 'the real UI submission reached the SDK carrier');
         expect(wire.argsOf('appAuth/answer'), hasLength(1));

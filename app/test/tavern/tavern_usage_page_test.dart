@@ -1,3 +1,4 @@
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/tavern/tavern_storage.dart';
@@ -62,7 +63,7 @@ Future<void> _show(WidgetTester tester, Widget home) async {
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: home,
       ),
     ),
@@ -75,7 +76,7 @@ void main() {
     await _show(tester, const TavernUsagePage());
     final total = find.byKey(const ValueKey('tavern-usage-total'));
     // 4×20000+3000 in, 40000 of it cached, 4×1000+500 out.
-    for (final text in ['8.3万', '48%', '4500']) {
+    for (final text in ['83.0k', '48%', '4500']) {
       expect(
         find.descendant(of: total, matching: find.text(text)),
         findsOneWidget,
@@ -91,7 +92,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: find.byKey(const ValueKey('tavern-usage-long')), matching: find.text('8.4万')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-usage-long')), matching: find.text('84.0k')),
       findsOneWidget,
     );
   });
@@ -102,7 +103,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('tavern-usage-cost')),
-        matching: find.textContaining('约 US\$0.0170（'),
+        matching: find.textContaining('≈ US\$0.0170 at DeepSeek peak/off-peak rates'),
       ),
       findsOneWidget,
     );
@@ -110,7 +111,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('tavern-usage-long')),
-        matching: find.text('4 条回复 · 回复 4000\n约\u00a0US\$0.0170'),
+        matching: find.text('4 replies · 4000 out\nabout\u00a0US\$0.0170'),
       ),
       findsOneWidget,
     );

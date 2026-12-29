@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:kh_app/tavern/tavern_channels.dart';
 import 'package:kh_app/tavern/tavern_generation.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/tavern/tavern_settings.dart';
@@ -56,7 +57,7 @@ Widget _app(_Keys keys, Widget home) => ProviderScope(
     theme: withTestFonts(buildLightTheme()),
     locale: const Locale('en'),
     supportedLocales: const [Locale('en')],
-    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
     home: home,
   ),
 );
@@ -258,7 +259,7 @@ void main() {
           theme: withTestFonts(buildLightTheme()),
           locale: const Locale('en'),
           supportedLocales: const [Locale('en')],
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
           home: const TavernSettingsPage(),
         ),
       ),
@@ -319,7 +320,12 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tavern-channel-c1-edit')));
     await tester.pumpAndSettle();
     expect(find.text('A key is saved; leave empty to keep it'), findsOneWidget);
-    await _show(tester, find.byKey(const ValueKey('tavern-channel-delete')));
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('tavern-channel-delete')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('tavern-channel-delete')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete').last);
@@ -412,7 +418,7 @@ void main() {
     await tester.pumpWidget(_app(_Keys(), const TavernSettingsPage()));
     await tester.pumpAndSettle();
     final row = find.byKey(const ValueKey('tavern-auxiliary'));
-    expect(find.descendant(of: row, matching: find.text('Auto')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.text('Automatic')), findsOneWidget);
 
     await tester.tap(row);
     await tester.pumpAndSettle();
@@ -423,7 +429,7 @@ void main() {
 
     await _container(tester).read(tavernSettingsProvider.notifier).deleteChannel('c1');
     await tester.pumpAndSettle();
-    expect(find.descendant(of: row, matching: find.text('Auto')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.text('Automatic')), findsOneWidget);
   });
 
   testWidgets('a stored key can be cleared on the channel page', (tester) async {

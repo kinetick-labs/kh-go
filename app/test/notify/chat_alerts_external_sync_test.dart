@@ -77,7 +77,7 @@ void main() {
     expect(alerts, hasLength(1));
     expect(alerts.single.sessionId, 'ext-1');
     expect(alerts.single.kind, AlertKind.done);
-    expect(alerts.single.text, '已完成 · Second turn finished in Desktop');
+    expect(alerts.single.text, 'Completed · Second turn finished in Desktop');
 
     // Further polls without a new turn seq must not emit duplicate alerts.
     await Future<void>.delayed(const Duration(milliseconds: 180));

@@ -99,15 +99,15 @@ void main() {
   group('details tab', () {
     testWidgets('the tree: states, nesting, the dispatch log under it', (tester) async {
       await _pumpTab(tester);
-      expect(find.text('3 个子代理'), findsOneWidget);
+      expect(find.text('3 subagents'), findsOneWidget);
       expect(find.text('审查改动'), findsWidgets);
       expect(find.text('对照官方文档'), findsOneWidget);
-      expect(find.text('已完成'), findsWidgets);
-      expect(find.text('运行中'), findsOneWidget);
-      expect(find.text('出错'), findsOneWidget);
-      expect(find.text('派活记录'), findsOneWidget);
+      expect(find.text('Completed'), findsWidgets);
+      expect(find.text('Running'), findsOneWidget);
+      expect(find.text('Error'), findsOneWidget);
+      expect(find.text('Delegation history'), findsOneWidget);
       // The running child's time ticks from its open turn.
-      expect(find.textContaining('47 秒'), findsOneWidget);
+      expect(find.textContaining('47 sec'), findsOneWidget);
       // The nested child sits one indent further in.
       final top = tester.getRect(
         find.descendant(of: find.widgetWithText(SubagentRow, '审查改动'), matching: find.byType(AgentAvatar)),
@@ -165,11 +165,11 @@ void main() {
       final key = find.byType(HeaderAgentsKey);
       expect(key, findsOneWidget);
       expect(find.descendant(of: key, matching: find.text('3')), findsOneWidget);
-      expect(find.bySemanticsLabel('3 个子代理，1 个运行中'), findsOneWidget);
+      expect(find.bySemanticsLabel('3 subagents, 1 running'), findsOneWidget);
       await tester.tap(key);
       await pumpFrames(tester, 8);
       expect(find.byType(LineageSheet), findsOneWidget);
-      expect(find.text('3 个子代理'), findsOneWidget);
+      expect(find.text('3 subagents'), findsOneWidget);
       await tester.tap(find.widgetWithText(SubagentRow, '审查改动'));
       await pumpFrames(tester, 8);
       expect(find.byType(LineageSheet), findsNothing);

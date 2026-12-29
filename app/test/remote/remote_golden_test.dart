@@ -180,7 +180,7 @@ void main() {
         error: HostLinkError(
           HostLinkErrorKind.dshNotFound,
           '主机上没有 dsh，装好后重试，或在启动命令里填完整路径',
-          detail: 'npm install -g @deepseek-ai/dsh\n启动命令示例：~/.nvm/versions/node/v22.0.0/bin/dsh web',
+          detail: 'npm install -g @kinetick-labs/kh\n启动命令示例：~/.nvm/versions/node/v22.0.0/bin/kh web',
         ),
       ),
     ),

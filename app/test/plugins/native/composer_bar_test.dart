@@ -179,7 +179,7 @@ void main() {
     await pumpFrames(tester);
     expect(composer.inserted, isEmpty);
     final issues = container.read(nativePluginDiagnosticsProvider('dsh-go-example-quick')).issues;
-    expect(issues.single.message, '点按 3 秒后才返回，已忽略');
+    expect(issues.single.message, 'Came back more than 3 s after the tap; ignored');
     expect(issues.single.pointer, '/runtime/translate/effects');
   });
 
@@ -453,7 +453,7 @@ void main() {
     expect(bridge.socket.sent.first, {
       't': 'hello',
       'v': [1],
-      'locale': 'zh-CN',
+      'locale': 'en',
     });
     expect(find.byType(ComposerStrip), findsNothing, reason: 'nothing to say yet');
 
@@ -501,7 +501,7 @@ void main() {
     expect(find.text('本对话 ¥0.42'), findsOneWidget);
     await tester.pump(StripMetrics.turn);
     await pumpFrames(tester, 4);
-    expect(find.text('Balance ¥12.00'), findsOneWidget);
+    expect(find.text('余额 ¥12.00'), findsOneWidget);
     expect(find.text('本对话 ¥0.42'), findsNothing);
     expect(find.byType(ComposerStrip), findsOneWidget, reason: 'one line at a time');
   });

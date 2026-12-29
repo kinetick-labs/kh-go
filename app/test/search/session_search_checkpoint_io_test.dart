@@ -136,7 +136,7 @@ void main() {
 
     final first = await backend!.search('磁盘里的排队');
     expect(first.items.map((hit) => hit.sessionId), ['s1']);
-    expect(first.items.single.snippet, contains('排队 in 磁盘'));
+    expect(first.items.single.snippet, contains('磁盘里的排队'));
     expect(guestFs.counts.stats, 1);
     expect(guestFs.counts.reads, 1);
 

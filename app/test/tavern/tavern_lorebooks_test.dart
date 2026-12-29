@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_chat_files.dart';
@@ -55,7 +56,7 @@ Future<List<List<TavernChatFile>>> _open(
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: const TavernLorebooksPage(),
       ),
     ),
@@ -92,7 +93,7 @@ void main() {
     final books = await tavern.listLorebooks();
     expect(books.single.name, '雨镇');
     expect(find.text('Imported “雨镇”, 2 entries'), findsOneWidget);
-    expect(find.text('2 条'), findsOneWidget);
+    expect(find.text('2 entries'), findsOneWidget);
   });
 
   testWidgets('a lorebook is used in every chat, then not; exported as it is', (tester) async {
@@ -102,15 +103,15 @@ void main() {
     final id = (await tavern.listLorebooks()).single.id;
     final row = find.byKey(ValueKey('tavern-lorebook-$id'));
 
-    await _act(tester, id, '对所有对话生效');
+    await _act(tester, id, 'Use in every chat');
     expect(await _global(tavern), [id]);
     expect(find.descendant(of: row, matching: find.text('Global')), findsOneWidget);
 
-    await _act(tester, id, '不再对所有对话生效');
+    await _act(tester, id, 'Stop using in every chat');
     expect(await _global(tavern), isEmpty);
     expect(find.descendant(of: row, matching: find.text('Global')), findsNothing);
 
-    await _act(tester, id, '导出世界书');
+    await _act(tester, id, 'Export lorebook');
     expect(shared.single.single.fileName, '雨镇.json');
     expect(utf8.decode(shared.single.single.bytes), contains('地下室锁着'));
   });
@@ -120,7 +121,7 @@ void main() {
     await _open(tester, tavern, picked: [_file('雨镇.json', _world)]);
     await _import(tester);
     final id = (await tavern.listLorebooks()).single.id;
-    await _act(tester, id, '对所有对话生效');
+    await _act(tester, id, 'Use in every chat');
 
     await _act(tester, id, 'Delete lorebook');
     expect(find.text('Delete the lorebook “雨镇”?'), findsOneWidget);

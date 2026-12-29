@@ -61,7 +61,7 @@ void main() {
       await strip(tester, whale: false);
       expect(find.byType(WhaleTail), findsNothing, reason: 'unmounted: its ticker stops');
       final glass = tester.getRect(find.byType(ActivityStrip));
-      final title = tester.getRect(find.text('Run'));
+      final title = tester.getRect(find.text('跑'));
       final clock = tester.getRect(find.text('0:47'));
       expect(title.left - glass.left, closeTo(14, 0.01));
       expect(glass.right - clock.right, closeTo(14, 0.01));
@@ -69,7 +69,7 @@ void main() {
 
     testWidgets('the tail folds away smoothly (no jump)', (tester) async {
       await strip(tester, whale: true);
-      final before = tester.getRect(find.text('Run')).left;
+      final before = tester.getRect(find.text('跑')).left;
       await tester.pumpWidget(
         testApp(
           Scaffold(
@@ -83,9 +83,9 @@ void main() {
         ),
       );
       await tester.pump(const Duration(milliseconds: 100));
-      final mid = tester.getRect(find.text('Run')).left;
+      final mid = tester.getRect(find.text('跑')).left;
       await tester.pump(const Duration(milliseconds: 400));
-      final after = tester.getRect(find.text('Run')).left;
+      final after = tester.getRect(find.text('跑')).left;
       expect(mid, lessThan(before));
       expect(mid, greaterThan(after));
     });
@@ -140,9 +140,9 @@ void main() {
         ),
       );
       final node = tester.getSemantics(find.byType(PetBubbleView));
-      expect(node.label, '标题 · 等你回答');
+      expect(node.label, '标题 · Needs your answer');
       expect(node.flagsCollection.isLiveRegion, isTrue);
-      tester.semantics.tap(find.semantics.byLabel('标题 · 等你回答'));
+      tester.semantics.tap(find.semantics.byLabel('标题 · Needs your answer'));
       expect(taps, 1);
       handle.dispose();
     });
@@ -288,7 +288,7 @@ void main() {
       expect(find.text('None'), findsOneWidget);
       expect(find.textContaining('From KH Go-TUI'), findsOneWidget);
       expect(find.text('Size'), findsOneWidget);
-      for (final s in ['S', 'Standard', 'L', 'Custom']) {
+      for (final s in ['Small', 'Standard', 'Large', 'Custom']) {
         expect(find.text(s), findsOneWidget);
       }
       expect(find.text('Quiet mode'), findsOneWidget);
@@ -300,8 +300,8 @@ void main() {
       await tester.tap(find.text('Whale girl'));
       await tester.pump();
       expect(c.read(petPrefsProvider).packId, 'whale-girl');
-      await tester.ensureVisible(find.text('L'));
-      await tester.tap(find.text('L'));
+      await tester.ensureVisible(find.text('Large'));
+      await tester.tap(find.text('Large'));
       await tester.pump();
       expect(c.read(petPrefsProvider).size, PetSize.large);
       await tester.ensureVisible(find.text('Quiet mode'));

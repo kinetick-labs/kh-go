@@ -68,7 +68,7 @@ void main() {
 
     await _advance(tester, const Duration(milliseconds: 601));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(tester.widget<ShaderMask>(_maskOver('思考中')).blendMode, BlendMode.srcIn);
+    expect(tester.widget<ShaderMask>(_maskOver('Thinking')).blendMode, BlendMode.srcIn);
     final boundary = find.ancestor(of: find.byType(ShaderMask), matching: find.byType(RepaintBoundary)).first;
     expect(tester.getSize(boundary), tester.getSize(find.text('Thinking')));
   });

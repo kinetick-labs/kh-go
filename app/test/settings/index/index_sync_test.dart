@@ -1,6 +1,6 @@
 // Pages and the settings index agree: every settings page, pumped with
 // everything it can show, carries exactly the rows the index lists for it —
-// each once, each titled as the index says in Chinese and in English — and
+// each once, each titled as the index says in Japanese and in English — and
 // no settings row goes unlisted (choices in a list and rows that come and go
 // with a moment's state are named below). Add a row without registering it,
 // or drop one and leave it in the index, and this fails.
@@ -12,6 +12,7 @@ import 'package:kh_app/state/account_state.dart';
 import 'package:kh_app/state/balance_state.dart';
 import 'package:kh_app/state/connection_state.dart';
 import 'package:kh_app/state/settings_state.dart';
+import 'package:kh_app/state/workshop_dependencies.dart';
 import 'package:kh_app/ui/engine/engine_screen.dart';
 import 'package:kh_app/ui/engine_settings/engine_settings_hub.dart';
 import 'package:kh_app/ui/engine_settings/runtime_settings_pages.dart';
@@ -35,6 +36,7 @@ import 'package:kh_app/ui/settings/privacy_page.dart';
 import 'package:kh_app/ui/settings/settings_screen.dart';
 import 'package:kh_app/ui/settings/index/spots.dart';
 import 'package:kh_app/ui/settings/settings_widgets.dart';
+import 'package:kh_app/ui/workshop/workshop_screen.dart' show workshopAvailableProvider;
 import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -90,7 +92,7 @@ const _aliases = {
   SettingsPageId.engine: {'page:background', 'page:diagnostics'},
 };
 
-/// Pumps the page in Chinese, checks it, then again in English.
+/// Pumps the page in Japanese, checks it, then again in English.
 Future<void> _check(
   WidgetTester tester,
   SettingsPageId page,
@@ -98,7 +100,7 @@ Future<void> _check(
   Set<String> absent = const {},
 }) async {
   addTearDown(() => AppLocale.use(AppLocale.en));
-  for (final locale in [AppLocale.en]) {
+  for (final locale in [AppLocale.ja, AppLocale.en]) {
     AppLocale.use(locale);
     await tester.pumpWidget(const SizedBox());
     await pump();
@@ -183,7 +185,9 @@ Future<void> _app(WidgetTester tester, Widget home, List<Override> overrides) as
   tester.view.padding = const FakeViewPadding(top: 64, bottom: 48);
   tester.view.viewPadding = const FakeViewPadding(top: 64, bottom: 48);
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(goldenApp(home: home, brightness: Brightness.light, overrides: overrides));
+  await tester.pumpWidget(
+    goldenApp(home: home, brightness: Brightness.light, overrides: overrides, locale: AppLocale.current),
+  );
   for (var i = 0; i < 4; i++) {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
@@ -243,7 +247,11 @@ void main() {
     await _check(
       tester,
       SettingsPageId.pets,
-      () => _app(tester, const PetSettingsPage(), _running()),
+      () => _app(tester, const PetSettingsPage(), [
+        ..._running(),
+        workshopOriginProvider.overrideWithValue(Uri.parse('https://workshop.example.invalid')),
+        workshopAvailableProvider.overrideWithValue(true),
+      ]),
       // Once 「App 外显示」 is on.
       absent: {'pet-display-when', 'pet-overlay-fade', 'pet-overlay-shows', 'pet-overlay-framing'},
     );

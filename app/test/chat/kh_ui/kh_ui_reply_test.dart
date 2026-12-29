@@ -7,37 +7,37 @@ void main() {
   group('reply text', () {
     test('a choice is the marker, the title and the visible labels', () {
       final reply = DshUiReply.choice(['方案 A'], title: '选一个方案');
-      expect(reply.text, '[dsh-ui reply] 选一个方案\n选择：方案 A');
-      expect(reply.chipLabel, '已选择：方案 A');
-      expect(DshUiReply.choice(['A', 'C']).text, '[dsh-ui reply]\n选择：A、C');
+      expect(reply.text, '[dsh-ui reply] 选一个方案\nSelect: 方案 A');
+      expect(reply.chipLabel, 'Selected: 方案 A');
+      expect(DshUiReply.choice(['A', 'C']).text, '[dsh-ui reply]\nSelect: A、C');
     });
 
     test('line breaks in labels and titles are flattened', () {
       final reply = DshUiReply.choice(['第一\n第二 '], title: ' 两行\n标题 ');
-      expect(reply.text, '[dsh-ui reply] 两行 标题\n选择：第一 第二');
+      expect(reply.text, '[dsh-ui reply] 两行 标题\nSelect: 第一 第二');
       expect(parseDshUiReply(reply.text), reply);
     });
 
     test('a free-text answer rides on its own line', () {
       final both = DshUiReply.choice(['方案 A'], title: '选一个方案', freetext: '先算一次成本');
-      expect(both.text, '[dsh-ui reply] 选一个方案\n选择：方案 A\n其他：先算一次成本');
+      expect(both.text, '[dsh-ui reply] 选一个方案\nSelect: 方案 A\nOther: 先算一次成本');
       expect(parseDshUiReply(both.text), both);
-      expect(both.chipLabel, '已选择：方案 A · 已填写：先算一次成本');
+      expect(both.chipLabel, 'Selected: 方案 A · Wrote: 先算一次成本');
 
       final only = DshUiReply.choice(const [], freetext: '都不要，先别动');
-      expect(only.text, '[dsh-ui reply]\n其他：都不要，先别动');
+      expect(only.text, '[dsh-ui reply]\nOther: 都不要，先别动');
       expect(parseDshUiReply(only.text), only);
-      expect(only.chipLabel, '已填写：都不要，先别动');
+      expect(only.chipLabel, 'Wrote: 都不要，先别动');
     });
 
     test('confirm and cancel skip the default words', () {
-      expect(DshUiReply.confirm(true, label: '开始').text, '[dsh-ui reply]\n确认：开始');
-      expect(DshUiReply.confirm(true, label: '确认').text, '[dsh-ui reply]\n确认');
-      expect(DshUiReply.confirm(false, label: '取消').text, '[dsh-ui reply]\n取消');
-      expect(DshUiReply.confirm(false, label: '再想想').text, '[dsh-ui reply]\n取消：再想想');
-      expect(DshUiReply.confirm(true).chipLabel, '已确认');
-      expect(DshUiReply.confirm(true, label: '开始').chipLabel, '已确认：开始');
-      expect(DshUiReply.confirm(false).chipLabel, '已取消');
+      expect(DshUiReply.confirm(true, label: '开始').text, '[dsh-ui reply]\nConfirm: 开始');
+      expect(DshUiReply.confirm(true, label: 'Confirm').text, '[dsh-ui reply]\nConfirm');
+      expect(DshUiReply.confirm(false, label: 'Cancel').text, '[dsh-ui reply]\nCancel');
+      expect(DshUiReply.confirm(false, label: '再想想').text, '[dsh-ui reply]\nCancel: 再想想');
+      expect(DshUiReply.confirm(true).chipLabel, 'Confirmed');
+      expect(DshUiReply.confirm(true, label: '开始').chipLabel, 'Confirmed: 开始');
+      expect(DshUiReply.confirm(false).chipLabel, 'Cancelled');
     });
   });
 
@@ -62,14 +62,14 @@ void main() {
       final reply = parseDshUiReply('[dsh-ui reply] X\n数值：首付=30%');
       expect(reply!.kind, DshUiReplyKind.other);
       expect(reply.chipLabel, '数值：首付=30%');
-      expect(parseDshUiReply('[dsh-ui reply]')!.chipLabel, '已回复');
+      expect(parseDshUiReply('[dsh-ui reply]')!.chipLabel, 'Replied');
     });
 
     test('ordinary messages are not replies', () {
       expect(parseDshUiReply('选择：方案 A'), isNull);
       expect(parseDshUiReply('好的 [dsh-ui reply]'), isNull);
       expect(dshUiReplyChip('你好'), isNull);
-      expect(dshUiReplyChip('[dsh-ui reply] 计划\n确认'), '已确认');
+      expect(dshUiReplyChip('[dsh-ui reply] 计划\nConfirm'), 'Confirmed');
     });
 
     test('labels that contain the separator are matched whole', () {

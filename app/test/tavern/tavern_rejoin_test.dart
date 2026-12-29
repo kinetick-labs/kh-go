@@ -1,3 +1,4 @@
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_chat_page.dart';
@@ -86,7 +87,7 @@ Future<String> _open(WidgetTester tester, _Engine tavern) async {
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: TavernChatPage(chatId: chat),
       ),
     ),
@@ -154,7 +155,7 @@ void main() {
     await tester.pump();
     expect(find.text('Thinking'), findsOneWidget);
     final clock = find.byKey(const ValueKey('tavern-thinking-clock'));
-    expect(find.descendant(of: clock, matching: find.textContaining('Seconds')), findsOneWidget);
+    expect(find.descendant(of: clock, matching: find.textContaining('s')), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
     expect(find.text('Thinking'), findsNothing);

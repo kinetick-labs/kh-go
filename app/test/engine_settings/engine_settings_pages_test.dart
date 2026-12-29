@@ -102,10 +102,10 @@ void main() {
         ..namespaces['web']!.user = {'searchProvider': 'deepseek-search-api', 'fetchProvider': 'deepseek-fetch-api'},
     );
     expect(find.text('Results per search'), findsOneWidget);
-    expect(find.text('10 条'), findsOneWidget);
+    expect(find.text('10 results'), findsOneWidget);
     await tester.tap(find.text('Results per search'));
     await settle(tester);
-    expect(find.text('1–50 条 · 默认 10 条'), findsOneWidget);
+    expect(find.text('1–50 results · Default 10 results'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('step-up')));
     await tester.tap(find.byKey(const ValueKey('step-up')));
     await settle(tester);
@@ -126,11 +126,11 @@ void main() {
         'value': 20,
       },
     ]);
-    expect(find.text('20 条'), findsOneWidget);
+    expect(find.text('20 results'), findsOneWidget);
 
     await tester.tap(find.text('Results per search'));
     await settle(tester);
-    await tester.tap(find.text('Reset'));
+    await tester.tap(find.text('Reset to default'));
     await flush(tester);
     expect(lastOps(), [
       {
@@ -138,7 +138,7 @@ void main() {
         'path': ['count'],
       },
     ]);
-    expect(find.text('10 条'), findsOneWidget);
+    expect(find.text('10 results'), findsOneWidget);
   });
 
   testWidgets('milliseconds are typed in seconds', (tester) async {
@@ -156,7 +156,7 @@ void main() {
         'value': 1500,
       },
     ]);
-    expect(find.text('1.5 秒'), findsOneWidget);
+    expect(find.text('1.5 s'), findsOneWidget);
   });
 
   testWidgets('a refusal from the engine shows under the row and the value goes back', (tester) async {
@@ -173,7 +173,7 @@ void main() {
     await tester.tap(find.text('Done'));
     await flush(tester);
     expect(find.text('Must be at most 4'), findsOneWidget);
-    expect(find.text('10 个'), findsOneWidget);
+    expect(find.text('10 items'), findsOneWidget);
   });
 
   testWidgets('the agent loop page holds the persona (a block of text) and the action-card switch', (tester) async {
@@ -247,7 +247,7 @@ void main() {
     final fake = FakeSettingsHost()..namespaces['agent-loop']!.overlay = {'maxParallelToolCalls': 3};
     await open(tester, const AgentLoopSettingsPage(), fake: fake);
     expect(find.text('Fixed by config file'), findsOneWidget);
-    expect(find.text('3 个'), findsOneWidget);
+    expect(find.text('3 items'), findsOneWidget);
     await tester.tap(find.text('Parallel tool calls per step'));
     await settle(tester);
     expect(find.text('Done'), findsNothing);
@@ -438,7 +438,7 @@ void main() {
   testWidgets('a namespace the host does not serve says so', (tester) async {
     final fake = FakeSettingsHost()..namespaces.remove('agent-loop');
     await open(tester, const AgentLoopSettingsPage(), fake: fake);
-    expect(find.text('This host doesn’t have this setting'), findsOneWidget);
+    expect(find.text('This host has no such setting'), findsOneWidget);
   });
 
   testWidgets('a plugin with settings gets a 设置 row in its detail sheet', (tester) async {
@@ -459,7 +459,7 @@ void main() {
     await tester.tap(find.text('Settings'));
     await flush(tester);
     expect(find.text('Translation service'), findsOneWidget);
-    expect(find.text('思考过程机器翻译'), findsWidgets);
+    expect(find.text('Machine translation of reasoning'), findsWidgets);
     expect(bundleSettingsRows(bundle, null), isEmpty);
   });
 
@@ -468,20 +468,19 @@ void main() {
       ..inventory = recordedInventory()
       ..bundles = sampleBundles();
     await open(tester, const PluginInventoryPage(), fake: fake);
-    expect(find.text('17 个组件 · 13 enabled'), findsOneWidget);
-    expect(find.text('KH Go 内置 · 0.2.1-rc.2'), findsOneWidget);
+    expect(find.text('17 components · 13 enabled'), findsOneWidget);
+    expect(find.text('Built into KH Go · 0.2.1-rc.2'), findsOneWidget);
     expect(find.text('Enabled'), findsNothing);
     expect(find.byType(AnimatedStatusDot), findsWidgets);
     expect(find.text('Disabled'), findsNothing);
     await tester.enterText(find.byType(TextField), 'bash');
     await settle(tester);
-    expect(find.text('Bash 沙箱执行'), findsOneWidget);
-    expect(find.text('插件管理服务'), findsNothing);
-    expect(find.text('@kinetick-labs/kh-bash-sandbox'), findsNothing, reason: 'a Chinese one-liner instead');
+    expect(find.text('bash-sandbox'), findsOneWidget);
+    expect(find.text('plugin-manager'), findsNothing);
+    expect(find.text('@kinetick-labs/kh-bash-sandbox'), findsNothing, reason: 'a localized one-liner instead');
     await tester.enterText(find.byType(TextField), '');
     await settle(tester);
-    // No English on the page: components without Chinese copy fold into
-    // 「系统组件」 and read by package id.
+    // Package-only titles fold into 「系统组件」 and read by package id.
     expect(find.textContaining('Method-level'), findsNothing);
     await tester.scrollUntilVisible(find.text('System components'), 300, scrollable: find.byType(Scrollable).first);
     await settle(tester);
@@ -496,7 +495,7 @@ void main() {
       reason: 'descriptionless rows are single-line',
     );
     expect(find.text('api-remote-access'), findsOneWidget);
-    expect(find.textContaining('Method-level'), findsNothing);
+    expect(find.textContaining('Method-level'), findsOneWidget);
     await tester.scrollUntilVisible(find.byType(TextField), -300, scrollable: find.byType(Scrollable).first);
     await tester.enterText(find.byType(TextField), 'zzzz');
     await settle(tester);
@@ -509,9 +508,9 @@ void main() {
     expect(find.text('Conditional'), findsNothing);
     await tester.tap(find.text('Global plugins'));
     await settle(tester);
-    await tester.enterText(find.byType(TextField), '运行循环');
+    await tester.enterText(find.byType(TextField), 'agent-loop');
     await settle(tester);
-    await tester.tap(find.text('智能体运行循环'));
+    await tester.tap(find.text('agent-loop').last);
     await flush(tester);
     expect(find.text('@kinetick-labs/kh-agent-loop'), findsOneWidget);
     await tester.tap(find.text('Settings'));
@@ -530,8 +529,8 @@ void main() {
 
   testWidgets('the hub opens each page and lists plugin forms', (tester) async {
     await open(tester, const EngineSettingsHubPage(), fake: FakeSettingsHost()..bundles = recordedBundles());
-    expect(find.text('1 层'), findsOneWidget);
-    expect(find.text('10 个'), findsOneWidget);
+    expect(find.text('1 level'), findsOneWidget);
+    expect(find.text('10 items'), findsOneWidget);
     expect(find.text('Plugin market indexes'), findsOneWidget);
     expect(find.text('Thinking translation'), findsWidgets);
     expect(find.text('Web appearance'), findsNothing);

@@ -57,11 +57,11 @@ class _Notify extends NotifyChannel {
 }
 
 const _makers = [
-  'vivo / iQOO（OriginOS）',
-  '小米 / Redmi（HyperOS、MIUI）',
-  '华为 / 荣耀（HarmonyOS、MagicOS）',
-  'OPPO / 一加 / realme（ColorOS）',
-  '三星（One UI）',
+  'vivo / iQOO (OriginOS)',
+  'Xiaomi / Redmi (HyperOS, MIUI)',
+  'Huawei / Honor (HarmonyOS, MagicOS)',
+  'OPPO / OnePlus / realme (ColorOS)',
+  'Samsung (One UI)',
 ];
 
 void main() {
@@ -147,7 +147,7 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
-    expect(find.text('Closed'), findsOneWidget);
+    expect(find.text('Off'), findsOneWidget);
     final tile = tester.widget<SettingsTile>(find.widgetWithText(SettingsTile, 'System battery optimization'));
     expect(tile.onTap, isNull);
     await tester.tap(find.text('System battery optimization'));
@@ -167,7 +167,7 @@ void main() {
   });
 
   group('on HarmonyOS', () {
-    final zh = lookupL10n(AppLocale.en);
+    final en = lookupL10n(AppLocale.en);
     const row = ValueKey('background-notifications');
 
     Future<void> pump(WidgetTester tester, _Notify notify, {String os = 'ohos', bool longTask = false}) async {
@@ -197,17 +197,17 @@ void main() {
 
     testWidgets('a build that may ask for a long task says a turn tries to go on', (tester) async {
       await pump(tester, _Notify(const NotifySystemStatus()), longTask: true);
-      expect(find.text(zh.harmonyBackgroundSubtitleLong), findsOneWidget);
-      expect(find.text(zh.harmonyBackgroundLocalLong), findsOneWidget);
-      expect(find.text(zh.harmonyBackgroundSubtitle), findsNothing);
-      expect(find.text(zh.harmonyBackgroundLocal), findsNothing);
+      expect(find.text(en.harmonyBackgroundSubtitleLong), findsOneWidget);
+      expect(find.text(en.harmonyBackgroundLocalLong), findsOneWidget);
+      expect(find.text(en.harmonyBackgroundSubtitle), findsNothing);
+      expect(find.text(en.harmonyBackgroundLocal), findsNothing);
     });
 
     testWidgets('a store build keeps today\'s words', (tester) async {
       await pump(tester, _Notify(const NotifySystemStatus()));
-      expect(find.text(zh.harmonyBackgroundSubtitle), findsOneWidget);
-      expect(find.text(zh.harmonyBackgroundLocal), findsOneWidget);
-      expect(find.text(zh.harmonyBackgroundLocalLong), findsNothing);
+      expect(find.text(en.harmonyBackgroundSubtitle), findsOneWidget);
+      expect(find.text(en.harmonyBackgroundLocal), findsOneWidget);
+      expect(find.text(en.harmonyBackgroundLocalLong), findsNothing);
     });
 
     test('the wire carries it; Android says nothing and stays false', () {
@@ -218,22 +218,22 @@ void main() {
     testWidgets('says what happens: nothing about batteries or makers', (tester) async {
       await pump(tester, _Notify(const NotifySystemStatus()));
       for (final text in [
-        zh.harmonyBackgroundSubtitle,
-        zh.harmonyBackgroundLocal,
-        zh.harmonyBackgroundRemote,
-        zh.harmonyBackgroundStay,
-        zh.harmonyBackgroundUseRemote,
+        en.harmonyBackgroundSubtitle,
+        en.harmonyBackgroundLocal,
+        en.harmonyBackgroundRemote,
+        en.harmonyBackgroundStay,
+        en.harmonyBackgroundUseRemote,
       ]) {
         expect(find.text(text), findsOneWidget, reason: text);
       }
       // A running turn may carry on under the system's short grant first.
-      expect(zh.harmonyBackgroundLocal, contains('短暂运行后'));
-      expect(zh.harmonyPausedInBackground, contains('可能'));
+      expect(en.harmonyBackgroundLocal, contains('pause shortly'));
+      expect(en.harmonyPausedInBackground, contains('pause'));
       for (final text in [
-        zh.pluginsSystemBatteryOptimization,
-        zh.pluginsStayOnline,
-        zh.pluginsOtherBrands,
-        zh.pluginsBackgroundDescription,
+        en.pluginsSystemBatteryOptimization,
+        en.pluginsStayOnline,
+        en.pluginsOtherBrands,
+        en.pluginsBackgroundDescription,
       ]) {
         expect(find.text(text), findsNothing, reason: text);
       }
@@ -241,24 +241,24 @@ void main() {
 
     testWidgets('iOS suspends the same way: the same page', (tester) async {
       await pump(tester, _Notify(const NotifySystemStatus()), os: 'ios');
-      expect(find.text(zh.harmonyBackgroundSubtitle), findsOneWidget);
-      expect(find.text(zh.pluginsSystemBatteryOptimization), findsNothing);
+      expect(find.text(en.harmonyBackgroundSubtitle), findsOneWidget);
+      expect(find.text(en.pluginsSystemBatteryOptimization), findsNothing);
     });
 
     testWidgets('the notifications row shows where they stand', (tester) async {
       await pump(tester, _Notify(const NotifySystemStatus()));
-      expect(find.descendant(of: find.byKey(row), matching: find.text(zh.accessStateOn)), findsOneWidget);
+      expect(find.descendant(of: find.byKey(row), matching: find.text(en.accessStateOn)), findsOneWidget);
     });
 
     testWidgets('off, or a slot closed: it says off', (tester) async {
       await pump(tester, _Notify(const NotifySystemStatus(enabled: false)));
-      expect(find.descendant(of: find.byKey(row), matching: find.text(zh.accessStateOff)), findsOneWidget);
+      expect(find.descendant(of: find.byKey(row), matching: find.text(en.accessStateOff)), findsOneWidget);
     });
 
     testWidgets('unknown: no value rather than a wrong one', (tester) async {
       await pump(tester, _Notify(const NotifySystemStatus.unavailable()));
-      expect(find.descendant(of: find.byKey(row), matching: find.text(zh.accessStateOn)), findsNothing);
-      expect(find.descendant(of: find.byKey(row), matching: find.text(zh.accessStateOff)), findsNothing);
+      expect(find.descendant(of: find.byKey(row), matching: find.text(en.accessStateOn)), findsNothing);
+      expect(find.descendant(of: find.byKey(row), matching: find.text(en.accessStateOff)), findsNothing);
     });
 
     testWidgets('a tap opens settings, and what came of it shows without a resume', (tester) async {
@@ -268,7 +268,7 @@ void main() {
       await tester.tap(find.byKey(row));
       await tester.pumpAndSettle();
       expect(notify.opened, 1);
-      expect(find.descendant(of: find.byKey(row), matching: find.text(zh.accessStateOn)), findsOneWidget);
+      expect(find.descendant(of: find.byKey(row), matching: find.text(en.accessStateOn)), findsOneWidget);
     });
 
     testWidgets('settings that won\'t open say so', (tester) async {
@@ -276,15 +276,15 @@ void main() {
       await pump(tester, notify);
       await tester.tap(find.byKey(row));
       await tester.pump();
-      expect(find.text(zh.accessOpenFailed), findsOneWidget);
+      expect(find.text(en.accessOpenFailed), findsOneWidget);
     });
 
     testWidgets('on Android the same page is still the guide', (tester) async {
       await pump(tester, _Notify(const NotifySystemStatus()), os: 'android');
-      expect(find.text(zh.harmonyBackgroundSubtitle), findsNothing);
+      expect(find.text(en.harmonyBackgroundSubtitle), findsNothing);
       expect(find.byKey(row), findsNothing);
-      expect(find.text(zh.pluginsSystemBatteryOptimization), findsOneWidget);
-      expect(find.text(zh.pluginsBackgroundDescription), findsOneWidget);
+      expect(find.text(en.pluginsSystemBatteryOptimization), findsOneWidget);
+      expect(find.text(en.pluginsBackgroundDescription), findsOneWidget);
     });
   });
 }

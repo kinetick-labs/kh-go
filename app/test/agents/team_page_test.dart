@@ -115,7 +115,7 @@ void main() {
     await _pump(tester, team: sampleTeam());
     final pill = find.byWidgetPredicate((widget) => widget is SegmentedPill);
     final rects = <Rect>[];
-    for (final label in ['Members', 'Task', 'Messages']) {
+    for (final label in ['Members', 'Tasks', 'Messages']) {
       final text = find.descendant(of: pill, matching: find.text(label));
       expect(text, findsOneWidget);
       rects.add(tester.getRect(find.ancestor(of: text, matching: find.byType(GestureDetector)).first));
@@ -127,12 +127,12 @@ void main() {
 
   testWidgets('tasks: three groups, a sheet with the details', (tester) async {
     await _pump(tester, team: sampleTeam());
-    await tester.tap(find.descendant(of: find.byWidgetPredicate((w) => w is SegmentedPill), matching: find.text('Task')));
+    await tester.tap(find.descendant(of: find.byWidgetPredicate((w) => w is SegmentedPill), matching: find.text('Tasks')));
     await settle(tester);
-    expect(find.text('待办 · 2'), findsOneWidget);
-    expect(find.text('进行中 · 1'), findsOneWidget);
-    expect(find.text('完成 · 1'), findsOneWidget);
-    expect(find.textContaining('等 task-2'), findsOneWidget);
+    expect(find.text('To do · 2'), findsOneWidget);
+    expect(find.text('In progress · 1'), findsOneWidget);
+    expect(find.text('Done · 1'), findsOneWidget);
+    expect(find.textContaining('Waiting for task-2'), findsOneWidget);
     expect(find.textContaining('Unassigned'), findsOneWidget);
     await tester.tap(find.text('给提交按钮加防抖'));
     await settle(tester);
@@ -157,7 +157,7 @@ void main() {
       team: TeamSnapshot(enabled: false, members: team.members, tasks: team.tasks),
     );
     expect(find.text('Team mode is off for this conversation'), findsOneWidget);
-    expect(find.textContaining('之前的队友和任务都还在'), findsOneWidget);
+    expect(find.textContaining('Earlier teammates and tasks are still here.'), findsOneWidget);
     expect(find.text('Turn on team mode'), findsOneWidget);
     expect(find.text('reviewer'), findsNothing);
   });
@@ -241,7 +241,7 @@ void main() {
     before: (tester) async {
       runClock = () => agentsNow;
       await tester.tap(
-        find.descendant(of: find.byWidgetPredicate((w) => w is SegmentedPill), matching: find.text('Task')),
+        find.descendant(of: find.byWidgetPredicate((w) => w is SegmentedPill), matching: find.text('Tasks')),
       );
       await settle(tester);
     },

@@ -296,7 +296,7 @@ void main() {
       await _type(tester, 'Base URL', 'https://gw.example.com/v1');
       await _type(tester, 'API Key', 'sk-test');
       await _openHeaders(tester);
-      expect(find.textContaining('不做日志脱敏'), findsOneWidget);
+      expect(find.textContaining('aren’t redacted from logs'), findsOneWidget);
       await _addHeader(tester, ' x-opencode-session ', 'session-1');
       await _tapVisible(tester, find.text('Fetch models'));
       expect(backend.calls.firstWhere((call) => call.$1 == 'discover').$2['headers'], {
@@ -469,14 +469,14 @@ void main() {
       await tester.tap(find.text('Save'));
       await settle(tester);
       expect(find.text('Enter a Base URL'), findsOneWidget);
-      expect(find.text('Enter API key'), findsOneWidget);
+      expect(find.text('Enter an API key'), findsOneWidget);
       expect(find.text('Add at least one model'), findsOneWidget);
       expect(backend.callNames.where((c) => c != 'read'), isEmpty);
 
       // Typing clears that field's error only.
       await _type(tester, 'Base URL', 'https://gw.example.com/v1');
       expect(find.text('Enter a Base URL'), findsNothing);
-      expect(find.text('Enter API key'), findsOneWidget);
+      expect(find.text('Enter an API key'), findsOneWidget);
     });
 
     testWidgets('a bad URL or a pasted env line is refused in place', (tester) async {
@@ -513,7 +513,7 @@ void main() {
     testWidgets('no monospace anywhere in the form', (tester) async {
       await _open(tester, sampleBackend(), existing: CustomProvider.fromProfile(gateway));
       await _type(tester, 'API Key', 'sk-visible');
-      await tester.tap(find.byTooltip('Display'));
+      await tester.tap(find.byTooltip('Show'));
       await settle(tester);
       for (final field in tester.widgetList<EditableText>(find.byType(EditableText))) {
         expect(field.style.fontFamily, isNot(AppType.monoFamily), reason: field.controller.text);
@@ -553,7 +553,7 @@ void main() {
       final backend = FakeProviderBackend(discoverResult: discovered);
       final vault = MemoryProviderKeyVault();
       await _open(tester, backend, vault: vault);
-      await _type(tester, '名称', 'My Gateway');
+      await _type(tester, 'Name', 'My Gateway');
       await _type(tester, 'Base URL', ' https://gw.example.com/v1/ ');
       await _type(tester, 'API Key', ' sk-gw-123 ');
       await tester.tap(find.text('Fetch models'));
@@ -695,7 +695,7 @@ void main() {
       await tester.tap(find.text('Save'));
       await settle(tester);
       expect(find.textContaining('Provider saved, but the key wasn’t'), findsOneWidget);
-      expect(find.text('Edit channel'), findsWidgets);
+      expect(find.text('Edit provider'), findsWidgets);
 
       backend.storeKeyError = null;
       await tester.tap(find.text('Save'));
@@ -720,7 +720,7 @@ void main() {
       await _type(tester, 'API Key', 'sk-retry');
       await tester.tap(find.text('Save'));
       await settle(tester);
-      expect(find.textContaining('渠道已保存'), findsOneWidget);
+      expect(find.textContaining('Provider saved, but the key wasn’t'), findsOneWidget);
       backend.storeKeyError = null;
       await tester.tap(find.text('Save'));
       await settle(tester);
@@ -745,7 +745,7 @@ void main() {
           );
           final backend = FakeProviderBackend(profiles: [profile]);
           await _open(tester, backend, existing: CustomProvider.fromProfile(profile));
-          await _type(tester, '名称', 'Renamed');
+          await _type(tester, 'Name', 'Renamed');
           if (discoverFirst) {
             await tester.tap(find.text('Fetch models'));
             await settle(tester);
@@ -819,7 +819,7 @@ void main() {
       final gw = CustomProvider.fromProfile(gateway);
       final vault = MemoryProviderKeyVault();
       await _open(tester, backend, existing: gw, vault: vault);
-      expect(find.text('Edit channel'), findsWidgets);
+      expect(find.text('Edit provider'), findsWidgets);
       expect(find.text('Saved. Leave blank to keep it'), findsOneWidget);
       expect(find.text('Models · 3'), findsOneWidget);
       await tester.tap(find.byTooltip('Remove kimi-k2-0905'));
@@ -871,7 +871,7 @@ void main() {
 
         // Every input and the capsule: 16 inside the card on both sides.
         for (final rect in [
-          tester.getRect(_field('名称')),
+          tester.getRect(_field('Name')),
           tester.getRect(_field('Base URL')),
           tester.getRect(_field('API Key')),
           tester.getRect(find.byType(SegmentedPill<ProviderApi>)),
@@ -944,7 +944,7 @@ void main() {
       await tester.tap(find.text('Fetch models'));
       await settle(tester);
       final sheet = tester.getRect(find.byType(ModelPickerSheet));
-      final title = tester.getRect(find.text('Choose model'));
+      final title = tester.getRect(find.text('Select models'));
       final firstTick = tester.getRect(
         find.descendant(of: find.byType(ListView), matching: find.byType(AnimatedContainer)).first,
       );

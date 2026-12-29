@@ -201,7 +201,7 @@ void main() {
 
     test('text', () {
       expect(pluginBindingText(bind('data.n'), data), '3.5');
-      expect(pluginBindingText(bind('data.flag'), data), '是');
+      expect(pluginBindingText(bind('data.flag'), data), 'Yes');
       expect(pluginBindingText(bind('data.none'), data), '—');
       expect(pluginBindingText('  two\n lines ', data), 'two lines');
       expect(pluginBindingText('x' * 30, data, max: 24), '${'x' * 24}…');

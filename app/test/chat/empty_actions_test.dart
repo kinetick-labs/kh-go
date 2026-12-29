@@ -5,8 +5,11 @@
 // `flutter test --update-goldens test/chat/empty_actions_test.dart`.
 
 import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/state/hosts_state.dart';
 import 'package:kh_app/state/sessions_state.dart';
 import 'package:kh_app/state/workspaces_state.dart';
+import 'package:kh_app/ui_config/ui_config_model.dart';
+import 'package:kh_app/ui_config/ui_config_state.dart';
 import 'package:kh_app/ui/chat/chat_screen.dart';
 import 'package:kh_app/ui/chat/composer.dart';
 import 'package:kh_app/ui/chat/empty_actions.dart';
@@ -24,7 +27,21 @@ import 'support/harness.dart';
 
 const _workspace = Workspace(workspaceId: 'w1', path: '/root/workspace/dsh-app', title: 'dsh-app', sessionIds: []);
 
-const _workspaceLabel = '在「dsh-app」中';
+const _workspaceLabel = 'In “dsh-app”';
+
+const _wrappingSuggestions = [
+  UiSuggestion(title: 'Explore workspace', subtitle: 'List files and projects', action: UiSendAction('files')),
+  UiSuggestion(title: 'Write a script', subtitle: 'Count words, then run it', action: UiSendAction('words')),
+  UiSuggestion(title: 'New project', subtitle: 'Node.js with tests', action: UiSendAction('project')),
+  UiSuggestion(title: 'Explain Git', subtitle: 'Rebase or merge?', action: UiSendAction('git')),
+];
+
+const _shortSuggestions = [
+  UiSuggestion(title: 'Explore', subtitle: 'Files', action: UiSendAction('files')),
+  UiSuggestion(title: 'Script', subtitle: 'Words', action: UiSendAction('words')),
+  UiSuggestion(title: 'Project', subtitle: 'Node', action: UiSendAction('project')),
+  UiSuggestion(title: 'Git', subtitle: 'Rebase', action: UiSendAction('git')),
+];
 
 /// The new-chat screen: connected in a workspace, or with a failed engine
 /// connection.
@@ -34,6 +51,7 @@ Future<void> _pumpChat(
   Brightness brightness = Brightness.light,
   Size? size,
   double textScale = 1,
+  List<UiSuggestion>? suggestions,
 }) async {
   usePhoneView(tester);
   if (size != null) tester.view.physicalSize = size * 2;
@@ -45,7 +63,14 @@ Future<void> _pumpChat(
           activeConnectionProvider.overrideWithValue(AsyncError<HostConnection?>(StateError('raw'), StackTrace.empty)),
           ...harness.overrides.skip(1),
         ]
-      : [...harness.overrides, selectedWorkspaceProvider.overrideWithValue(_workspace)];
+      : [
+          ...harness.overrides,
+          selectedWorkspaceProvider.overrideWithValue(_workspace),
+          if (suggestions != null)
+            uiOverridesProvider.overrideWithValue(
+              UiOverrides(host: HostRef.local, config: UiConfig(suggestions: suggestions)),
+            ),
+        ];
   await tester.pumpWidget(testApp(const ChatScreen(), brightness: brightness, overrides: overrides));
   await pumpFrames(tester, 8);
 }
@@ -81,10 +106,10 @@ void main() {
 
   group('geometry', () {
     testWidgets('suggestions: two equal columns of cards, edge to edge with the composer', (tester) async {
-      await _pumpChat(tester);
+      await _pumpChat(tester, suggestions: _shortSuggestions);
       expect(tester.takeException(), isNull);
       final composer = tester.getRect(find.byType(Composer));
-      final cells = [for (final s in defaultSuggestions) _card(tester, s.label)];
+      final cells = [for (final s in _shortSuggestions) _card(tester, s.title)];
 
       for (final c in cells) {
         expect(c.width, moreOrLessEquals(cells[0].width, epsilon: 0.5));
@@ -103,19 +128,19 @@ void main() {
       expect(cells[2].top - cells[0].bottom, moreOrLessEquals(SuggestionCardMetrics.gap));
 
       // The badge on the card's inset, the text beside it; nothing cut.
-      for (final s in defaultSuggestions) {
-        final card = _card(tester, s.label);
-        final title = tester.getRect(find.text(s.label));
+      for (final s in _shortSuggestions) {
+        final card = _card(tester, s.title);
+        final title = tester.getRect(find.text(s.title));
         expect(
           title.left - card.left,
           moreOrLessEquals(
             SuggestionCardMetrics.padH + SuggestionCardMetrics.badge + SuggestionCardMetrics.badgeGap,
             epsilon: 0.5,
           ),
-          reason: s.label,
+          reason: s.title,
         );
-        expect(_cut(tester, s.label), isFalse, reason: '${s.label} is cut');
-        expect(_cut(tester, s.detail!), isFalse, reason: '${s.detail} is cut');
+        expect(_cut(tester, s.title), isFalse, reason: '${s.title} is cut');
+        expect(_cut(tester, s.subtitle!), isFalse, reason: '${s.subtitle} is cut');
       }
     });
 
@@ -138,18 +163,18 @@ void main() {
       expect(chevron.center.dy, moreOrLessEquals(chip.center.dy, epsilon: 0.5));
     });
 
-    testWidgets('360dp with large text: still two columns, titles only, nothing cut', (tester) async {
-      await _pumpChat(tester, size: const Size(360, 780), textScale: 1.3);
+    testWidgets('360dp with large text: still two columns, titles may wrap, details hidden', (tester) async {
+      await _pumpChat(tester, size: const Size(360, 780), textScale: 1.3, suggestions: _wrappingSuggestions);
       expect(tester.takeException(), isNull);
       final composer = tester.getRect(find.byType(Composer));
-      final cells = [for (final s in defaultSuggestions) _card(tester, s.label)];
+      final cells = [for (final s in _wrappingSuggestions) _card(tester, s.title)];
       expect(cells[0].left, moreOrLessEquals(composer.left, epsilon: 0.5));
       expect(cells[1].right, moreOrLessEquals(composer.right, epsilon: 0.5));
       expect(cells[0].top, cells[1].top);
       // A detail would wrap here, so every card keeps just its title.
-      for (final s in defaultSuggestions) {
-        expect(_cut(tester, s.label), isFalse, reason: s.label);
-        expect(find.text(s.detail!), findsNothing, reason: s.detail);
+      for (final s in _wrappingSuggestions) {
+        expect(_cut(tester, s.title), s.title == 'Explore workspace' ? isTrue : isFalse, reason: s.title);
+        expect(find.text(s.subtitle!), findsNothing, reason: s.subtitle);
       }
       // The workspace chip grows with the text, like the chips always did.
       expect(_rect(tester, _workspaceLabel).height, greaterThan(EmptyActions.height));
@@ -190,7 +215,7 @@ void main() {
         ),
       );
       await pumpFrames(tester, 8);
-      expect(find.text('In “主机默认目录”'), findsOneWidget);
+      expect(find.text('In “Host default folder”'), findsOneWidget);
     });
 
     testWidgets('the primary pill takes the workspace chip\'s place exactly', (tester) async {
@@ -261,8 +286,8 @@ void main() {
       await tester.tap(find.text('Reconnect'));
       await tester.pump();
       expect(taps, 1);
-      final semantics = tester.getSemantics(_pill('重新连接'));
-      expect(semantics.label, '重新连接');
+      final semantics = tester.getSemantics(_pill('Reconnect'));
+      expect(semantics.label, 'Reconnect');
     });
 
     testWidgets('connecting: the cards are there but do nothing, no tip yet', (tester) async {
@@ -294,8 +319,8 @@ void main() {
       );
       expect(find.text('甲'), findsOneWidget);
       final semantics = tester.getSemantics(find.byType(TipLine));
-      expect(semantics.label, '小技巧：甲');
-      expect(semantics.hintOverrides?.onTapHint, '下一条小技巧');
+      expect(semantics.label, 'Tip: 甲');
+      expect(semantics.hintOverrides?.onTapHint, 'Next tip');
       await tester.tap(find.byType(TipLine));
       await pumpFrames(tester, 6);
       expect(find.text('乙'), findsOneWidget);
@@ -410,8 +435,8 @@ void main() {
         tester,
         ChatEmptyState(connected: true, onSuggestion: (_) {}, workspace: '项目', onWorkspace: () => opened++),
       );
-      final semantics = tester.getSemantics(_pill('在「项目」中'));
-      expect(semantics.label, '在「项目」中');
+      final semantics = tester.getSemantics(_pill('In “项目”'));
+      expect(semantics.label, 'In “项目”');
       expect(semantics.hint, isEmpty);
       await tester.tap(find.text('In “项目”'));
       await tester.pump();

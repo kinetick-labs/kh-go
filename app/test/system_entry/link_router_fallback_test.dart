@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/links/app_links.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,13 +46,13 @@ void main() {
     links.add(Uri.parse('dshgo://nowhere'));
     await tester.pump();
     expect(others, hasLength(2));
-    expect(toasts, ['无法打开这个链接']);
+    expect(toasts, [appL10n.stateLinkOpenFailed]);
 
     off();
     links.add(Uri.file('/c/links/4/a.bin'));
     await tester.pump();
     expect(others, hasLength(2));
-    expect(toasts.last, '无法打开这个文件');
+    expect(toasts.last, appL10n.stateFileOpenFailed);
   });
 
   testWidgets('a fallback that declines gets the toast', (tester) async {
@@ -67,6 +68,6 @@ void main() {
     router.registerFileFallback((uri) async => false);
     links.add(Uri.file('/c/links/1/a.bin'));
     await tester.pump();
-    expect(toasts, ['无法打开这个文件']);
+    expect(toasts, [appL10n.stateFileOpenFailed]);
   });
 }

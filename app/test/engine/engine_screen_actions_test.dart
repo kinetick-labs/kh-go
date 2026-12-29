@@ -136,7 +136,7 @@ void main() {
   testWidgets('reset options line up with the text and are equal rows', (tester) async {
     await pump(tester, RuntimePhase.running);
     await openReset(tester);
-    final body = tester.getRect(find.textContaining('会删除'));
+    final body = tester.getRect(find.textContaining('This will delete'));
     final rows = [
       for (final label in ['Keep interface settings and skills', 'Keep installed plugins and settings'])
         tester.getRect(find.ancestor(of: find.text(label), matching: find.byType(InkWell)).first),
@@ -160,9 +160,9 @@ void main() {
   });
 
   test('reset summary lists what goes', () {
-    expect(resetDeletes(const ResetKeep()), '对话、工作区、插件、设置、界面配置和技能');
-    expect(resetDeletes(ResetKeep.suggested), '对话、工作区、插件和设置');
-    expect(resetDeletes(const ResetKeep(pluginsAndSettings: true)), '对话、工作区、界面配置和技能');
-    expect(resetDeletes(const ResetKeep(uiAndSkills: true, pluginsAndSettings: true)), '对话和工作区');
+    expect(resetDeletes(const ResetKeep()), 'chats, workspaces, plugins, settings, interface settings and skills');
+    expect(resetDeletes(ResetKeep.suggested), 'chats, workspaces, plugins and settings');
+    expect(resetDeletes(const ResetKeep(pluginsAndSettings: true)), 'chats, workspaces, interface settings and skills');
+    expect(resetDeletes(const ResetKeep(uiAndSkills: true, pluginsAndSettings: true)), 'chats and workspaces');
   });
 }

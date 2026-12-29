@@ -9,6 +9,7 @@ import 'package:kh_app/state/drawer_view_state.dart';
 import 'package:kh_app/state/models_state.dart';
 import 'package:kh_app/state/plugins_state.dart';
 import 'package:kh_app/state/providers_state.dart';
+import 'package:kh_app/state/read_list_cache.dart';
 import 'package:kh_app/state/session_attention_state.dart';
 import 'package:kh_app/state/sessions_state.dart';
 import 'package:kh_app/state/settings_state.dart';
@@ -122,7 +123,7 @@ void main() {
     Timer(const Duration(seconds: 3), () => waiting.complete(response));
     await tester.pump(const Duration(milliseconds: 16));
     expect(find.text('A Model 0'), findsOneWidget);
-    expect(find.textContaining('更新中'), findsOneWidget);
+    expect(find.textContaining('Updating · previous results'), findsOneWidget);
     await tester.tap(find.text('A Model 0'));
     expect(picks, 0, reason: 'stale display rows do not select a model');
     await tester.tap(find.text('Secondary'));
@@ -308,7 +309,8 @@ void main() {
       waiting.complete(response);
     });
     await tester.pump(const Duration(milliseconds: 16));
-    expect(find.textContaining('上次结果'), findsWidgets);
+    expect(find.textContaining('Offline · previous results'), findsNothing);
+    expect(c.read(drawerScopeProvider)!.status, ReadListStatus.updating);
     final before = scroll.position.pixels;
     await tester.drag(_scrollFinder(scroll), const Offset(0, -250));
     await tester.pump(const Duration(milliseconds: 200));
@@ -370,7 +372,7 @@ void main() {
     await tester.tap(find.text('open-providers'));
     await tester.pumpAndSettle();
     expect(find.text('Provider 0'), findsOneWidget);
-    expect(find.textContaining('上次结果'), findsOneWidget);
+    expect(find.textContaining('Updating · previous results'), findsOneWidget);
     expect(waiting.isCompleted, isFalse);
     // ignore: avoid_print
     print(

@@ -1,3 +1,4 @@
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_lorebook_page.dart';
@@ -45,7 +46,7 @@ Future<void> _open(WidgetTester tester, PreviewTavern tavern) async {
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: const TavernLorebookPage(characterId: 'sample-innkeeper'),
       ),
     ),
@@ -71,7 +72,7 @@ void main() {
 
     expect(find.text('Goes into the prompt (2)'), findsOneWidget);
     expect(find.descendant(of: _hit('0'), matching: find.text('地下室')), findsOneWidget);
-    expect(find.descendant(of: _hit('0'), matching: find.text('Keyword 「地下室」 · 角色设定前 · 顺序 100')), findsOneWidget);
+    expect(find.descendant(of: _hit('0'), matching: find.text('Keyword 「地下室」 · Before the character · Order 100')), findsOneWidget);
     expect(find.descendant(of: _hit('0'), matching: find.text('旅店地下室名义上是酒窖，钥匙只有林晚有。')), findsOneWidget);
     expect(find.descendant(of: _hit('1'), matching: find.text('Always · Before the character · Order 90')), findsOneWidget);
     expect(tester.getTopLeft(_hit('0')).dy, lessThan(tester.getTopLeft(_hit('1')).dy));
@@ -111,7 +112,7 @@ void main() {
     );
     await _try(tester, '酒窖的钥匙');
 
-    expect(find.text('Keyword 「酒窖」 + 「钥匙」 · 倒数第 2 条消息处 · 顺序 100'), findsOneWidget);
+    expect(find.text('Keyword 「酒窖」 + 「钥匙」 · At depth 2 · Order 100'), findsOneWidget);
     expect(find.text('展开后的内容'), findsOneWidget); // what goes in, after macros
     // No entry of this book has uid 9: its first line names it.
     expect(find.descendant(of: _hit('9'), matching: find.text('别的书来的')), findsOneWidget);
@@ -159,7 +160,7 @@ void main() {
           theme: withTestFonts(buildLightTheme()),
           locale: const Locale('en'),
           supportedLocales: const [Locale('en')],
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
           home: const TavernLorebookPage(characterId: 'sample-innkeeper'),
         ),
       ),

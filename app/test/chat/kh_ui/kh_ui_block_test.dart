@@ -162,7 +162,7 @@ void main() {
     await tester.pumpWidget(host(choose, outbox: outbox));
     await tester.tap(find.text('方案 B'));
     await tester.pump();
-    expect(outbox.sent, ['[dsh-ui reply] 选一个方案\n选择：方案 B']);
+    expect(outbox.sent, ['[dsh-ui reply] 选一个方案\nSelect: 方案 B']);
     // Sending: a ring in the tapped row, and no second send.
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     await tester.tap(find.text('方案 A'));
@@ -194,14 +194,14 @@ void main() {
   testWidgets('multiple choice sends once, in option order', (tester) async {
     final outbox = Outbox();
     await tester.pumpWidget(host(parts, outbox: outbox));
-    expect(find.text('Select any'), findsOneWidget);
+    expect(find.text('Select multiple'), findsOneWidget);
     await tester.tap(find.text('Rust 工具链'));
     await tester.tap(find.text('Node.js 22'));
     await tester.pump();
     expect(outbox.sent, isEmpty);
     await tester.tap(find.text('Send'));
     await pumpFrames(tester, 4);
-    expect(outbox.sent, ['[dsh-ui reply] 要装哪些组件\n选择：Node.js 22、Rust 工具链']);
+    expect(outbox.sent, ['[dsh-ui reply] 要装哪些组件\nSelect: Node.js 22、Rust 工具链']);
   });
 
   testWidgets('confirm and cancel send their button text', (tester) async {
@@ -209,14 +209,14 @@ void main() {
     await tester.pumpWidget(host(deploy, outbox: outbox));
     await tester.tap(find.text('再等等'));
     await pumpFrames(tester, 4);
-    expect(outbox.sent, ['[dsh-ui reply]\n取消：再等等']);
+    expect(outbox.sent, ['[dsh-ui reply]\nCancel: 再等等']);
     expect(find.byIcon(AppIcons.selected), findsOneWidget);
 
     final second = Outbox();
     await tester.pumpWidget(host('$deploy ', outbox: second));
     await tester.tap(find.text('开始部署'));
     await pumpFrames(tester, 4);
-    expect(second.sent, ['[dsh-ui reply]\n确认：开始部署']);
+    expect(second.sent, ['[dsh-ui reply]\nConfirm: 开始部署']);
   });
 
   testWidgets('while the turn runs, nothing can be picked', (tester) async {
@@ -264,7 +264,7 @@ void main() {
     expect(find.text('json'), findsOneWidget);
     await tester.tap(find.text('Ask to resend'));
     await pumpFrames(tester, 4);
-    expect(outbox.resent.single, startsWith('上一个 dsh-ui 视图无法显示：view：不是合法的 JSON'));
+    expect(outbox.resent.single, startsWith('The previous dsh-ui view couldn’t be displayed: view: Invalid JSON'));
     expect(find.text('Ask to resend'), findsNothing, reason: 'asked once');
 
     await tester.pumpWidget(host('{"type":"nope"}', outbox: outbox, state: DshUiState.running));

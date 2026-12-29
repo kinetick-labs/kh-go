@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:kh_app/tavern/tavern_dice.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/common/fluid_bits.dart';
@@ -24,7 +25,7 @@ Widget _app(Widget home, {bool reduced = false}) => ProviderScope(
     theme: withTestFonts(buildLightTheme()),
     locale: const Locale('en'),
     supportedLocales: const [Locale('en')],
-    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
     builder: (context, child) =>
         reduced ? MediaQuery(data: MediaQuery.of(context).copyWith(disableAnimations: true), child: child!) : child!,
     home: home,
@@ -85,7 +86,7 @@ void main() {
           theme: withTestFonts(buildLightTheme()),
           locale: const Locale('en'),
           supportedLocales: const [Locale('en')],
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
           home: TavernChatPage(chatId: chat),
         ),
       ),
@@ -116,7 +117,7 @@ void main() {
     expect(find.byType(TavernDiceSheet), findsNothing);
     expect(
       tester.widget<TextField>(find.byType(TextField)).controller!.text,
-      '我拔剑砍过去\n🎲 2d6+1 掷出 ${expected.total}（${expected.working}）',
+      '我拔剑砍过去\n🎲 2d6+1 rolled ${expected.total} (${expected.working})',
     );
   });
 

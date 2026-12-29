@@ -40,7 +40,7 @@ Future<void> _open(WidgetTester tester) async {
 }
 
 Future<void> _chronicle(WidgetTester tester) async {
-  await tester.tap(find.text('时间脉络 4'));
+  await tester.tap(find.text('Chronicle 4'));
   await pumpFrames(tester, 6);
 }
 
@@ -51,17 +51,17 @@ void main() {
     await _open(tester);
     await _chronicle(tester);
     expect(find.text('All 4'), findsOneWidget);
-    expect(find.text('周期报告 1'), findsOneWidget);
-    expect(find.text('任务演进 3'), findsOneWidget);
-    expect(find.text('讨论 1'), findsOneWidget);
+    expect(find.text('Reports 1'), findsOneWidget);
+    expect(find.text('Task updates 3'), findsOneWidget);
+    expect(find.text('Discussions 1'), findsOneWidget);
 
     expect(find.text('4h'), findsOneWidget);
     expect(find.text('8 calls'), findsOneWidget);
-    expect(find.text('20:40  ·  工作 58s'), findsOneWidget, reason: 'the time and the work by the mark');
+    expect(find.text('20:40  ·  worked 58s'), findsOneWidget, reason: 'the time and the work by the mark');
     expect(find.textContaining('现在可以让我把已核对过的字段表'), findsOneWidget);
     expect(find.textContaining('演示叶子'), findsOneWidget);
     expect(find.textContaining('67→65%'), findsOneWidget);
-    expect(find.textContaining('休止 7d 9h'), findsOneWidget);
+    expect(find.textContaining('Idle 7d 9h'), findsOneWidget);
     expect(find.textContaining('这一小时只做了核对'), findsNothing, reason: 'the 1h report is inside the 4h one');
 
     await tester.tap(find.text('Child reports (1h · 15m)'));
@@ -74,7 +74,7 @@ void main() {
   testWidgets('a burst of updates shows three, the rest on a tap; a row opens the task', (tester) async {
     await _open(tester);
     await _chronicle(tester);
-    await tester.tap(find.text('任务演进 3'));
+    await tester.tap(find.text('Task updates 3'));
     await pumpFrames(tester, 6);
     await tester.scrollUntilVisible(find.text('3 more'), 200, scrollable: find.byType(Scrollable).last);
     expect(find.text('高权重待办'), findsNothing);
@@ -94,8 +94,8 @@ void main() {
     await _chronicle(tester);
     await tester.tap(find.text('8 calls'));
     await pumpFrames(tester, 6);
-    expect(find.text('周期报告 · 4  h'), findsOneWidget);
-    expect(find.text('58 秒'), findsOneWidget);
+    expect(find.text('Reports · 4 hours'), findsOneWidget);
+    expect(find.text('58 sec'), findsOneWidget);
     expect(find.text('For you to do'), findsOneWidget);
     expect(find.text('Tasks moved in this period'), findsOneWidget);
     expect(find.text('Child reports'), findsOneWidget);
@@ -109,10 +109,10 @@ void main() {
     expect(offset, greaterThan(0));
     await tester.tap(find.text('这一小时只做了核对。'));
     await pumpFrames(tester, 6);
-    expect(find.text('周期报告 · 1  h'), findsOneWidget);
+    expect(find.text('Reports · 1 hour'), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     await pumpFrames(tester, 6);
-    expect(find.text('周期报告 · 4  h'), findsOneWidget);
+    expect(find.text('Reports · 4 hours'), findsOneWidget);
     expect(scrolled(), offset);
     await tester.tap(find.byTooltip('Back'));
     await pumpFrames(tester, 6);
@@ -123,7 +123,7 @@ void main() {
   testWidgets('a discussion card opens in full, and its task is a tap away', (tester) async {
     await _open(tester);
     await _chronicle(tester);
-    await tester.tap(find.text('讨论 1'));
+    await tester.tap(find.text('Discussions 1'));
     await pumpFrames(tester, 6);
     expect(find.text('这是啥？'), findsOneWidget);
     expect(find.text('Answered'), findsOneWidget);
@@ -132,7 +132,7 @@ void main() {
     await pumpFrames(tester, 6);
     expect(find.byType(SheetTitleBar), findsOneWidget);
     expect(find.text('2 / 5'), findsOneWidget);
-    expect(find.text('Discussion'), findsOneWidget);
+    expect(find.text('Discussions'), findsOneWidget);
   });
 
   testWidgets('a long press opens a task\'s page: its place, history and actions', (tester) async {

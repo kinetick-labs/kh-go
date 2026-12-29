@@ -21,6 +21,10 @@ Future<void> _open(
   VoidCallback? onBlocked,
   Widget? content,
   bool animations = false,
+  String title = 'Sheet title',
+  String description = 'Description',
+  String openLabel = 'Open',
+  bool goldenLocale = false,
 }) async {
   usePhoneSurface(tester);
   tester.view.physicalSize = Size(width * 2, 844 * 2);
@@ -46,28 +50,35 @@ Future<void> _open(
                   maxScaleFactor: scale,
                   child:
                       content ??
-                      const Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          SheetHeader('弹层标题'),
-                          Padding(
-                            padding: EdgeInsets.symmetric(horizontal: kSheetGutter),
-                            child: Text('说明文字'),
+                      Builder(
+                        builder: (context) => DefaultTextStyle(
+                          style: DefaultTextStyle.of(context).style.copyWith(
+                                locale: goldenLocale ? const Locale('zh', 'CN') : null,
+                              ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              SheetHeader(title),
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: kSheetGutter),
+                                child: Text(description),
+                              ),
+                              SizedBox(height: 120),
+                            ],
                           ),
-                          SizedBox(height: 120),
-                        ],
+                        ),
                       ),
                 ),
               ),
             ),
-            child: const Text('打开'),
+            child: Text(openLabel),
           ),
         ),
       ),
     ),
   );
-  await tester.tap(find.text('Open'));
+  await tester.tap(find.text(openLabel));
   await tester.pumpAndSettle();
 }
 
@@ -84,14 +95,14 @@ void main() {
             expect(find.byType(SheetDragHandle), findsOneWidget);
             expect(find.byTooltip('Close'), findsNothing);
             final bar = tester.getRect(find.byType(SheetTitleBar));
-            final title = tester.getRect(find.text('弹层标题'));
+            final title = tester.getRect(find.text('Sheet title'));
             expect(title.left - bar.left, closeTo(20, 0.01));
             expect(bar.right - title.right, closeTo(20, 0.01));
             final handle = tester.getRect(find.byType(SheetDragHandle));
             expect(handle.height, greaterThanOrEqualTo(48));
             expect(handle.center.dx, closeTo(bar.center.dx, 0.01));
             final data = tester.getSemantics(find.byType(SheetDragHandle)).getSemanticsData();
-            expect(data.label, '关闭');
+            expect(data.label, 'Close');
             expect(data.hasAction(SemanticsAction.tap), isTrue);
             expect(data.hasAction(SemanticsAction.dismiss), isTrue);
             expect(tester.takeException(), isNull);
@@ -178,7 +189,7 @@ void main() {
   }
 
   testWidgets('button close goes through the real unsaved-edit confirmation', (tester) async {
-    final draft = TextEditingController(text: '未保存');
+    final draft = TextEditingController(text: 'Not saved');
     addTearDown(draft.dispose);
     await _open(
       tester,
@@ -186,7 +197,7 @@ void main() {
       content: DiscardGuard(
         listenable: draft,
         isDirty: () => draft.text.isNotEmpty,
-        child: const Column(mainAxisSize: MainAxisSize.min, children: [SheetHeader('草稿'), SizedBox(height: 80)]),
+        child: const Column(mainAxisSize: MainAxisSize.min, children: [SheetHeader('Draft'), SizedBox(height: 80)]),
       ),
     );
     await tester.tap(find.byTooltip('Close'));
@@ -214,14 +225,14 @@ void main() {
         content: DiscardGuard(
           listenable: draft,
           isDirty: () => draft.text.isNotEmpty,
-          child: const Column(mainAxisSize: MainAxisSize.min, children: [SheetHeader('草稿'), SizedBox(height: 80)]),
+          child: const Column(mainAxisSize: MainAxisSize.min, children: [SheetHeader('Draft'), SizedBox(height: 80)]),
         ),
       );
       return draft;
     }
 
     testWidgets('a drag asks first, springs back on 继续编辑, closes on 放弃', (tester) async {
-      final draft = await openDraft(tester, '未保存');
+      final draft = await openDraft(tester, 'Not saved');
       final handle = find.byType(SheetDragHandle);
       final rest = tester.getTopLeft(handle);
       await tester.fling(handle, const Offset(0, 240), 1500);
@@ -242,7 +253,7 @@ void main() {
     });
 
     testWidgets('flicked back up, it brakes into place and never past it', (tester) async {
-      await openDraft(tester, '未保存', animations: true);
+      await openDraft(tester, 'Not saved', animations: true);
       final handle = find.byType(SheetDragHandle);
       final rest = tester.getTopLeft(handle).dy;
       var time = Duration.zero;
@@ -267,7 +278,7 @@ void main() {
     });
 
     testWidgets('caught on its way back, it carries on from where it is', (tester) async {
-      await openDraft(tester, '未保存', animations: true);
+      await openDraft(tester, 'Not saved', animations: true);
       final handle = find.byType(SheetDragHandle);
       final rest = tester.getTopLeft(handle).dy;
       final first = await tester.startGesture(tester.getCenter(handle));
@@ -317,10 +328,10 @@ void main() {
         root: (context) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SheetHeader('一级'),
+            const SheetHeader('Level one'),
             TextButton(
-              onPressed: () => SheetNavigator.of(context).push((_) => const SheetHeader('二级')),
-              child: const Text('下一页'),
+              onPressed: () => SheetNavigator.of(context).push((_) => const SheetHeader('Level two')),
+              child: const Text('Next'),
             ),
           ],
         ),
@@ -333,7 +344,7 @@ void main() {
     expect(find.byType(SheetDragHandle), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    expect(find.text('一级'), findsOneWidget);
+    expect(find.text('Level one'), findsOneWidget);
     await tester.tap(find.byType(SheetDragHandle));
     await tester.pumpAndSettle();
     expect(find.byType(SheetTitleBar), findsNothing);
@@ -342,7 +353,17 @@ void main() {
   for (final brightness in Brightness.values) {
     for (final dismissal in SheetDismissal.values) {
       testWidgets('golden single affordance $brightness $dismissal', (tester) async {
-        await _open(tester, brightness: brightness, dismissal: dismissal, width: 320, scale: 2);
+        await _open(
+          tester,
+          brightness: brightness,
+          dismissal: dismissal,
+          width: 320,
+          scale: 2,
+          title: '弹层标题',
+          description: '说明文字',
+          openLabel: '打开',
+          goldenLocale: true,
+        );
         await expectLater(
           find.byType(MaterialApp),
           matchesGoldenFile('goldens/sheet_dismissal_${brightness.name}_${dismissal.name}.png'),

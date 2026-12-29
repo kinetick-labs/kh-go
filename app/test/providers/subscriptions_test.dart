@@ -150,14 +150,14 @@ void main() {
           subscriptions: bridge,
         ),
       );
-      expect(find.text('Plan'), findsOneWidget);
+      expect(find.text('Subscriptions'), findsOneWidget);
       expect(find.text('Signed in · me@example.com'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, 'Sign in to'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
       final titles = [
         for (final row in tester.widgetList<ListPageRow>(find.byType(ListPageRow)))
           row.title ?? row.spot?.title(appL10n),
       ];
-      expect(titles, [appL10n.viewModelSelect, 'DeepSeek', 'ChatGPT', 'Claude', 'My Gateway', '添加渠道']);
+      expect(titles, [appL10n.viewModelSelect, 'DeepSeek', 'ChatGPT', 'Claude', 'My Gateway', 'Add provider']);
       // Plain letters, no brand marks: 「G」 and 「C」.
       expect(find.text('G'), findsOneWidget);
       expect(find.text('C'), findsOneWidget);
@@ -169,7 +169,7 @@ void main() {
         const ProvidersPage(),
         providerOverrides(FakeProviderBackend(), subscriptions: FakeSubscriptionBackend(available: false)),
       );
-      expect(find.text('Plan'), findsNothing);
+      expect(find.text('Subscriptions'), findsNothing);
       expect(find.text('ChatGPT'), findsNothing);
       expect(find.text('Claude'), findsNothing);
     });
@@ -182,7 +182,7 @@ void main() {
       );
       final row = tester.getRect(find.widgetWithText(ListPageRow, 'Claude'));
       final card = tester.getRect(find.ancestor(of: find.text('Claude'), matching: find.byType(Material)).first);
-      final capsule = tester.getRect(find.widgetWithText(FilledButton, 'Sign in to').last);
+      final capsule = tester.getRect(find.widgetWithText(FilledButton, 'Sign in').last);
       expect(card.right - capsule.right, moreOrLessEquals(16, epsilon: 0.6));
       expect(capsule.center.dy, moreOrLessEquals(row.center.dy, epsilon: 0.6));
       expect(capsule.height, moreOrLessEquals(LoginCapsule.height, epsilon: 0.6));
@@ -213,7 +213,7 @@ void main() {
       expect(find.descendant(of: legacyCard, matching: find.text('Claude')), findsOneWidget);
 
       final openAi = find.widgetWithText(ListPageRow, 'OpenAI');
-      await tester.tap(find.descendant(of: openAi, matching: find.widgetWithText(FilledButton, 'Sign in to')));
+      await tester.tap(find.descendant(of: openAi, matching: find.widgetWithText(FilledButton, 'Sign in')));
       await settle(tester);
       expect(find.text('Sign in to ChatGPT'), findsOneWidget);
       expect(find.byType(AlertDialog), findsNothing);
@@ -225,9 +225,9 @@ void main() {
     });
 
     for (final (button, expected) in [
-      ('取消', null),
-      ('登录原账号', 'begin:openai-siwc'),
-      ('使用其他账号', 'begin:openai-siwc:newAccount'),
+      ('Cancel', null),
+      ('Sign in to previous account', 'begin:openai-siwc'),
+      ('Use another account', 'begin:openai-siwc:newAccount'),
     ]) {
       testWidgets('previous official registration: $button', (tester) async {
         final bridge = FakeSubscriptionBackend(
@@ -459,7 +459,7 @@ void main() {
       ]);
       await tester.tap(find.text('open'));
       await settle(tester);
-      expect(find.text('Couldn\'t open the browser'), findsOneWidget);
+      expect(find.text('Couldn’t open the browser'), findsOneWidget);
     });
 
     testWidgets('device: the code, copy it, open the verification page', (tester) async {
@@ -489,10 +489,10 @@ void main() {
       );
       await _openSheet(tester, bridge);
       expect(find.text('Paste the authorization code'), findsOneWidget);
-      expect(find.text('Paste the authorization code'), findsNothing, reason: 'flow text shows only when localized');
+      expect(find.text('Paste the authorization code'), findsOneWidget, reason: 'the English title is shown');
       expect(promptTitle('Paste the redirect URL'), 'Paste the redirected URL');
       expect(promptTitle(null), 'Paste the authorization code');
-      final ok = find.widgetWithText(FilledButton, 'OK');
+      final ok = find.widgetWithText(FilledButton, 'Confirm');
       expect(tester.widget<FilledButton>(ok).onPressed, isNull, reason: 'nothing to send yet');
       await tester.enterText(find.byType(TextField), '  abc#xyz ');
       await tester.pump();
@@ -561,10 +561,10 @@ void main() {
 
     testWidgets('failed: the reason and 再试一次 starts a new attempt', (tester) async {
       final bridge = FakeSubscriptionBackend(
-        steps: const [LoginStep(phase: LoginPhase.failed, error: '授权已过期')],
+        steps: const [LoginStep(phase: LoginPhase.failed, error: 'Authorization expired')],
       );
       await _openSheet(tester, bridge);
-      expect(find.text('Sign-in didn’t finish'), findsOneWidget);
+      expect(find.text('Sign-in incomplete'), findsOneWidget);
       expect(find.text('Authorization expired'), findsOneWidget);
       final polls = bridge.polls;
       await tester.pump(const Duration(seconds: 2));
@@ -586,13 +586,13 @@ void main() {
       final bridge = FakeSubscriptionBackend()
         ..beginError = const DshRemoteException('gateway/internal', 'could not reach https://auth.example.com');
       await _openSheet(tester, bridge);
-      expect(find.text('Sign-in didn’t finish'), findsOneWidget);
+      expect(find.text('Sign-in incomplete'), findsOneWidget);
       expect(find.text('Can’t reach the sign-in service. Check your network and try again.'), findsOneWidget);
     });
   });
 
   test('unrecognized login errors use local copy', () {
-    expect(describeLoginError(const DshRemoteException('gateway/internal', 'secret raw error')), '没能完成登录，再试一次');
+    expect(describeLoginError(const DshRemoteException('gateway/internal', 'secret raw error')), 'Couldn’t finish signing in. Try again.');
   });
 
   group('session', () {
@@ -606,7 +606,7 @@ void main() {
         expect(bridge.polls, 2);
         await tester.pump(const Duration(seconds: 1));
         expect(bridge.polls, 3);
-        expect(find.text('Sign-in didn’t finish'), findsOneWidget);
+        expect(find.text('Sign-in incomplete'), findsOneWidget);
 
         // A local transport failure did not report a terminal Host step.
         // Cancelling as soon as polling is abandoned is also valid.
@@ -695,7 +695,7 @@ void main() {
       );
       try {
         await _openSheet(tester, bridge);
-        expect(find.text('Sign-in didn’t finish'), findsOneWidget);
+        expect(find.text('Sign-in incomplete'), findsOneWidget);
         expect(bridge.calls.where((c) => c.startsWith('poll:')).toList(), ['poll:att-1']);
         bridge.steps = const [LoginStep(phase: LoginPhase.open, url: _url)];
         await tester.tap(find.text('Try again'));

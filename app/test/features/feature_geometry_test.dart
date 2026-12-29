@@ -136,8 +136,8 @@ void main() {
     final row = tester.getRect(find.byKey(const ValueKey('row')));
     final glyph = tester.getRect(find.byIcon(AppIcons.appRules));
     final chevron = tester.getRect(find.byIcon(AppIcons.disclosure));
-    final title = tester.getRect(find.text('App rules'));
-    final group = tester.getRect(find.text('Rule'));
+    final title = tester.getRect(find.text('应用名单'));
+    final group = tester.getRect(find.text('规则'));
     final card = tester.getRect(find.byType(GlassSurface));
 
     expect(row.left, card.left);

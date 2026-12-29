@@ -292,7 +292,7 @@ void main() {
       expect(field.center.dx, _near(640));
       expect(field.width, lessThanOrEqualTo(AppSpace.floatingWidth));
       expect(tester.getRect(find.byTooltip('Back')).left, _near(12));
-      await tester.enterText(find.byType(TextField), 'Sign in to');
+      await tester.enterText(find.byType(TextField), '登录');
       await tester.pump(SessionSearchController.debounce);
       await pumpFrames(tester, 4);
       final tile = tester.getRect(find.byType(SearchResultTile).first);

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:kh_app/tavern/tavern_jump.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_chat_page.dart';
@@ -50,7 +51,7 @@ Future<void> _pump(WidgetTester tester, PreviewTavern tavern, Widget home) async
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: home,
       ),
     ),
@@ -98,10 +99,10 @@ void main() {
   testWidgets('a word finds every message with it, newest first, and says how many', (tester) async {
     final (tavern, chat) = await _chat(tester);
     await _pump(tester, tavern, TavernSearchPage(chatId: chat));
-    expect(find.textContaining('全部分支'), findsOneWidget);
+    expect(find.textContaining('Searches all branches'), findsOneWidget);
 
     await _type(tester, '地下室');
-    expect(find.text('找到 3 条，新的在前'), findsOneWidget);
+    expect(find.text('3 found, newest first'), findsOneWidget);
     final hits = find.byWidgetPredicate((w) => '${w.key}'.contains('tavern-chat-search-hit-'));
     expect(hits, findsNWidgets(3));
     // Your question, second newest, with the match marked in it.
@@ -112,9 +113,9 @@ void main() {
     final (tavern, chat) = await _chat(tester);
     await _pump(tester, tavern, TavernSearchPage(chatId: chat));
     await _type(tester, '码头');
-    expect(find.text('No results for “码头”'), findsOneWidget);
+    expect(find.text('Nothing found for “码头”'), findsOneWidget);
     await _type(tester, '');
-    expect(find.textContaining('全部分支'), findsOneWidget);
+    expect(find.textContaining('Searches all branches'), findsOneWidget);
   });
 
   testWidgets('a hit opens whole, and copies', (tester) async {

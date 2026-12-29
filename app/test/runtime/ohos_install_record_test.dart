@@ -51,7 +51,7 @@ void main() {
       final status = await bridge.status();
       expect(status.phase, RuntimePhase.error);
       expect(status.installedVersion, isNull);
-      expect(status.error, contains('Reset runtime'));
+      expect(status.error, contains('重置运行环境'));
       await expectLater(
         bridge.install(),
         throwsA(
@@ -61,7 +61,7 @@ void main() {
                 '稳定错误码',
                 'ohos_install_record_invalid',
               )
-              .having((error) => error.message, '恢复路径', contains('Reset runtime')),
+              .having((error) => error.message, '恢复路径', contains('重置运行环境')),
         ),
       );
     });

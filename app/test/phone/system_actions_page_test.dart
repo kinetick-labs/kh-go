@@ -170,11 +170,11 @@ void main() {
   test('what the native side refuses isn\'t on the can-do list', () {
     final can = [_zh.systemActionsCanOpen, _zh.systemActionsCanPages, _zh.systemActionsCanSettings];
     for (final line in can) {
-      expect(line, isNot(contains('短信')), reason: 'sms_draft says unsupported');
-      expect(line, isNot(contains('闹钟')), reason: 'alarms have their own row, by what this build can do');
+      expect(line, isNot(contains('SMS')), reason: 'sms_draft says unsupported');
+      expect(line, isNot(contains('Alarms')), reason: 'alarms have their own row, by what this build can do');
     }
-    expect(_zh.systemActionsCannotOther, allOf(contains('短信'), contains('读剪贴板')));
-    expect(_zh.systemActionsCannotOther, isNot(contains('闹钟')), reason: 'there is a public way now');
+    expect(_zh.systemActionsCannotOther, allOf(contains('SMS'), contains('Read the clipboard')));
+    expect(_zh.systemActionsCannotOther, isNot(contains('Alarms')), reason: 'there is a public way now');
   });
 
   group('the switch', () {

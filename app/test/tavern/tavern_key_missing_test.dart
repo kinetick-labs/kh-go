@@ -1,6 +1,7 @@
 import 'package:kh_app/state/connection_state.dart';
 import 'package:kh_app/state/providers_state.dart';
 import 'package:kh_app/tavern/deferred_tavern.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/tavern/tavern_settings.dart';
@@ -60,7 +61,7 @@ Future<ProviderContainer> _open(
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: TavernChatPage(chatId: chat),
       ),
     ),
@@ -162,6 +163,6 @@ void main() {
   testWidgets('with a key the box invites a line as before', (tester) async {
     await _open(tester, key: true);
     expect(find.text('Set up a model to begin'), findsNothing);
-    expect(find.text('Say to 林晚…'), findsOneWidget);
+    expect(find.text('Say something to 林晚…'), findsOneWidget);
   });
 }

@@ -47,7 +47,7 @@ void main() {
       expect(args['reduceMotion'], isTrue);
       expect((args['target'] as Map)['sessionId'], 's1');
       final bubble = args['bubble'] as Map;
-      expect(bubble['text'], '修复登录 · 做完了');
+      expect(bubble['text'], '修复登录 · Done');
       expect(bubble['untilMs'], 1729850000000);
       expect(bubble['host'], HostRef.local.encode());
     });

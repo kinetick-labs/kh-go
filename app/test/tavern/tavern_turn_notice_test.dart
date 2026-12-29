@@ -1,3 +1,4 @@
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_chat_page.dart';
@@ -59,7 +60,7 @@ Future<void> _sendOneLine(WidgetTester tester, PreviewTavern tavern) async {
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: TavernChatPage(chatId: chat),
       ),
     ),
@@ -89,7 +90,7 @@ void main() {
   testWidgets('a reply cut off at the reply limit says so, and 接着写 carries it on', (tester) async {
     final tavern = _Ending(finishReason: 'length');
     await _sendOneLine(tester, tavern);
-    expect(_inNotice('回复字数上限'), findsOneWidget);
+    expect(_inNotice('Hit the reply limit'), findsOneWidget);
     // Not an error: no red banner.
     expect(find.byKey(const ValueKey('tavern-error')), findsNothing);
     await tester.tap(_button('Continue writing'));
@@ -101,8 +102,8 @@ void main() {
   testWidgets('a reply the filter stopped says so, and 重新生成 tries again', (tester) async {
     final tavern = _Ending(finishReason: 'content_filter');
     await _sendOneLine(tester, tavern);
-    expect(_inNotice('内容过滤'), findsOneWidget);
-    await tester.tap(_button('重新生成'));
+    expect(_inNotice('The content filter stopped'), findsOneWidget);
+    await tester.tap(_button('Regenerate'));
     await tester.pump();
     expect(tavern.regenerated, hasLength(1));
     await tester.pumpAndSettle();
@@ -125,18 +126,18 @@ void main() {
 
   testWidgets('too little balance says so', (tester) async {
     await _sendOneLine(tester, _Ending(failure: TavernFailure.insufficientBalance));
-    expect(_inBanner('余额不足'), findsOneWidget);
+    expect(_inBanner('Your DeepSeek balance is too low'), findsOneWidget);
   });
 
   testWidgets('parameters the model refused say which', (tester) async {
     await _sendOneLine(tester, _Ending(failure: TavernFailure.invalidParameters, detail: 'max_tokens too large'));
-    expect(_inBanner('参数'), findsOneWidget);
+    expect(_inBanner('The model didn\'t accept this request\'s parameters'), findsOneWidget);
     expect(_inBanner('max_tokens too large'), findsOneWidget);
   });
 
   testWidgets("a tool's failure says which", (tester) async {
     await _sendOneLine(tester, _Ending(failure: TavernFailure.toolFailure, toolCode: 'budget_exhausted'));
-    expect(_inBanner('本轮工具调用次数用完了'), findsOneWidget);
+    expect(_inBanner('Hit this turn’s tool limit'), findsOneWidget);
   });
 
   testWidgets("a tool's failure not known here gives its detail", (tester) async {
@@ -144,6 +145,6 @@ void main() {
       tester,
       _Ending(failure: TavernFailure.toolFailure, toolCode: 'something_new', detail: 'tool exploded'),
     );
-    expect(_inBanner('用工具时出错了：tool exploded'), findsOneWidget);
+    expect(_inBanner('Something went wrong with a tool: tool exploded'), findsOneWidget);
   });
 }

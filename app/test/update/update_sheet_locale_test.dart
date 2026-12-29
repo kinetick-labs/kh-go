@@ -4,6 +4,7 @@
 // nothing in the app's language. The split survives the cached offer.
 
 import 'package:kh_app/runtime/runtime_state.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/state/settings_state.dart';
 import 'package:kh_app/state/update_state.dart';
 import 'package:kh_app/ui/update/update_sheet.dart';
@@ -89,14 +90,15 @@ void main() {
   });
 
   group('the sheet', () {
-    Future<void> pump(WidgetTester tester, ReleaseInfo release, {bool english = false}) async {
-      if (english) useEnglish();
+    Future<void> pump(WidgetTester tester, ReleaseInfo release, {bool english = false, Locale? locale}) async {
+      if (english || locale != null) useEnglish();
       usePhoneSurface(tester);
       const sheet = Scaffold(body: SingleChildScrollView(child: UpdateSheet()));
       await tester.pumpWidget(
         goldenApp(
           home: english ? inEnglish(sheet) : sheet,
           brightness: Brightness.light,
+          locale: locale,
           overrides: [
             localRuntimeProvider.overrideWith(
               () => FakeRuntime(const LocalRuntimeState(loaded: true, status: runningStatus)),
@@ -109,10 +111,12 @@ void main() {
       await tester.pump();
     }
 
-    testWidgets('Chinese app: only the Chinese notes', (tester) async {
-      await pump(tester, _release(byLocale: {'zh': '- 内测通道', 'en': '- Beta channel'}));
-      expect(find.textContaining('内测通道'), findsOneWidget);
-      expect(find.textContaining('Beta channel'), findsNothing);
+    testWidgets('Chinese system locale falls back to English notes', (tester) async {
+      final locale = AppLocale.delegateLocale(AppLocale.resolve(null, const [Locale('zh')]));
+      expect(locale, AppLocale.en);
+      await pump(tester, _release(byLocale: {'zh': '- 内测通道', 'en': '- Beta channel'}), locale: locale);
+      expect(find.textContaining('Beta channel'), findsOneWidget);
+      expect(find.textContaining('内测通道'), findsNothing);
       expect(find.textContaining('English'), findsNothing);
     });
 

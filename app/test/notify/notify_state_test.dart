@@ -4,6 +4,7 @@
 import 'dart:async';
 
 import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/state/hosts_state.dart';
 import 'package:kh_app/state/notify_state.dart';
 import 'package:kh_app/state/sessions_state.dart';
@@ -39,6 +40,7 @@ ChatAlert _alert(String session, AlertKind kind, {HostRef host = HostRef.local, 
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  final en = lookupL10n(AppLocale.en);
 
   group('deliveryFor', () {
     const prefs = NotifyPrefs();
@@ -129,7 +131,7 @@ void main() {
     expect(post.group, 'ssh:lab|s9');
     expect(post.attention, isTrue);
     expect(post.canApprove, isFalse);
-    expect(post.publicText, '有一步等你确认');
+    expect(post.publicText, en.stateAlertPublicApproval);
     expect(post.toMap(), containsPair('host', _ssh.encode()));
     expect(post.toMap(), containsPair('eventId', 'e1'));
     expect(postFor(_alert('s1', AlertKind.done)).attention, isFalse);
@@ -216,7 +218,7 @@ void main() {
       expect(post.key, 'e1');
       expect(post.attention, isTrue);
       expect(post.title, '修复登录按钮');
-      expect(post.publicText, '有一步等你确认');
+      expect(post.publicText, en.stateAlertPublicApproval);
       expect(container.read(chatAlertsProvider), isNull);
     });
 

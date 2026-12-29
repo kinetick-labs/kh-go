@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:kh_app/tavern/deferred_tavern.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_character_page.dart';
@@ -26,7 +27,7 @@ Widget _app() => ProviderScope(
     theme: withTestFonts(buildLightTheme()),
     locale: const Locale('en'),
     supportedLocales: const [Locale('en')],
-    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
     home: const TavernHomePage(),
   ),
 );
@@ -128,7 +129,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete character'));
     await tester.pumpAndSettle();
-    expect(find.text('Remove “星图”?'), findsOneWidget);
+    expect(find.text('Delete “星图”?'), findsOneWidget);
     await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
 
@@ -189,7 +190,7 @@ void main() {
           theme: withTestFonts(buildLightTheme()),
           locale: const Locale('en'),
           supportedLocales: const [Locale('en')],
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
           home: const TavernHomePage(),
         ),
       ),
@@ -217,7 +218,7 @@ void main() {
           theme: withTestFonts(buildLightTheme()),
           locale: const Locale('en'),
           supportedLocales: const [Locale('en')],
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
           home: const TavernHomePage(),
         ),
       ),
@@ -245,7 +246,7 @@ void main() {
           theme: withTestFonts(buildLightTheme()),
           locale: const Locale('en'),
           supportedLocales: const [Locale('en')],
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
           home: const TavernHomePage(),
         ),
       ),

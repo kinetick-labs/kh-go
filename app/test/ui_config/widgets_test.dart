@@ -134,9 +134,9 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('ui-config-status')));
     await tester.pumpAndSettle();
     expect(find.byType(UiConfigIssuesSheet), findsOneWidget);
-    expect(find.text('ui.json · 已应用 4 项 · 3 issues not applied'), findsOneWidget);
+    expect(find.text('ui.json · Applied 4 items · 3 issues not applied'), findsOneWidget);
     expect(find.text('Not applied'), findsOneWidget);
-    expect(find.text('Note'), findsOneWidget);
+    expect(find.text('Warnings'), findsOneWidget);
     expect(find.text('/composer/quickActions/1/action/url'), findsOneWidget);
     expect(find.text('Only HTTPS links are supported'), findsOneWidget);
 
@@ -147,11 +147,11 @@ void main() {
     });
     await tester.tap(find.byTooltip('Copy'));
     await tester.pumpAndSettle();
-    expect(copied, contains('/density：不支持的值 “cozy”'));
+    expect(copied, contains('/density：Unsupported value “cozy”'));
     expect(copied!.split('\n'), hasLength(4));
   });
 
-  testWidgets('a broken file: 没有生效, and the sheet says the previous config is kept', (tester) async {
+  testWidgets('a broken file: not applied, and the sheet says the previous config is kept', (tester) async {
     final source = FakeUiSource()..text('{"version": 1, "density": "compact"}');
     await pumpPage(tester, source);
     source.text('{"version": 1, "density": "compact",}');
@@ -159,8 +159,8 @@ void main() {
     expect(find.widgetWithText(SettingsTile, 'Not applied'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('ui-config-status')));
     await tester.pumpAndSettle();
-    expect(find.text('ui.json · 未生效，沿用上次配置'), findsOneWidget);
-    expect(find.text('Line 1, column 36: 多余的逗号'), findsOneWidget);
+    expect(find.text('ui.json · Not applied — keeping previous config'), findsOneWidget);
+    expect(find.text('Line 1, column 36: Extra comma'), findsOneWidget);
   });
 
   testWidgets('a remote host without the skill offers to install it, after a confirmation', (tester) async {

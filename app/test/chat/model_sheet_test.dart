@@ -145,7 +145,7 @@ Future<void> _openSheetAlone(WidgetTester tester, ModelCatalog catalog, {double 
           body: Center(
             child: TextButton(
               onPressed: () => showModelSheet(context, current: catalog.defaultSelection, onSelected: (_) {}),
-              child: const Text('打开模型'),
+              child: const Text('Open model'),
             ),
           ),
         ),
@@ -154,7 +154,7 @@ Future<void> _openSheetAlone(WidgetTester tester, ModelCatalog catalog, {double 
     ),
   );
   await pumpFrames(tester, 4);
-  await tester.tap(find.text('Open 模型'));
+  await tester.tap(find.text('Open model'));
   await pumpFrames(tester, 8);
 }
 
@@ -187,7 +187,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(
-      tester.getSemantics(find.bySemanticsLabel('Model: V4 Pro，思考深度高')),
+      tester.getSemantics(find.bySemanticsLabel('Model: V4 Pro, Thinking effort High')),
       isSemantics(isButton: true, hasTapAction: true),
     );
     semantics.dispose();
@@ -230,7 +230,7 @@ void main() {
       expect(find.text('Thinking effort'), findsOneWidget);
       // Only the effort selector is a segmented pill.
       expect(find.byType(SegmentedPill<String>), findsOneWidget);
-      for (final label in ['No thinking', 'Low', 'High', 'highest']) {
+      for (final label in ['Off', 'Low', 'High', 'Max']) {
         expect(find.text(label), findsOneWidget);
       }
     });
@@ -304,25 +304,25 @@ void main() {
 
     testWidgets('an effort applies at once, then the sheet closes', (tester) async {
       final harness = await _openSheet(tester, _harness(testCatalog));
-      await tester.tap(find.text('highest'));
+      await tester.tap(find.text('Max'));
       await tester.pump();
       expect(_picked(tester, harness)!.reasoningEffort, 'max');
       expect(find.text('Thinking effort'), findsOneWidget, reason: 'thumb first');
       await pumpFrames(tester, 8);
       expect(find.text('Thinking effort'), findsNothing);
-      expect(find.text('V4 Pro 最高'), findsOneWidget);
+      expect(find.text('V4 Pro Max'), findsOneWidget);
     });
 
     testWidgets('cards read as selectable buttons to a screen reader', (tester) async {
       final semantics = tester.ensureSemantics();
       final harness = await _openSheet(tester, _harness(testCatalog));
       expect(
-        tester.getSemantics(find.bySemanticsLabel('V4 Pro，更强的推理与编码')),
+        tester.getSemantics(find.bySemanticsLabel('V4 Pro, 更强的推理与编码')),
         isSemantics(isButton: true, isSelected: true, hasTapAction: true),
       );
-      final flash = find.bySemanticsLabel('V41 Flash，更快、更省');
+      final flash = find.bySemanticsLabel('V41 Flash, 更快、更省');
       expect(tester.getSemantics(flash), isSemantics(isButton: true, isSelected: false, hasTapAction: true));
-      tester.semantics.tap(find.semantics.byLabel('V41 Flash，更快、更省'));
+      tester.semantics.tap(find.semantics.byLabel('V41 Flash, 更快、更省'));
       await pumpFrames(tester, 2);
       expect(_picked(tester, harness)!.model, 'deepseek-flash');
       semantics.dispose();

@@ -51,7 +51,7 @@ void main() {
     expect(_text('line 500'), findsWidgets);
     expect(_text('line 501'), findsNothing);
     // Folder and size under the title.
-    expect(find.textContaining('工作区 · '), findsOneWidget);
+    expect(find.textContaining('Workspace · '), findsOneWidget);
 
     await _scrollToEnd(tester);
     expect(_count(ws, 'read big.log'), 3);
@@ -66,7 +66,7 @@ void main() {
     await _scrollToEnd(tester);
     expect(_text('line $previewMaxLines'), findsWidgets);
     expect(_text('line ${previewMaxLines + 1}'), findsNothing);
-    expect(find.text('文件较大，只显示前 $previewMaxLines 行'), findsOneWidget);
+    expect(find.text('Large file. Showing the first $previewMaxLines lines'), findsOneWidget);
     expect(find.text('Open in another app'), findsOneWidget);
   });
 
@@ -93,7 +93,7 @@ void main() {
     final ws = await _open(tester, 'out/sales.csv');
     expect(ws.calls, contains('readBytes out/sales.csv'));
     expect(find.byType(SheetTable), findsOneWidget);
-    for (final cell in ['地区', 'January', '华东', '132', '华南']) {
+    for (final cell in ['地区', '一月', '华东', '132', '华南']) {
       expect(find.text(cell), findsOneWidget, reason: cell);
     }
     // Row numbers: the header is row 1.
@@ -139,10 +139,10 @@ void main() {
       await pumpFrames(tester, 2);
     }
     expect(find.byType(SheetTable), findsOneWidget);
-    expect(find.text('January'), findsOneWidget);
-    expect(find.text('February'), findsOneWidget);
+    expect(find.text('一月'), findsOneWidget);
+    expect(find.text('二月'), findsOneWidget);
     expect(find.text('12345'), findsOneWidget);
-    await tester.tap(find.text('February'));
+    await tester.tap(find.text('二月'));
     await pumpFrames(tester, 4);
     expect(find.text('30.5'), findsOneWidget);
   });
@@ -168,7 +168,7 @@ void main() {
     await _open(tester, 'bundle.rar', workspace: ws);
     expect(ws.calls, isNot(contains('read bundle.rar')));
     expect(find.text('Can’t preview'), findsOneWidget);
-    expect(find.text('压缩包 · RAR'), findsOneWidget);
+    expect(find.text('Archive · RAR'), findsOneWidget);
     expect(find.text('Open in another app'), findsOneWidget);
   });
 
@@ -183,7 +183,7 @@ void main() {
     expect(find.text('3 files · 1.2 KB unpacked'), findsOneWidget);
     // The top level: the folder (what is directly in it), then the file.
     expect(find.text('site'), findsOneWidget);
-    expect(find.text('2 项'), findsOneWidget);
+    expect(find.text('2 items'), findsOneWidget);
     expect(find.text('说明.txt'), findsOneWidget);
     expect(find.text('index.html'), findsNothing);
     // Into the folder, as on the 文件 page; back climbs out first.

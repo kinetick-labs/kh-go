@@ -231,7 +231,7 @@ void main() {
       metered: true,
     );
     expect(find.text('Resume'), findsOneWidget);
-    expect(find.text('141 MB / 241 MB'), findsOneWidget);
+    expect(find.text('141 MB of 241 MB'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('voice-model-download')));
     await tester.pumpAndSettle();
     expect(find.text('The voice model is about 100 MB and will use mobile data.'), findsOneWidget);
@@ -281,7 +281,7 @@ void main() {
   testWidgets('cancel goes straight to the controller', (tester) async {
     final model = await pumpCard(tester, states['downloading']!);
     expect(find.text('44%'), findsOneWidget);
-    expect(find.text('108 MB / 241 MB'), findsOneWidget);
+    expect(find.text('108 MB of 241 MB'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('voice-model-cancel')));
     expect(model.actions, ['cancel']);
   });

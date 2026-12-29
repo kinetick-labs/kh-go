@@ -77,13 +77,13 @@ void main() {
         git: _git,
         pull: _pull(checks: _checks, review: ReviewDecision.required),
       );
-      expect(pullRequestRowValue(zh, lookup, signedIn: false), '#12 · CI 1/3 · 待审');
+      expect(pullRequestRowValue(zh, lookup, signedIn: false), '#12 · CI 1/3 · Review required');
       expect(pullRequestRowValue(en, lookup, signedIn: false), '#12 · CI 1/3 · Review required');
     });
 
     test('conflicts come before the review; the state is the glyph, not words', () {
       final conflicted = _pull(merge: MergeState.conflicts, review: ReviewDecision.approved);
-      expect(pullRequestRowValue(zh, PullRequestLookup(git: _git, pull: conflicted), signedIn: false), '#12 · 有冲突');
+      expect(pullRequestRowValue(zh, PullRequestLookup(git: _git, pull: conflicted), signedIn: false), '#12 · Conflicts');
       final merged = _pull(state: PullState.merged, checks: _checks, review: ReviewDecision.approved);
       expect(pullRequestRowValue(zh, PullRequestLookup(git: _git, pull: merged), signedIn: false), '#12');
       expect(
@@ -101,15 +101,15 @@ void main() {
 
     test('without a PR: a way to see one, or nothing', () {
       const missing = PullRequestLookup(git: _git, failure: GitHubFailure.notFound);
-      expect(pullRequestRowValue(zh, missing, signedIn: false), '登录后可看');
-      expect(pullRequestRowValue(zh, missing, signedIn: true), '看不到仓库');
+      expect(pullRequestRowValue(zh, missing, signedIn: false), 'Sign in to see');
+      expect(pullRequestRowValue(zh, missing, signedIn: true), 'No access');
       expect(
         pullRequestRowValue(
           zh,
           const PullRequestLookup(git: _git, failure: GitHubFailure.rateLimited),
           signedIn: false,
         ),
-        'GitHub 限流',
+        'GitHub rate limit',
       );
       for (final quiet in const [
         PullRequestLookup(),
@@ -175,10 +175,10 @@ void main() {
         ),
         login: 'octocat',
       );
-      expect(find.text('#12 · CI 1/3 · 要求修改'), findsOneWidget);
+      expect(find.text('#12 · CI 1/3 · Changes requested'), findsOneWidget);
       expect(find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'Some checks failed'), findsOneWidget);
-      // The state is the glyph: the PR one, green, read out as 开着.
-      final glyph = find.byWidgetPredicate((w) => w is Semantics && w.properties.label == '开着');
+      // The state is the glyph: the PR one, green, read out as Open.
+      final glyph = find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'Open');
       expect(glyph, findsOneWidget);
       final icon = tester.widget<Icon>(find.descendant(of: glyph, matching: find.byType(Icon)));
       expect(icon.icon, AppIcons.pullRequest);
@@ -187,8 +187,8 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('overview-pull-request')));
       await tester.pumpAndSettle();
       expect(find.text('#12 Add the PR row'), findsOneWidget);
-      expect(find.text('开着 · feat/x → main · octo/app'), findsOneWidget);
-      expect(find.text('检查 · 1 项失败 · 1 项进行中 · 1 项通过 · 1 skipped'), findsOneWidget);
+      expect(find.text('Open · feat/x → main · octo/app'), findsOneWidget);
+      expect(find.text('Checks · 1 failed · 1 running · 1 passed · 1 skipped'), findsOneWidget);
       // Only the failed check until the rest are asked for.
       expect(find.text('test'), findsOneWidget);
       for (final name in ['lint', 'build', 'docs']) {
@@ -199,7 +199,7 @@ void main() {
       for (final name in ['test', 'lint', 'build', 'docs']) {
         expect(find.text(name), findsOneWidget);
       }
-      expect(find.text('Collapse'), findsOneWidget);
+      expect(find.text('Show less'), findsOneWidget);
       expect(find.text('Changes requested'), findsOneWidget);
       expect(find.text('Blocked by branch protection'), findsOneWidget);
       expect(find.text('Checked as @octocat on GitHub'), findsOneWidget);
@@ -224,7 +224,7 @@ void main() {
           pull: _pull(state: PullState.merged),
         ),
       );
-      final glyph = find.byWidgetPredicate((w) => w is Semantics && w.properties.label == '已合并');
+      final glyph = find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'Merged');
       expect(
         tester.widget<Icon>(find.descendant(of: glyph, matching: find.byType(Icon))).icon,
         AppIcons.pullRequestMerged,

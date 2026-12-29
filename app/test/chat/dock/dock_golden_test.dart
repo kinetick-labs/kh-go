@@ -130,7 +130,7 @@ void main() {
         );
         await harness.pump(tester, brightness: brightness, strip: true, deck: true, above: Builder(builder: _behind));
         await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/dock_deck_folded_$suffix.png'));
-        await tester.tap(find.byType(ActivityStrip));
+        await tester.tap(find.byType(DockStack));
         await pumpFrames(tester);
         await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/dock_deck_spread_$suffix.png'));
       });

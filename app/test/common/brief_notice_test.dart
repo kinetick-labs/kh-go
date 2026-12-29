@@ -91,7 +91,7 @@ void main() {
     expect(brief.shown!, lessThanOrEqualTo(kBriefNoticeDuration + _step * 2));
 
     await _pumpPage(tester, (context) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('保存失败')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Couldn’t save')));
     });
     final plain = await _measure(tester);
     expect(plain.shown!, greaterThanOrEqualTo(const Duration(seconds: 4)));
@@ -131,7 +131,7 @@ void main() {
 
   testWidgets('tapping a plain error does not apply brief-notice dismissal', (tester) async {
     await _pumpPage(tester, (context) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('保存失败')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Couldn’t save')));
     });
     await tester.tap(find.text('go'));
     await tester.pumpAndSettle();

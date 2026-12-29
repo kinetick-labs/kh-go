@@ -1,5 +1,6 @@
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/ui/tavern/tavern_branches_page.dart';
 import 'package:kh_app/ui/tavern/tavern_chat_page.dart';
 import 'package:kh_app/ui/theme/theme.dart';
@@ -56,7 +57,7 @@ Future<void> _pump(WidgetTester tester, PreviewTavern tavern, Widget home) async
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: home,
       ),
     ),
@@ -130,7 +131,13 @@ void main() {
 
     final order = [opening, old, reply, other].map((n) => tester.getTopLeft(_row(n.nodeId)).dy).toList();
     expect(order, orderedEquals([...order]..sort()));
-    expect(find.descendant(of: _row(opening.nodeId), matching: find.text('2 条 · 到 “外面怎么了？”')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: _row(opening.nodeId),
+        matching: find.text('2 messages · to “外面怎么了？”'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Current'), findsNWidgets(2));
     expect(tester.getTopLeft(_row(old.nodeId)).dx, tester.getTopLeft(_row(reply.nodeId)).dx);
     // Indented: its dot sits further right than the current reply's.
@@ -179,7 +186,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tavern-branch-delete')));
     await tester.pumpAndSettle();
     expect(find.text('Delete this branch?'), findsOneWidget);
-    expect(find.textContaining('此分支及子分支共 1 messages'), findsOneWidget);
+    expect(find.textContaining('Deletes 1 messages on this branch and its forks'), findsOneWidget);
     await tester.tap(find.widgetWithText(TextButton, 'Delete'));
     await tester.pumpAndSettle();
     expect(_row(old.nodeId), findsNothing);

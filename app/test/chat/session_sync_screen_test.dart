@@ -136,10 +136,13 @@ void main() {
   }
 
   for (final (locale, reason) in const [
-    (AppLocale.en, '对话同步中断：当前引擎不兼容此对话格式，请导出诊断包排查'),
     (
       AppLocale.en,
       'Chat sync interrupted: This engine can’t read this chat’s log format. Export diagnostics to check.',
+    ),
+    (
+      AppLocale.ja,
+      'チャットの同期が中断されました：現在のエンジンはこのチャット形式に非対応です。診断パッケージを出力して確認してください',
     ),
   ]) {
     testWidgets('unsupported history shows its reason before the first snapshot: $locale', (tester) async {
@@ -255,7 +258,7 @@ void main() {
       });
       await _pumpUntil(tester, () => h.state.streamLost);
       await pumpFrames(tester);
-      const reason = '对话同步中断：当前引擎不兼容此对话格式，请导出诊断包排查';
+      const reason = 'Chat sync interrupted: This engine can’t read this chat’s log format. Export diagnostics to check.';
       expect(find.text(reason), findsOneWidget);
       release.complete();
       await _pumpUntil(tester, () => accepted != null);

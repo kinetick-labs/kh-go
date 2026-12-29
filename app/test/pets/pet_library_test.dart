@@ -3,12 +3,11 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
-import 'package:kh_app/l10n/gen/app_localizations.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/pets/pet_library.dart';
 import 'package:kh_app/pets/pet_pack.dart';
 import 'package:kh_app/pets/pet_pack_validator.dart' show petArchiveByteCap;
 import 'package:kh_app/ui/pets/pet_picker.dart' show codexImportWarnings, codexWarningText;
-import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 
 /// A real (transparent) PNG of [w] × [h]; [data] replaces its image data
@@ -481,9 +480,9 @@ void main() {
     final pack = PetPack.parse(json, dir: dir.path);
     final warnings = codexImportWarnings(pack);
     expect(warnings, ['roam-left-mirrors-right-track', 'missing-license', 'something-new']);
-    final l10n = lookupL10n(const Locale('zh'));
-    expect(codexWarningText(l10n, warnings[0]), '往左走用的是往右走那一行的镜像');
-    expect(codexWarningText(l10n, warnings[1]), '包里没写授权');
+    final l10n = lookupL10n(AppLocale.en);
+    expect(codexWarningText(l10n, warnings[0]), 'Walking left mirrors the walking-right row');
+    expect(codexWarningText(l10n, warnings[1]), 'The pack names no license');
     // One this app doesn't know yet: shown as it is.
     expect(codexWarningText(l10n, warnings[2]), 'something-new');
     // Any other pet: nothing to say.

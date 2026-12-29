@@ -76,7 +76,7 @@ void main() {
   testWidgets('titles match as you type; the Host adds content hits after a pause', (tester) async {
     final backend = FakeContentSearch(results: {'登录': (items: loginHits, hasMore: false)});
     await pumpPage(tester, backend);
-    expect(find.text('Search chats on “本机”'), findsOneWidget);
+    expect(find.text('Search chats on “This phone”'), findsOneWidget);
     expect(find.text('Search titles and content, including archived chats'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), '登录');
@@ -89,7 +89,7 @@ void main() {
     expect(backend.calls, isEmpty);
 
     await settleSearch(tester);
-    expect(backend.calls, ['Sign in to']);
+    expect(backend.calls, ['登录']);
     expect(find.text('Searching message content…'), findsNothing);
     expect(find.byType(SearchResultTile), findsNWidgets(4));
     expect(tileOf('Retrofit 拦截器加 token 刷新'), findsOneWidget);
@@ -197,7 +197,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     expect(backend.calls, isEmpty);
     expect(find.text('No matching chats'), findsNothing);
-    expect(find.text('Search chats on “本机”'), findsOneWidget);
+    expect(find.text('Search chats on “This phone”'), findsOneWidget);
 
     tester.testTextInput.updateEditingValue(
       const TextEditingValue(text: '登录', selection: TextSelection.collapsed(offset: 2)),
@@ -262,7 +262,7 @@ void main() {
     await tester.tap(find.byTooltip('Clear'));
     await tester.pump();
     expect(find.byType(SearchResultTile), findsNothing);
-    expect(find.text('Search chats on “本机”'), findsOneWidget);
+    expect(find.text('Search chats on “This phone”'), findsOneWidget);
   });
 
   testWidgets('small screen, large text: nothing overflows', (tester) async {

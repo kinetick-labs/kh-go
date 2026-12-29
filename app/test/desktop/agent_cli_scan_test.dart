@@ -640,7 +640,7 @@ void main() {
       final wslCard = find.byKey(const ValueKey('agents-wsl-card'));
       await tester.scrollUntilVisible(wslCard, 200);
       expect(find.text('WSL'), findsOneWidget);
-      expect(find.textContaining('不会自动唤醒'), findsOneWidget);
+      expect(find.textContaining('won\'t be woken automatically'), findsOneWidget);
       expect(find.text('Ubuntu-24.04'), findsOneWidget);
       expect(find.text('Running'), findsOneWidget);
       expect(find.text('Debian'), findsOneWidget);
@@ -895,7 +895,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.textContaining('Outdated'), findsOneWidget);
-      expect(find.text('updated '), findsOneWidget);
+      expect(find.text('Update'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

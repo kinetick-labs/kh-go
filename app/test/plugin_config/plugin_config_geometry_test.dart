@@ -22,7 +22,7 @@ const _secondary = ValueKey('plugin-config-secondary');
 void main() {
   testWidgets('save bar: two equal mirrored buttons, the status centred over them', (tester) async {
     await pumpConfigPage(tester, const PluginConfigPage(ns: 'speech-to-text-sensevoice'), sampleConfigApi());
-    await tester.tap(find.text('自动加标点'));
+    await tester.tap(find.text('Add punctuation'));
     await settle(tester);
 
     final screen = tester.getRect(find.byType(MaterialApp));
@@ -59,7 +59,7 @@ void main() {
 
     await pumpConfigPage(tester, const PluginConfigPage(ns: 'weather'), sampleConfigApi());
     final web = _card(tester, find.text('Set up on the web'));
-    final form = _card(tester, find.text('城市'));
+    final form = _card(tester, find.text('City'));
     expect(web.left, form.left);
     expect(web.right, form.right);
     expect(form.top - web.bottom, 24, reason: 'the gap between groups');
@@ -80,7 +80,7 @@ void main() {
     );
     tester.view.physicalSize = const Size(360 * 2, 780 * 2);
     await settle(tester);
-    await tester.tap(find.text('自动加标点'));
+    await tester.tap(find.text('Add punctuation'));
     await settle(tester);
     expect(tester.takeException(), isNull);
     final left = tester.getRect(find.byKey(_secondary));

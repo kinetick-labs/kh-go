@@ -50,13 +50,13 @@ void main() {
     testWidgets('a held edit: its row and the save bar, not the page or the other rows', (tester) async {
       await openBig(tester, bigApi());
       expect(find.byType(SchemaFieldTile), findsAtLeastNWidgets(8), reason: 'a long form on screen');
-      final counter = await measure(tester, () => tester.tap(find.text('流式输出')));
+      final counter = await measure(tester, () => tester.tap(find.text('Streaming')));
       expect(counter.fields, 1);
       expect(counter.of(PluginConfigPage), 0);
-      expect(find.text('Not saved'), findsOneWidget);
+      expect(find.text('Unsaved'), findsOneWidget);
       expect(tester.widget<Text>(find.byKey(const ValueKey('plugin-config-status'))).data, startsWith('1 change'));
 
-      final again = await measure(tester, () => tester.tap(find.text('流式输出')));
+      final again = await measure(tester, () => tester.tap(find.text('Streaming')));
       expect(again.fields, 1);
       expect(again.of(PluginConfigPage), 0);
       expect(find.byKey(const ValueKey('plugin-config-status')), findsNothing, reason: 'taken back: nothing held');
@@ -65,10 +65,10 @@ void main() {
     testWidgets('a live edit: its row, through the write and the read after it', (tester) async {
       final api = bigApi();
       await openBig(tester, api);
-      final counter = await measure(tester, () => tester.tap(find.text('Enable')), async: true);
+      final counter = await measure(tester, () => tester.tap(find.text('Enabled')), async: true);
       expect(api.entries[bigNs]!.user, {'enabled': false});
       expect(counter.fields, 1);
-      final row = find.ancestor(of: find.text('Enable'), matching: find.byType(SchemaFieldTile));
+      final row = find.ancestor(of: find.text('Enabled'), matching: find.byType(SchemaFieldTile));
       expect(tester.widget<Switch>(find.descendant(of: row, matching: find.byType(Switch))).value, isFalse);
     });
 
@@ -84,7 +84,7 @@ void main() {
 
     testWidgets('the keyboard sliding in draws neither the page nor its rows', (tester) async {
       await openBig(tester, bigApi());
-      await tester.tap(find.text('流式输出'));
+      await tester.tap(find.text('Streaming'));
       await settle(tester);
       final counter = await measure(tester, () => slideKeyboardIn(tester));
       expect(counter.of(PluginConfigPage), 0);
@@ -138,6 +138,8 @@ void main() {
     test('a layout per schema, language and search', () async {
       final container = await _container(bigApi());
       final form = container.read(pluginConfigProvider).value![bigNs]!;
+      addTearDown(() => AppLocale.use(AppLocale.en));
+      AppLocale.use(AppLocale.ja);
       final layout = cachedPluginConfigLayout(form);
       expect(cachedPluginConfigLayout(form), same(layout));
       // A live write's answer: the same schema with other values.
@@ -151,7 +153,6 @@ void main() {
         pluginConfigLayout(form, query: 'max').sections.expand((s) => s.fields).length,
       );
       AppLocale.use(AppLocale.en);
-      addTearDown(() => AppLocale.use(AppLocale.en));
       final english = cachedPluginConfigLayout(form);
       expect(english, isNot(same(layout)));
       expect(english.sections.map((s) => s.title), contains('Network'));

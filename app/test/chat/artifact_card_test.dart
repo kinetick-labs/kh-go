@@ -176,7 +176,7 @@ void main() {
     expect(find.text('Delivered 1 file'), findsOneWidget);
     expect(find.text('2026 Q3 销售汇总'), findsOneWidget);
 
-    await _menuAction(tester, '打开');
+    await _menuAction(tester, 'Open');
     expect(android.methods, ['resolveGuest', 'open']);
     expect(android.last('resolveGuest'), {'path': _pdf.path});
     expect(android.last('open'), {
@@ -186,11 +186,11 @@ void main() {
       'chooser': false,
     });
 
-    await _menuAction(tester, '用其他应用打开');
+    await _menuAction(tester, 'Open in another app');
     expect(android.last('open')['chooser'], isTrue);
 
     // 分享: the share panel, whose 文件 sends the file itself.
-    await _menuAction(tester, '分享');
+    await _menuAction(tester, 'Share');
     expect(find.byType(SharePanel), findsOneWidget);
     expect(find.byKey(const ValueKey('share-to-link')), findsNothing, reason: 'links are for conversations');
     expect(find.byKey(const ValueKey('share-to-text')), findsNothing);
@@ -215,7 +215,7 @@ void main() {
     Navigator.of(tester.element(find.byType(SharePanel))).pop();
     await tester.pumpAndSettle();
 
-    await _menuAction(tester, '存到「下载」');
+    await _menuAction(tester, 'Save to Downloads');
     expect(android.last('saveToDownloads'), {
       'path': '/data/user/0/app/files/runtime/rootfs${_pdf.path}',
       'name': 'report.pdf',
@@ -470,7 +470,7 @@ void main() {
     android.openError = null;
     await tester.tap(find.text('素材.rar'));
     await tester.pumpAndSettle();
-    expect(find.text('压缩包 · RAR'), findsOneWidget);
+    expect(find.text('Archive · RAR'), findsOneWidget);
   });
 
   testWidgets('a PDF previews in the app, page by page', (tester) async {
@@ -581,11 +581,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Generated 6 files'), findsOneWidget);
     expect(find.byType(ArtifactTile), findsNWidgets(4));
-    expect(find.text('表格 · XLSX · 18.0 KB'), findsOneWidget);
+    expect(find.text('Spreadsheet · XLSX · 18.0 KB'), findsOneWidget);
     await tester.tap(find.text('All 6 files'));
     await tester.pumpAndSettle();
     expect(find.byType(ArtifactTile), findsNWidgets(6));
-    expect(find.text('Collapse'), findsOneWidget);
+    expect(find.text('Show less'), findsOneWidget);
 
     await tester.tap(find.byTooltip('More actions').first);
     await tester.pumpAndSettle();
@@ -675,10 +675,10 @@ void main() {
     });
 
     test('errors read as sentences', () {
-      expect(artifactErrorText(const ArtifactError('missing')), '找不到这个文件了，可能已被删除或移走');
-      expect(artifactErrorText(const DshRemoteException('workspace-file/too-large', 'x')), '文件太大，这个连接传不过来');
-      expect(artifactErrorText(PlatformException(code: 'permission')), '没有存储权限，存不进「下载」');
-      expect(artifactErrorText(const DshTransportException('down')), '没能连上引擎');
+      expect(artifactErrorText(const ArtifactError('missing')), 'File not found. It may have been deleted or moved.');
+      expect(artifactErrorText(const DshRemoteException('workspace-file/too-large', 'x')), 'File is too large for this connection');
+      expect(artifactErrorText(PlatformException(code: 'permission')), 'No storage permission to save to Downloads');
+      expect(artifactErrorText(const DshTransportException('down')), 'Can’t reach the engine');
     });
   });
 }

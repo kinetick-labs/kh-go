@@ -148,43 +148,46 @@ void main() {
   group('a bridge before R7', () {
     testWidgets('设置 › 引擎参数 › 插件: each row by its own title, the covered one unmarked', (tester) async {
       await pumpConfigPage(tester, const EngineSettingsHubPage(), _kit(), host: _kitHost(), height: 1200);
-      expect(_hubPlugins(tester), ['Speech recognition', 'SenseVoice 本地识别', '语音转写接口', 'Translate', '天气']);
+      expect(_hubPlugins(tester), ['Speech recognition', 'Local SenseVoice recognition', 'Speech transcription API', 'Translator', 'Weather']);
       expect(find.text('Fixed by config file'), findsNothing);
       expect(find.text('Read only'), findsNothing);
-      await tester.tap(find.text('SenseVoice 本地识别'));
+      await tester.tap(find.text('Local SenseVoice recognition'));
       await flush(tester);
       expect(find.byType(PluginConfigPage), findsOneWidget);
-      expect(find.text('SenseVoice 本地识别'), findsWidgets);
+      expect(find.text('Local SenseVoice recognition'), findsWidgets);
       expect(find.text('Set by a configuration file. View only here.'), findsNothing);
     });
 
     testWidgets('the kit\'s sheet: each row by its own title, the page under it', (tester) async {
       await _openSheet(tester, PluginBundle.fromJson(_kitBundles().first), configOverrides(_kit(), host: _kitHost()));
-      expect(_sheetRows(tester), ['Speech recognition', 'SenseVoice 本地识别', '语音转写接口']);
+      expect(_sheetRows(tester), ['Speech recognition', 'Local SenseVoice recognition', 'Speech transcription API']);
       expect(find.text('Fixed by config file'), findsNothing);
-      await tester.tap(_row('语音转写接口'));
+      await tester.tap(_row('Speech transcription API'));
       await flush(tester);
       expect(find.byType(PluginConfigPage), findsOneWidget);
-      expect(find.text('语音转写接口'), findsWidgets);
+      expect(find.text('Speech transcription API'), findsWidgets);
     });
 
     testWidgets('a page opened on its own: the row\'s title', (tester) async {
       await pumpConfigPage(tester, const PluginConfigPage(ns: 'speech-to-text-sensevoice'), _kit(), host: _kitHost());
-      expect(find.text('SenseVoice 本地识别'), findsWidgets);
-      expect(find.text('语音输入 · SenseVoice 本地识别'), findsNothing);
+      expect(find.text('Local SenseVoice recognition'), findsWidgets);
+      expect(find.text('Voice input · Local SenseVoice recognition'), findsNothing);
       // The one-entry sample kit: its row's title too.
       await pumpConfigPage(tester, const PluginConfigPage(ns: 'translator'), sampleConfigApi());
-      expect(find.text('Translate'), findsWidgets);
+      expect(find.text('Translator'), findsWidgets);
     });
 
     testWidgets('the settings search: the same names, in the app\'s language only', (tester) async {
       await _openSearch(tester);
       await tester.enterText(find.byType(TextField), 'SenseVoice');
       await flush(tester);
-      expect(_result('SenseVoice 本地识别'), findsOneWidget);
+      expect(_result('Local SenseVoice recognition'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Speech transcription API');
+      await flush(tester);
+      expect(_result('Speech transcription API'), findsOneWidget);
       await tester.enterText(find.byType(TextField), '语音转写接口');
       await flush(tester);
-      expect(_result('语音转写接口'), findsOneWidget);
+      expect(_result('Speech transcription API'), findsNothing, reason: 'the current search index is English-first');
     });
 
     test('the recorded r13 Host: the same entries and names', () {
@@ -215,7 +218,7 @@ void main() {
       expect(shown, ['speech-to-text', 'speech-to-text-sensevoice', 'api-speech-to-text', 'local-notes']);
       expect(
         [for (final ns in shown) pluginConfigTitle(ns, bundles, state: state)],
-        ['语音识别', 'SenseVoice 本地识别', '语音转写接口', 'dsh-go-fixture-local-notes'],
+        ['Speech recognition', 'Local SenseVoice recognition', 'Speech transcription API', 'dsh-go-fixture-local-notes'],
       );
     });
   });

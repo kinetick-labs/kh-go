@@ -110,7 +110,7 @@ void main() {
     expect(messages, isNot(contains('Speech recognition failed')));
     expect(voiceErrorText(777), contains('777'));
     expect(voiceErrorText(13), contains('Download'));
-    expect(voiceErrorText(9), contains('Permission'));
+    expect(voiceErrorText(9), contains('microphone access'));
   });
 
   for (final code in [1, 2, 3, 4, 8, 10, 12, 13, 14, 15, 777]) {
@@ -206,8 +206,8 @@ void main() {
     await _flush(tester);
     expect(rig.voice.phase, VoicePhase.idle);
     expect(rig.input.text, 'keep');
-    expect(rig.messages.last, contains('系统识别'));
-    expect(rig.messages.last, contains('Voice model'));
+    expect(rig.messages.last, contains('phone’s service'));
+    expect(rig.messages.last, contains('voice model'));
     expect(rig.bridge.calls.where((s) => s.startsWith('recorder:')), isEmpty);
   });
 
@@ -442,7 +442,7 @@ void main() {
     await rig.voice.start();
     expect(rig.voice.phase, VoicePhase.idle);
     expect(rig.bridge.calls, ['permission']);
-    expect(rig.messages.last, contains('Voice settings'));
+    expect(rig.messages.last, contains('speech settings. Try again.'));
   });
 
   testWidgets('recording stop exception has an audio message and sends no waveform', (tester) async {
@@ -451,7 +451,7 @@ void main() {
     rig.bridge.stopError = PlatformException(code: 'audio', details: {'code': 100});
     await rig.voice.stop();
     expect(rig.voice.phase, VoicePhase.idle);
-    expect(rig.messages.last, '没能打开麦克风');
+    expect(rig.messages.last, 'Couldn’t open microphone');
     expect(rig.wire.calls.where((e) => e == 'speech/transcribe'), isEmpty);
   });
 
@@ -468,7 +468,7 @@ void main() {
       await _flush(tester);
       expect(rig.input.value, before);
       expect(rig.voice.phase, VoicePhase.idle);
-      expect(rig.messages.last, '没有听清，再说一次');
+      expect(rig.messages.last, 'Didn’t catch that. Try again.');
     });
   }
 }

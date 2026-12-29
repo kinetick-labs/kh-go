@@ -88,6 +88,7 @@ PetState _pet(PetStateName state, {PetTarget? target, bool foreground = false}) 
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  final en = lookupL10n(AppLocale.en);
   const a = PetTarget(_local, 'a');
 
   test('nothing runs and nothing waits: nothing to show', () {
@@ -113,9 +114,9 @@ void main() {
     )!;
     expect(live.kind, LiveKind.running);
     expect(live.title, '修登录页');
-    expect(live.text, '正在干活');
-    expect(live.chip, '干活中');
-    expect(live.publicText, 'KH Go 正在干活');
+    expect(live.text, en.liveWorking);
+    expect(live.chip, en.liveChipWorking);
+    expect(live.publicText, en.livePublicRunning);
     expect(live.mood, PetStateName.working);
     // The subagent started first: the conversation has been at it since then.
     expect(live.since, _t0.add(const Duration(seconds: 2)));
@@ -132,7 +133,7 @@ void main() {
       ],
       pending: const [],
     )!;
-    expect(live.text, '正在思考 · 3 个对话在跑');
+    expect(live.text, '${en.liveThinking} · ${en.liveRunsCount(3)}');
   });
 
   test('titles are masked, and an untitled one says so', () {
@@ -157,8 +158,8 @@ void main() {
       pending: [const PetPending(host: _local, sessionId: 'a', key: 'e1')],
     )!;
     expect(approval.kind, LiveKind.waiting);
-    expect(approval.text, '等你确认');
-    expect(approval.chip, '待确认');
+    expect(approval.text, en.commonWaitingApproval);
+    expect(approval.chip, en.liveChipApproval);
     expect(approval.eventId, 'e1');
     expect(approval.since, _t0);
 
@@ -167,7 +168,7 @@ void main() {
       runs: [_run('a', title: 'A')],
       pending: [const PetPending(host: _local, sessionId: 'a', key: 'q1', question: true)],
     )!;
-    expect(question.chip, '待回答');
+    expect(question.chip, en.liveChipQuestion);
     expect(question.eventId, 'q1');
   });
 
@@ -181,7 +182,7 @@ void main() {
     )!;
     expect(done.kind, LiveKind.done);
     expect(done.title, '修登录页');
-    expect(done.chip, '完成');
+    expect(done.chip, en.liveChipDone);
     expect(done.since, isNull);
 
     final failed = liveActivityOf(
@@ -345,7 +346,7 @@ void main() {
       runs: [_run('a', title: 'A')],
       pending: [const PetPending(host: _local, sessionId: 'a', key: 'plan-1', question: false, approvable: false)],
     )!;
-    expect(planReview.chip, '待确认');
+    expect(planReview.chip, en.liveChipApproval);
     expect(planReview.eventId, 'plan-1');
     expect(planReview.requestId, isNull);
     expect(planReview.approveLabel, isNull);

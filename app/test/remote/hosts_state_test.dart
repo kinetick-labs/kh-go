@@ -80,9 +80,9 @@ void main() {
     });
 
     test('labels read well in the chat header', () {
-      expect(hostLabel(HostKind.local, null), '本机');
+      expect(hostLabel(HostKind.local, null), 'This phone');
       expect(hostLabel(HostKind.ssh, '电脑'), '电脑 · SSH');
-      expect(hostLabel(HostKind.relay, ' Mac in 家'), '家里的 Mac · Remote');
+      expect(hostLabel(HostKind.relay, ' Mac in 家'), 'Mac in 家 · Remote');
       expect(hostLabel(HostKind.ssh, '一个名字特别特别特别特别长的服务器'), endsWith('… · SSH'));
     });
   });
@@ -489,7 +489,7 @@ void main() {
 
   test('RelayHost subtitle', () {
     expect(sampleRelayHosts.first.subtitle, 'macOS · Harness 0.2.1-rc.2');
-    expect(const RelayHost(id: 'x', name: 'x', online: false).subtitle, '离线');
+    expect(const RelayHost(id: 'x', name: 'x', online: false).subtitle, 'Offline');
   });
 
   test('status summaries', () {

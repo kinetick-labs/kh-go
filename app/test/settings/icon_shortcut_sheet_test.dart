@@ -170,7 +170,7 @@ void main() {
       expect(add.onPressed, isNull);
       expect(find.text('Choose a picture'), findsOneWidget);
       // The honest note is always there.
-      expect(find.textContaining('部分桌面会在它的角上加一个小标'), findsOneWidget);
+      expect(find.textContaining('Some home screens put a small badge on its corner.'), findsOneWidget);
     });
 
     testWidgets('pick, name, add: the launcher is asked; what to do if no dialog shows', (tester) async {

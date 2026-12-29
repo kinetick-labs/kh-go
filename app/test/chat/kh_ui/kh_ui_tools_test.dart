@@ -47,7 +47,7 @@ void main() {
       );
       await tester.pump();
       expect(find.text('01:30'), findsOneWidget);
-      await tester.tap(find.text('Started '));
+      await tester.tap(find.text('Start'));
       now = now.add(const Duration(seconds: 30));
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.text('01:00'), findsOneWidget);
@@ -56,7 +56,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.text('01:00'), findsOneWidget);
       expect(find.text('Paused'), findsOneWidget);
-      await tester.tap(find.text('Continue'));
+      await tester.tap(find.text('Resume'));
       now = now.add(const Duration(seconds: 61));
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 400));
@@ -140,9 +140,9 @@ void main() {
 
   test('a mini app is one line when a reply is copied', () {
     const reply = '做好了：\n\n```dsh-app\n<!doctype html>\n<title> 贪吃蛇 </title>\n<canvas></canvas>\n```\n\n玩得开心';
-    expect(dshUiPlainText(reply), '做好了：\n\n[小应用] 贪吃蛇\n\n玩得开心');
-    expect(dshUiPlainText('```dsh-app\n<p>hi</p>\n```'), '[小应用] 小应用');
-    expect(dshUiPlainText('```dsh-app demo\n<TITLE>计时</TITLE>\n```'), '[小应用] 计时');
+    expect(dshUiPlainText(reply), '做好了：\n\n[Mini app] 贪吃蛇\n\n玩得开心');
+    expect(dshUiPlainText('```dsh-app\n<p>hi</p>\n```'), '[Mini app] Mini app');
+    expect(dshUiPlainText('```dsh-app demo\n<TITLE>计时</TITLE>\n```'), '[Mini app] 计时');
     final hostile = '```dsh-app\n${'<title' * 20000}\n```';
     final watch = Stopwatch()..start();
     dshUiPlainText(hostile);
@@ -176,7 +176,7 @@ void main() {
         ),
       );
       await tester.pump();
-      await tester.tap(find.text('Started ').last);
+      await tester.tap(find.text('Start').last);
       now = now.add(const Duration(minutes: 6));
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 100));

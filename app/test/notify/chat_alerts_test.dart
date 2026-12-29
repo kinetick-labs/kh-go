@@ -61,7 +61,7 @@ void main() {
       expect(alert.key, 'e1');
       expect(alert.eventId, 'e1');
       expect(alert.title, '修复登录按钮');
-      expect(alert.text, '等你确认：运行命令 · escalate to full access');
+      expect(alert.text, 'Needs approval: Run command · escalate to full access');
 
       // Redelivered (reconnect) with the same eventId: no second alert.
       source.emit(approval('e1', 's1'));
@@ -74,7 +74,7 @@ void main() {
       source.emit(question('q1', 's2', ['用 SQLite 还是 Postgres？', '要不要加索引？']));
       await settle();
       expect(out.alerts.single.kind, AlertKind.question);
-      expect(out.alerts.single.text, '问你：用 SQLite 还是 Postgres？（共 2 个）');
+      expect(out.alerts.single.text, 'Question for you: 用 SQLite 还是 Postgres？ (2 total)');
     });
 
     test('answered anywhere: the alert is withdrawn', () async {
@@ -111,7 +111,7 @@ void main() {
       await settle();
       expect(out.alerts.single.sessionId, 's1');
       expect(out.alerts.single.title, '修复登录按钮');
-      expect(out.alerts.single.text, '等你确认：写入文件');
+      expect(out.alerts.single.text, 'Needs approval: Write file');
       source.emit(const HostRequestCancelledEvent('e1'));
       expect(out.withdrawn, [('s1', 'e1')]);
     });
@@ -147,7 +147,7 @@ void main() {
       final alert = out.alerts.single;
       expect(alert.kind, AlertKind.done);
       expect(alert.key, turnKey);
-      expect(alert.text, '已完成 · 好了 登录按钮已改成 防抖。');
+      expect(alert.text, 'Completed · 好了 登录按钮已改成 防抖。');
 
       // A repeated idle edge reporting the same turn/end: deduped by seq.
       source.emit(const SessionStatusEvent('s1', true));
@@ -174,7 +174,7 @@ void main() {
 
       final alert = out.alerts.single;
       const prefix = '成 sk-12345•••••• ';
-      expect(alert.text, '已完成 · $prefix${'🙂' * 103}…');
+      expect(alert.text, 'Completed · $prefix${'🙂' * 103}…');
       expect(alert.reply, '$prefix${'🙂' * 183}…');
     });
 
@@ -191,7 +191,7 @@ void main() {
       await settle();
       expect(
         {for (final a in out.alerts) a.sessionId: (a.kind, a.text)},
-        {'s1': (AlertKind.stopped, '已停止'), 's2': (AlertKind.failed, '出错了 · 还没有配置密钥')},
+        {'s1': (AlertKind.stopped, 'Stopped'), 's2': (AlertKind.failed, 'Error · No API key set')},
       );
     });
 
@@ -230,7 +230,7 @@ void main() {
       source.sessions = [session('s1', title: '长任务')];
       source.emit(const HostReadyEvent('client-2', '/root'));
       await settle();
-      expect(out.alerts.single.text, '已完成 · 全部测试通过');
+      expect(out.alerts.single.text, 'Completed · 全部测试通过');
     });
 
     test('the first seed alone never alerts', () async {
@@ -311,7 +311,7 @@ void main() {
       expect(result!.kind, AlertKind.stopped);
       expect(result.reason.cancelCause, 'user');
       expect(result.reply, isNull);
-      expect(result.text, '已停止');
+      expect(result.text, 'Stopped');
     });
 
     test('no turn/end in the page: null', () {
@@ -347,24 +347,30 @@ void main() {
     });
 
     test('every kind has a lock-screen line without content', () {
-      expect(AlertKind.values.map((k) => k.publicText), ['有一轮完成了', '有一轮出错了', '有一轮停下了', '有一步等你确认', '有个问题等你回答']);
+      expect(AlertKind.values.map((k) => k.publicText), [
+        'A turn finished',
+        'A turn failed',
+        'A turn stopped',
+        'A step needs your approval',
+        'A question needs your answer',
+      ]);
       expect(AlertKind.values.where((k) => k.attention), [AlertKind.approval, AlertKind.question]);
     });
 
     test('turn texts for the rarer endings', () {
-      expect(outcome(1, 'max-tokens').text, '已结束 · 达到单次输出长度上限');
-      expect(outcome(1, 'interrupted').text, '已中断 · 本轮未正常结束');
+      expect(outcome(1, 'max-tokens').text, 'Ended · Output limit reached');
+      expect(outcome(1, 'interrupted').text, 'Interrupted · Turn did not finish');
       expect(outcome(1, 'interrupted').kind, AlertKind.failed);
-      expect(outcome(1, 'blocked').text, '这一轮被拦截了');
-      expect(outcome(1, 'completed').text, '这一轮已完成');
-      expect(outcome(1, 'error').text, '这一轮出错了');
+      expect(outcome(1, 'blocked').text, 'This turn was blocked');
+      expect(outcome(1, 'completed').text, 'This turn finished');
+      expect(outcome(1, 'error').text, 'This turn failed');
       expect(
         outcome(
           1,
           'error',
           error: const LlmFailure(message: 'rate limited', code: 'RATE_LIMIT'),
         ).text,
-        '出错了 · 请求太频繁，稍后再试',
+        'Error · Too many requests. Try again later.',
       );
       expect(
         outcome(
@@ -376,16 +382,16 @@ void main() {
             code: 'CLIENT_UPGRADE_REQUIRED',
           ),
         ).text,
-        '出错了 · 这个模型需要新版引擎',
+        'Error · This model needs a newer engine',
       );
     });
 
     test('untitled conversations read like the drawer', () {
-      expect(alertTitle(null), '未命名对话');
-      expect(alertTitle('  '), '未命名对话');
+      expect(alertTitle(null), 'Untitled chat');
+      expect(alertTitle('  '), 'Untitled chat');
       expect(alertTitle(' 修 bug '), '修 bug');
       // A generation request's header stays out, as in the drawer.
-      expect(alertTitle('〔生成图像 · 3:4 · 2 张 · Seedream'), '生成图像');
+      expect(alertTitle('〔生成图像 · 3:4 · 2 张 · Seedream'), 'New image');
       expect(alertTitle('〔生成图像 · 1:1 · 1 张〕 橘猫'), '橘猫');
     });
   });
@@ -428,7 +434,7 @@ void main() {
       source.emit(const HostReadyEvent('client-2', '/root'));
       await settle();
       expect(out.alerts, hasLength(1));
-      expect(out.alerts.single.text, '已完成 · 断网期间完成了');
+      expect(out.alerts.single.text, 'Completed · 断网期间完成了');
 
       // Reconnecting again without another turn is deduped by seq.
       source.sessions = [session('s1', title: '后台任务', updatedAt: DateTime(2026, 10, 24, 10, 3))];

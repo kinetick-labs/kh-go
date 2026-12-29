@@ -94,7 +94,7 @@ void main() {
       for (final field in ['timeout_ms', 'max_pages']) {
         expect(notices.join(), contains('$field 从'));
       }
-      expect(notices.join(), contains('; ignored'));
+      expect(notices.join(), contains('已忽略'));
       for (final notice in notices) {
         expect(result.message, contains(notice));
       }

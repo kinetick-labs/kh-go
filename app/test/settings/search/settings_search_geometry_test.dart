@@ -96,7 +96,7 @@ void main() {
 
   testWidgets('results line up with the field: same 16 on both sides', (tester) async {
     await _pump(tester, const SettingsSearchPage());
-    await tester.enterText(find.byType(TextField), '通知');
+    await tester.enterText(find.byType(TextField), 'notifications');
     await tester.pumpAndSettle();
     final field = tester.getRect(find.byType(SearchCapsule));
     final card = tester.getRect(

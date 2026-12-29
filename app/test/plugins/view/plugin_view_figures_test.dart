@@ -273,7 +273,7 @@ void main() {
           return true;
         },
       );
-      await tester.tap(find.text('Import'));
+      await tester.tap(find.text('导入'));
       await pumpFrames(tester);
       expect(actions.single.id, 'import');
       expect(actions.single.path, 'view.children[1].action');
@@ -332,7 +332,7 @@ void main() {
       final page = tester.widget<MediaViewerPage>(find.byType(MediaViewerPage));
       expect(page.pictures!.map((p) => p.name), ['海', '日落', '苔', '黄昏']);
       expect(page.initial, 3);
-      expect(page.source, 'Photos');
+      expect(page.source, '相册');
       expect(find.text('4 / 4'), findsOneWidget);
       expect(
         await page.pictures!.first.bytes!(),
@@ -344,7 +344,7 @@ void main() {
       tester,
     ) async {
       await _pump(tester, _album(empty: true));
-      expect(find.text('Import'), findsNothing);
+      expect(find.text('导入'), findsNothing);
       expect(find.byKey(const ValueKey('dsh-ui-empty-badge')), findsOneWidget);
       await _pump(tester, _album());
       await tester.tap(find.bySemanticsLabel('日落'));
@@ -420,7 +420,7 @@ void main() {
       );
       await pumpFrames(tester);
       expect(find.text('海'), findsOneWidget, reason: 'one picture: its name is the title');
-      expect(find.text('Photos'), findsOneWidget);
+      expect(find.text('相册'), findsOneWidget);
       expect(find.byType(GallerySaveButton), findsOneWidget);
 
       await tester.pumpWidget(

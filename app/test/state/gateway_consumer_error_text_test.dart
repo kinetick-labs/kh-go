@@ -8,8 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  const serviceReason = '引擎服务未就绪，请查看日志或导出诊断包';
-  const operationReason = '引擎暂无法执行此操作，请查看日志';
+  final serviceReason = appL10n.stateEngineServiceUnavailable;
+  final operationReason = appL10n.stateEngineOperationUnavailable;
   const privateMessage = 'answered 403; could not reach; fetch failed; aborted; private-sentinel';
 
   setUp(() {
@@ -18,15 +18,15 @@ void main() {
   });
   tearDown(() => AppLocale.use(AppLocale.en));
 
-  for (final (code, reason) in const [
+  for (final (code, reason) in [
     ('gateway/service-unavailable', serviceReason),
     ('gateway/context-unavailable', serviceReason),
     ('gateway/lookup-unavailable', serviceReason),
     ('gateway/definition-unavailable', operationReason),
     ('gateway/invocation-unavailable', operationReason),
     ('gateway/method-unavailable', operationReason),
-    ('gateway/cancelled', '已取消'),
-    ('gateway/peer-disposed', '没能连上引擎'),
+    ('gateway/cancelled', appL10n.commonCancelled),
+    ('gateway/peer-disposed', appL10n.commonEngineUnreachable),
   ]) {
     test('$code keeps its meaning ahead of endpoint message guesses', () {
       final error = DshRemoteException(code, privateMessage, {'token': 'synthetic-private-token'});

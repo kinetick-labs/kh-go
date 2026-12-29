@@ -116,7 +116,7 @@ void main() {
       );
       await tester.pump();
       await tester.pump();
-      await tester.tap(find.text('Open'));
+      await tester.tap(find.text('打开'));
       await tester.pumpAndSettle();
       if (tap != null) {
         await tester.tap(tap);
@@ -173,7 +173,7 @@ void main() {
           overrides: nativeOverrides(FakeBridge(contributions([_plugin()]))),
         ),
       );
-      await tester.tap(find.text('Open'));
+      await tester.tap(find.text('打开'));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('native-panel-sheet|p|s')), findsOneWidget);
       expect(find.byType(NativePanelPage), findsNothing);
@@ -192,7 +192,7 @@ void main() {
           overrides: nativeOverrides(FakeBridge(contributions([_plugin()]))),
         ),
       );
-      await tester.tap(find.text('Open'));
+      await tester.tap(find.text('打开'));
       await tester.pumpAndSettle();
       final content = find.byKey(const ValueKey('native-panel-sheet|p|s'));
       final resting = tester.getBottomLeft(content).dy;

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_chat_page.dart';
@@ -25,7 +26,7 @@ Future<void> _open(WidgetTester tester, PreviewTavern tavern, Widget home) async
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: home,
       ),
     ),
@@ -153,7 +154,7 @@ void main() {
     await _center(tester, find.byKey(const ValueKey('tavern-persona-delete')));
     await tester.tap(find.byKey(const ValueKey('tavern-persona-delete')));
     await tester.pumpAndSettle();
-    expect(find.text('Remove “阿遥”?'), findsOneWidget);
+    expect(find.text('Delete “阿遥”?'), findsOneWidget);
     await tester.tap(find.widgetWithText(TextButton, 'Delete'));
     await tester.pumpAndSettle();
 

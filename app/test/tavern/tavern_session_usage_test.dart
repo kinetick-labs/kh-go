@@ -1,3 +1,4 @@
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/tavern/tavern_session_usage.dart';
@@ -126,7 +127,7 @@ void main() {
           theme: withTestFonts(buildLightTheme()),
           locale: const Locale('en'),
           supportedLocales: const [Locale('en')],
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
           home: const Scaffold(
             body: TavernStagePanel(chatId: 'chat', name: '林晚'),
           ),
@@ -136,14 +137,14 @@ void main() {
     await tester.pumpAndSettle();
     final usage = find.byKey(const ValueKey('tavern-session-usage'));
     expect(usage, findsOneWidget);
-    for (final text in ['本局用量', '13.5万', '40%', '1.4万']) {
+    for (final text in ['Prompt', '135k', '40%', '13.5k']) {
       expect(
         find.descendant(of: usage, matching: find.text(text)),
         findsOneWidget,
         reason: text,
       );
     }
-    expect(find.descendant(of: usage, matching: find.textContaining('当前分支 135 条回复')), findsOneWidget);
+    expect(find.descendant(of: usage, matching: find.textContaining('135 replies on this branch')), findsOneWidget);
   });
 
   testWidgets('本局 says about what the line cost, and says which replies it could not price', (tester) async {
@@ -160,7 +161,7 @@ void main() {
             theme: withTestFonts(buildLightTheme()),
             locale: const Locale('en'),
             supportedLocales: const [Locale('en')],
-            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
             home: const Scaffold(
               body: TavernStagePanel(chatId: 'chat', name: '林晚'),
             ),
@@ -172,11 +173,11 @@ void main() {
 
     await open(_LongChat(150, model: 'deepseek-flash'));
     final cost = tester.widget<Text>(find.byKey(const ValueKey('tavern-session-cost'))).data!;
-    expect(cost, startsWith('约 US'));
-    expect(find.textContaining('不在价目表里'), findsNothing);
+    expect(cost, startsWith('About US'));
+    expect(find.textContaining('not on the price list'), findsNothing);
 
     await open(_LongChat(150));
     expect(find.byKey(const ValueKey('tavern-session-cost')), findsNothing);
-    expect(find.textContaining('135 条回复用的模型不在价目表里'), findsOneWidget);
+    expect(find.textContaining('135 replies used a model not on the price list'), findsOneWidget);
   });
 }

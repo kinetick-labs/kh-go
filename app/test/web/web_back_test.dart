@@ -22,7 +22,7 @@ import 'support/fake_webview.dart';
 
 final _url = Uri.parse('http://127.0.0.1:3080/?token=t');
 
-final _backButton = find.byWidgetPredicate((w) => w is GlassIconButton && w.tooltip == '返回');
+final _backButton = find.byWidgetPredicate((w) => w is GlassIconButton && w.tooltip == 'Back');
 
 /// A page with [layers] open, closed top first by `__dshAppBack()`, and
 /// [history] entries behind it; records what each press did.
@@ -224,7 +224,7 @@ void main() {
                     builder: (_) => WebViewPage(url: _url, title: '网页版', dshWeb: dshWeb),
                   ),
                 ),
-                child: const Text('打开'),
+                child: const Text('Open'),
               ),
             ),
           ),

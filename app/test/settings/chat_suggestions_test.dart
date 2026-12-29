@@ -128,10 +128,11 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  test('Chinese and English searches find the interface row', () {
+  test('Japanese and English searches find the interface row', () {
+    final ja = lookupL10n(AppLocale.ja);
     final en = lookupL10n(AppLocale.en);
-    for (final query in ['聊天建议', '起始页', 'chat suggestions', 'start page']) {
-      final hits = searchSettings(query, spots: SettingsIndex.spots, features: featureSections, en: en);
+    for (final query in ['チャット候補', 'スタートページ', 'chat suggestions', 'start page']) {
+      final hits = searchSettings(query, spots: SettingsIndex.spots, features: featureSections, active: ja, en: en);
       final spot = hits.firstWhere((hit) => hit.spot?.id == 'chat-suggestions').spot!;
       expect(spot.page, SettingsPageId.interface);
     }

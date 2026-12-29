@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_chat_page.dart';
@@ -83,7 +84,7 @@ Future<void> _open(WidgetTester tester, PreviewTavern tavern, Widget home) async
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: home,
       ),
     ),
@@ -100,12 +101,12 @@ void main() {
     expect(find.text('about 128 tokens'), findsOneWidget);
     expect(find.text('In 131 (cached 96) · out 54'), findsOneWidget);
     expect(find.text('2 parts sent'), findsOneWidget);
-    expect(find.text('预设 · Main Prompt'), findsOneWidget);
-    expect(find.text('对话 · 阿遥'), findsOneWidget);
+    expect(find.text('Preset · Main Prompt'), findsOneWidget);
+    expect(find.text('Chat · 阿遥'), findsOneWidget);
     expect(find.text('1 lorebook entry matched'), findsOneWidget);
     expect(find.textContaining('key “雨”'), findsOneWidget);
     expect(find.text('1 part left out'), findsOneWidget);
-    expect(find.text('Off'), findsOneWidget);
+    expect(find.text('Turned off'), findsOneWidget);
 
     // Folded, a part shows one line; a tap opens the whole text.
     expect(find.byType(SelectableText), findsNothing);
@@ -123,7 +124,7 @@ void main() {
       const TavernInspectorPage(chatId: 'c', nodeId: 'r1'),
     );
     final cost = find.byKey(const ValueKey('tavern-inspect-cost'));
-    expect(find.descendant(of: cost, matching: find.text('约\u00a0US\$0.0065')), findsOneWidget);
+    expect(find.descendant(of: cost, matching: find.text('about\u00a0US\$0.0065')), findsOneWidget);
     expect(find.descendant(of: cost, matching: find.text('At DeepSeek\'s list prices, peak hours')), findsOneWidget);
   });
 
@@ -135,7 +136,7 @@ void main() {
       _Recorded(usage: pro, at: DateTime.utc(2026, 11, 11, 12)),
       const TavernInspectorPage(chatId: 'c', nodeId: 'r1'),
     );
-    expect(find.descendant(of: cost, matching: find.text('约\u00a0US\$0.0032')), findsOneWidget);
+    expect(find.descendant(of: cost, matching: find.text('about\u00a0US\$0.0032')), findsOneWidget);
     expect(find.descendant(of: cost, matching: find.text('At DeepSeek\'s list prices, off-peak (half price)')), findsOneWidget);
   });
 
@@ -145,7 +146,7 @@ void main() {
     final row = find.byKey(const ValueKey('tavern-inspect-usage'));
     expect(find.descendant(of: row, matching: find.text('In 1234567 (cached 987654) · out 12345')), findsOneWidget);
     final title = tester.getSize(find.descendant(of: row, matching: find.text('Usage the model reported'))).height;
-    expect(title, tester.getSize(find.text('Kind')).height);
+    expect(title, tester.getSize(find.text('Type')).height);
   });
 
   testWidgets('usage with no model named: no cost row', (tester) async {

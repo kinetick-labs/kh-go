@@ -138,7 +138,7 @@ class _Rig {
     await pumpFrames(tester);
   }
 
-  Future<void> choose(WidgetTester tester, [String source = '文件']) async {
+  Future<void> choose(WidgetTester tester, [String source = 'File']) async {
     await menu(tester);
     await tester.tap(find.text(source));
     await pumpFrames(tester);
@@ -379,7 +379,7 @@ void main() {
     });
   }
 
-  for (final source in ['文件', '相册', '拍照']) {
+  for (final source in ['File', 'Photos', 'Take photo']) {
     testWidgets('the current $source selection still reaches the current draft', (tester) async {
       final rig = _Rig();
       await rig.pump(tester);

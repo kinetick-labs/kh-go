@@ -58,9 +58,9 @@ void main() {
       await pumpPhone(tester, const PhoneUnlockPage());
       expect(find.text('Lift limits'), findsWidgets);
       for (final (unlock, title, hint) in [
-        (PhoneUnlock.systemPages, '系统设置', '含权限页、安装器、安全中心、通知栏'),
-        (PhoneUnlock.secretFields, '密码和验证码', '填写密码、验证码和支付密码'),
-        (PhoneUnlock.ownApp, 'KH Go 自身', '读取和打开 KH Go 的界面'),
+        (PhoneUnlock.systemPages, 'System settings', 'Permissions, installers, security center, notifications'),
+        (PhoneUnlock.secretFields, 'Passwords and codes', 'Fill in passwords, verification and payment codes'),
+        (PhoneUnlock.ownApp, 'KH Go itself', 'Read and open KH Go’s screens'),
       ]) {
         expect(find.text(title), findsOneWidget);
         expect(find.text(hint), findsOneWidget);
@@ -79,19 +79,19 @@ void main() {
       expect(find.byType(PhoneUnlockConfirmPage), findsOneWidget);
       expect(find.text('Let AI fill in passwords and codes?'), findsWidgets);
       for (final line in [
-        '开启后，AI 可以',
-        '在密码、验证码和支付密码框里输入',
-        '操作记录里只显示 ••••，不记下填写的内容',
-        '可能出什么事',
-        '恶意指令可能诱导 AI 把验证码填到别处，让他人登录你的账号',
-        '免责声明',
-        '开启后，AI 可以在无人确认的情况下执行上述操作。',
-        'AI 可能被网页、消息或文件中的内容误导。',
-        '由此造成的账号、资金、数据或设备损失由你自行承担，KH Go 及其开发者不承担责任。',
-        '建议只在需要时临时开启，用完关闭。',
-        '不建议在存有支付或银行信息的设备上开启。',
-        '我了解风险，开启',
-        '按住按钮约 1.5 秒',
+        'Once on, AI can',
+        'Type into password, verification-code and payment-code fields',
+        'The action log shows •••• and never what was typed',
+        'What could go wrong',
+        'Malicious instructions could lead AI to enter a code somewhere else, letting someone into your account',
+        'Disclaimer',
+        'Once on, AI can do the above without anyone confirming.',
+        'AI can be misled by content in web pages, messages or files.',
+        'Any resulting loss to your accounts, money, data or device is yours to bear. KH Go and its developers accept no liability.',
+        'Turn it on only when you need it, and off when you’re done.',
+        'We advise against turning it on for a device that holds payment or banking details.',
+        'I understand the risks, turn on',
+        'Press and hold for about 1.5 seconds',
       ]) {
         expect(find.text(line), findsWidgets, reason: line);
       }
@@ -111,7 +111,7 @@ void main() {
       expect(find.byType(PhoneUnlockConfirmPage), findsNothing);
       expect(switchOf(tester, PhoneUnlock.secretFields).value, isTrue);
       expect(switchOf(tester, PhoneUnlock.systemPages).value, isFalse);
-      expect(find.text('“密码和验证码” is on'), findsOneWidget);
+      expect(find.text('“Passwords and codes” is on'), findsOneWidget);
     });
 
     for (final off in [false, true]) {
@@ -134,8 +134,8 @@ void main() {
     testWidgets('the hold is not an accessibility action: no tap or long press to fire it', (tester) async {
       await pumpPhone(tester, const PhoneUnlockConfirmPage(unlock: PhoneUnlock.systemPages));
       final node = tester.getSemantics(find.byType(HoldToConfirmButton));
-      expect(node.label, '我了解风险，开启');
-      expect(node.hint, '按住按钮约 1.5 秒');
+      expect(node.label, 'I understand the risks, turn on');
+      expect(node.hint, 'Press and hold for about 1.5 seconds');
       expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
       expect(node.getSemanticsData().hasAction(SemanticsAction.longPress), isFalse);
     });
@@ -151,7 +151,7 @@ void main() {
         {'systemPages': false},
       ]);
       expect(switchOf(tester, PhoneUnlock.systemPages).value, isFalse);
-      expect(find.text('“系统设置” is off'), findsOneWidget);
+      expect(find.text('“System settings” is off'), findsOneWidget);
     });
 
     testWidgets('during a task: nothing turns on, but anything turns off', (tester) async {
@@ -257,7 +257,7 @@ void main() {
       await pumpPhone(tester, const PhoneControlScreen(), native: FakePhoneNative(policies: lifted(secrets: true, ownApp: true)));
       expect(find.byType(UnlockedTag), findsOneWidget);
       expect(find.text('Limits lifted'), findsOneWidget);
-      expect(find.text('Active 2 项'), findsOneWidget);
+      expect(find.text('2 on'), findsOneWidget);
       expect(find.text('Passwords, verification codes, payments and system settings are up to you'), findsNothing);
       await tester.tap(find.byType(UnlockedTag));
       await tester.pumpAndSettle();
@@ -272,7 +272,7 @@ void main() {
       await tester.pumpAndSettle();
       final yours = find.byKey(const ValueKey('confirm-yours'));
       expect(find.descendant(of: yours, matching: find.text('These stay with you')), findsOneWidget);
-      for (final line in ['System settings and permission pages', 'Passwords and codes', 'KH Go itself', 'Apps set to Hands off in App rules, banking and payment by default']) {
+      for (final line in ['System settings and permission pages', 'Passwords and verification codes', 'KH Go itself', 'Apps set to Hands off in App rules, banking and payment by default']) {
         expect(find.descendant(of: yours, matching: find.text(line)), findsOneWidget, reason: line);
       }
       expect(find.descendant(of: yours, matching: find.text('App rules')), findsOneWidget);
@@ -289,7 +289,7 @@ void main() {
       await tester.pumpAndSettle();
       final yours = find.byKey(const ValueKey('confirm-yours'));
       expect(find.descendant(of: yours, matching: find.text('System settings and permission pages')), findsNothing);
-      expect(find.descendant(of: yours, matching: find.text('Passwords and codes')), findsOneWidget);
+      expect(find.descendant(of: yours, matching: find.text('Passwords and verification codes')), findsOneWidget);
       await tester.tap(find.descendant(of: yours, matching: find.text('App rules')));
       await tester.pumpAndSettle();
       expect(find.byType(PhoneAppRulesPage), findsOneWidget);

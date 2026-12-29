@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:kh_app/state/engine_settings_state.dart';
+import 'package:kh_app/plugins/native/native_state.dart' show nativeLocaleProvider;
 import 'package:kh_client/kh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -121,7 +122,7 @@ void main() {
     expect(await controller().set(depth, 2), isFalse);
     expect(host.mutates(), hasLength(1));
     expect(read().valueOf(depth), 4);
-    expect(read().errorOf(depth), '刚在别处改过，已刷新');
+    expect(read().errorOf(depth), 'Changed elsewhere. Refreshed.');
     controller().clearError(depth);
     expect(read().errorOf(depth), isNull);
   });
@@ -131,9 +132,9 @@ void main() {
     const count = FieldRef('web-deepseek-api', ['count']);
     expect(await controller().set(count, 51), isFalse);
     expect(read().valueOf(count), 10);
-    expect(read().errorOf(count), '不能大于 50');
+    expect(read().errorOf(count), 'Must be at most 50');
     expect(await controller().set(depth, 1.5), isFalse);
-    expect(read().errorOf(depth), '请填整数');
+    expect(read().errorOf(depth), 'Enter a whole number');
   });
 
   test('a home patch locks the namespace, read or refused', () async {
@@ -150,7 +151,7 @@ void main() {
     // Same value as the composition: only the refused write tells.
     host.namespaces['subagent']!.overlay = {'maxDepth': 1};
     expect(await controller().set(depth, 2), isFalse);
-    expect(read().errorOf(depth), '由配置文件固定');
+    expect(read().errorOf(depth), 'Set by configuration file');
     expect(read().isLocked('subagent'), isTrue);
     expect(read().layerOf(active), FieldLayer.locked);
   });
@@ -178,7 +179,7 @@ void main() {
     expect(read().secretWritable(key), isFalse);
     await expectLater(
       controller().setSecret(key, 'sk-other'),
-      throwsA(isA<EngineSettingsFailure>().having((f) => f.message, 'message', contains('启动环境'))),
+      throwsA(isA<EngineSettingsFailure>().having((f) => f.message, 'message', contains('environment'))),
     );
   });
 
@@ -254,19 +255,25 @@ void main() {
 
     test('settings errors in words', () {
       String words(String code, String message) => describeSettingsError(DshRemoteException(code, message));
-      expect(words('settings/rejected', r'invalid config:  - $.maxDepth expected number >= 0 but got -1'), '不能小于 0');
-      expect(words('settings/rejected', r'- $.indexes[0] expect string to match regexp /x/'), '格式不对');
-      expect(words('settings/rejected', 'Configuration for "x" is overridden by a home patch'), '由配置文件固定');
+      expect(
+        words('settings/rejected', r'invalid config:  - $.maxDepth expected number >= 0 but got -1'),
+        'Must be at least 0',
+      );
+      expect(words('settings/rejected', r'- $.indexes[0] expect string to match regexp /x/'), 'Invalid format');
+      expect(
+        words('settings/rejected', 'Configuration for "x" is overridden by a home patch'),
+        'Set by configuration file',
+      );
       expect(words('settings/conflict', 'changed'), 'Changed elsewhere. Refreshed.');
-      expect(words('credential/rejected', 'env'), contains('启动环境'));
+      expect(words('credential/rejected', 'env'), contains('environment'));
       expect(words('gateway/method-not-found', 'no'), 'Not supported by this engine version');
-      expect(describeSettingsError(const DshClosedException('x')), '没能连上引擎');
+      expect(describeSettingsError(const DshClosedException('x')), 'Can’t reach the engine');
     });
 
     test('inventory rows: titles, sources, versions, states and presets', () {
       final inventory = PluginInventory.fromJson(recordedInventory());
       final bundles = [for (final b in sampleBundles()) PluginBundle.fromJson(b)];
-      final items = inventoryItems(inventory, bundles);
+      final items = inventoryItems(inventory, bundles, 'en');
       final loop = items.global.firstWhere((i) => i.entryId == 'include:agent-loop');
       expect(loop.title, isNot(contains('@deepseek-ai')));
       expect(loop.source, 'Built into KH Go');
@@ -274,25 +281,143 @@ void main() {
       expect(loop.status, InventoryStatus.running);
       expect(loop.rowId, 'agent-loop');
       final model = items.global.firstWhere((i) => i.entryId == 'include:subagent-model-selection-settings');
-      expect(model.source, '网页版');
+      expect(model.source, 'Web');
       final hand = items.global.firstWhere((i) => i.entryId == '959f2f0f');
-      expect(hand.source, '配置文件');
+      expect(hand.source, 'Configuration file');
       final off = items.global.firstWhere((i) => i.entryId == 'include:tool-bash');
       expect(off.status, InventoryStatus.off);
       expect(off.enabledIn, isNotEmpty, reason: 'presets provide the bash tool per session');
       expect(items.presets.keys, ['standard', 'ptc']);
       expect(items.presets['standard']!.firstWhere((i) => i.entryId == 'tool-bash').condition, contains('win32'));
       expect(loop.system, isFalse);
-      expect(loop.description, isNotNull);
+      expect(loop.title, 'agent-loop');
+      expect(loop.description, contains('concrete agent loop'));
       final remote = items.global.firstWhere((i) => i.entryId == 'include:remote-access');
-      expect(remote.system, isTrue, reason: 'no Chinese name in its package');
+      expect(remote.system, isTrue, reason: 'no localized name in its package');
       expect(remote.title, 'api-remote-access');
-      expect(remote.description, isNull, reason: 'English one-liners are not shown');
-      expect(chineseText(LocalizedText.plain('远程访问')), '远程访问');
-      expect(chineseText(LocalizedText.plain('Remote access')), isNull);
-      expect(chineseText(const LocalizedText({'en': 'a', 'zh-cn': '甲'})), '甲');
+      expect(remote.description, contains('Method-level Remote access'));
+      final chinese = inventoryItems(inventory, bundles, 'zh');
+      final chineseLoop = chinese.global.firstWhere((i) => i.entryId == 'include:agent-loop');
+      expect(chineseLoop.title, '智能体运行循环');
+      expect(chineseLoop.description, contains('协调模型请求'));
+      expect(chineseLoop.system, isFalse);
+      final chineseRemote = chinese.global.firstWhere((i) => i.entryId == 'include:remote-access');
+      expect(chineseRemote.system, isTrue);
+      expect(chineseRemote.title, 'api-remote-access');
+      expect(chineseRemote.description, contains('Method-level Remote access'));
+      expect(localizedText(LocalizedText.plain('Remote access'), 'en'), 'Remote access');
+      expect(localizedText(const LocalizedText({'en': 'a', 'zh-cn': '甲'}), 'zh'), '甲');
+      final plainInventory = PluginInventory(
+        entries: [
+          PluginInventoryEntry(
+            entryId: 'include:plain-english',
+            moduleName: '@example/plain-english',
+            enabled: true,
+            meta: PluginDisplayMeta(title: LocalizedText.plain('Plain English title')),
+          ),
+          PluginInventoryEntry(
+            entryId: 'include:plain-package',
+            moduleName: '@example/plain-package',
+            enabled: true,
+            meta: PluginDisplayMeta(title: LocalizedText.plain('@example/plain-package')),
+          ),
+        ],
+      );
+      final plainEnglish = inventoryItems(plainInventory, const [], 'en').global.singleWhere(
+        (item) => item.entryId == 'include:plain-english',
+      );
+      expect(plainEnglish.title, 'Plain English title');
+      expect(plainEnglish.system, isFalse);
+      final plainPackage = inventoryItems(plainInventory, const [], 'en').global.singleWhere(
+        (item) => item.entryId == 'include:plain-package',
+      );
+      expect(plainPackage.title, 'plain-package');
+      expect(plainPackage.system, isTrue);
       expect(loop.matches(['agent']), isTrue);
       expect(loop.matches(['nothing-like-this']), isFalse);
+    });
+
+    test('localized text prefers an exact locale match', () {
+      expect(
+        localizedText(const LocalizedText({'zh': '语言', 'zh-cn': '区域'}), 'zh-CN'),
+        '区域',
+      );
+      expect(localizedText(const LocalizedText({}), 'en'), isNull);
+    });
+
+    test('localized text follows English fallback and base-language order', () {
+      final text = const LocalizedText({'en': 'Agent loop', 'zh': '智能体运行循环'});
+      for (final locale in ['ja', 'ru', 'es', 'ko']) {
+        expect(localizedText(text, locale), 'Agent loop', reason: locale);
+      }
+      expect(localizedText(const LocalizedText({'': '智能体运行循环', 'en': 'Agent loop'}), 'ja'), 'Agent loop');
+      expect(localizedText(const LocalizedText({'': 'Agent loop', 'en': 'Agent loop'}), 'zh'), 'Agent loop');
+      expect(localizedText(const LocalizedText({'zh': '语言', 'zh-cn': '区域'}), 'zh'), '语言');
+      expect(localizedText(const LocalizedText({'zh-cn': '区域', 'zh': '语言'}), 'zh'), '语言');
+    });
+
+    test('inventory titles ignore identifiers but system reflects any real title', () {
+      final inventory = PluginInventory(
+        entries: [
+          PluginInventoryEntry(
+            entryId: 'include:agent-loop',
+            moduleName: '@example/agent-loop',
+            enabled: true,
+            meta: PluginDisplayMeta(
+              title: const LocalizedText({'en': 'agent-loop', 'zh': '智能体运行循环'}),
+            ),
+          ),
+          PluginInventoryEntry(
+            entryId: 'include:remote-access',
+            moduleName: '@example/remote-access',
+            enabled: true,
+            meta: PluginDisplayMeta(
+              title: const LocalizedText({'en': '@example/remote-access'}),
+            ),
+          ),
+        ],
+      );
+      final japanese = inventoryItems(inventory, const [], 'ja').global;
+      expect(japanese[0].title, 'agent-loop');
+      expect(japanese[0].system, isFalse);
+      expect(japanese[1].title, 'remote-access');
+      expect(japanese[1].system, isTrue);
+    });
+
+    test('inventory source labels follow the passed locale', () {
+      final inventory = PluginInventory.fromJson(recordedInventory());
+      final bundles = [for (final b in sampleBundles()) PluginBundle.fromJson(b)];
+      final english = inventoryItems(inventory, bundles, 'en');
+      final japanese = inventoryItems(inventory, bundles, 'ja');
+      expect(english.global.firstWhere((i) => i.entryId == 'include:agent-loop').source, 'Built into KH Go');
+      expect(japanese.global.firstWhere((i) => i.entryId == 'include:agent-loop').source, 'KH Go組み込み');
+      expect(english.global.firstWhere((i) => i.entryId == '959f2f0f').source, 'Configuration file');
+      expect(japanese.global.firstWhere((i) => i.entryId == '959f2f0f').source, '設定ファイル');
+    });
+
+    test('inventory provider refreshes source labels when native locale changes', () async {
+      final fake = FakeSettingsHost()
+        ..inventory = recordedInventory()
+        ..bundles = sampleBundles();
+      final client = await fakeClient(fake);
+      await client.mux.ready();
+      var locale = 'en';
+      final container = ProviderContainer(
+        overrides: [
+          ...engineOverrides(client),
+          nativeLocaleProvider.overrideWith((ref) => locale),
+        ],
+      );
+      addTearDown(container.dispose);
+      addTearDown(client.close);
+      final sub = container.listen(pluginInventoryProvider, (_, _) {});
+      addTearDown(sub.close);
+      final english = await container.read(pluginInventoryProvider.future);
+      expect(english!.global.firstWhere((i) => i.entryId == 'include:agent-loop').source, 'Built into KH Go');
+      locale = 'ja';
+      container.invalidate(nativeLocaleProvider);
+      final japanese = await container.read(pluginInventoryProvider.future);
+      expect(japanese!.global.firstWhere((i) => i.entryId == 'include:agent-loop').source, 'KH Go組み込み');
     });
 
     test('inventory states and short names', () {

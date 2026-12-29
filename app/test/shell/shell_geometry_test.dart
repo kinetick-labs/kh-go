@@ -138,8 +138,8 @@ void main() {
         home: AppPage.list(
           title: '两个操作',
           actions: [
-            GlassIconButton(icon: AppIcons.search, tooltip: '查找', onPressed: () {}),
-            GlassIconButton(icon: AppIcons.more, tooltip: '更多', onPressed: () {}),
+            GlassIconButton(icon: AppIcons.search, tooltip: 'Find', onPressed: () {}),
+            GlassIconButton(icon: AppIcons.more, tooltip: 'More', onPressed: () {}),
           ],
           children: [for (var i = 0; i < 30; i++) SizedBox(height: 60, child: Text('行 $i'))],
         ),
@@ -188,7 +188,7 @@ void main() {
                   builder: (_) => const Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      SheetHeader('切换主机'),
+                      SheetHeader('Switch host'),
                       SheetGroup(children: [ListTile(title: Text('本机'))]),
                     ],
                   ),

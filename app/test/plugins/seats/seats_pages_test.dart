@@ -79,7 +79,7 @@ List<Override> _pluginHost() {
 
 /// 插件 › 已安装 › 岛屿探针.
 Future<void> _openProbeSheet(WidgetTester tester) async {
-  await tester.tap(find.text('岛屿探针').first);
+  await tester.tap(find.text('Island probe').first);
   await _settle(tester);
 }
 
@@ -477,7 +477,7 @@ void main() {
       expect(section.items.length, base.items.length + 2);
       final probePanel = section.items[base.items.length];
       final petPanel = section.items.last;
-      expect((probePanel.title, probePanel.summary, probePanel.hasNative), ('探针面板', '岛屿探针', true));
+      expect((probePanel.title, probePanel.summary, probePanel.hasNative), ('探针面板', 'Island probe', true));
       expect((petPanel.title, petPanel.webOnly, petPanel.web), ('桌宠面板', true, const DshWebTarget(sidebar: true)));
     });
 

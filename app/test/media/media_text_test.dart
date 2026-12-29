@@ -18,18 +18,18 @@ void main() {
     expect(formatMoney(4, 'CNY'), '¥4');
     expect(formatMoney(0.05, 'USD'), r'$0.05');
     expect(mediaCostText(null), isNull);
-    expect(mediaCostText(const MediaCost(0.6, 'CNY')), '约 ¥0.60');
+    expect(mediaCostText(const MediaCost(0.6, 'CNY')), 'About ¥0.60');
     expect(formatClip(5), '0:05');
     expect(formatClip(80.4), '1:20');
   });
 
   test('failures in one sentence; the code stays out', () {
-    expect(mediaErrorText(const MediaFailure('policy', 'input')), '描述未通过内容审核');
-    expect(mediaErrorText(const MediaFailure('policy', 'output')), '生成结果未通过内容审核');
-    expect(mediaErrorText(const MediaFailure('policy-output', null)), '生成结果未通过内容审核');
-    expect(mediaErrorText(const MediaFailure('balance', null)), '余额不足');
-    expect(mediaErrorText(const MediaFailure('E_WEIRD_42', 'stack…')), '没能生成');
-    expect(mediaErrorText(null), '没能生成');
+    expect(mediaErrorText(const MediaFailure('policy', 'input')), "The description didn't pass content review");
+    expect(mediaErrorText(const MediaFailure('policy', 'output')), "The result didn't pass content review");
+    expect(mediaErrorText(const MediaFailure('policy-output', null)), "The result didn't pass content review");
+    expect(mediaErrorText(const MediaFailure('balance', null)), 'Insufficient balance');
+    expect(mediaErrorText(const MediaFailure('E_WEIRD_42', 'stack…')), "Couldn't create it");
+    expect(mediaErrorText(null), "Couldn't create it");
   });
 
   test('the metadata line keeps 「AI 生成」 and the tail; the model gives way', () {

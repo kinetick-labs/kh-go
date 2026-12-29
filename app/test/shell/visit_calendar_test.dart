@@ -64,7 +64,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_counts(tester), [3, 3, 3]);
     expect(find.text('Three days in a row — the whale remembers you'), findsOneWidget);
-    expect(find.bySemanticsLabel('12月9日, came by'), findsOneWidget);
+    expect(find.bySemanticsLabel('Dec 9, came by'), findsOneWidget);
     expect(find.text('41,355 stars on GitHub'), findsOneWidget);
     await tester.runAsync(() async {
       expect((await SharedPreferences.getInstance()).getInt('visits.lit'), 20261209);
@@ -95,16 +95,16 @@ void main() {
     await tester.runAsync(pumpEventQueue);
     await tester.pumpAndSettle();
     bool enabled(String tip) => tester.widget<IconButton>(find.ancestor(of: find.byTooltip(tip), matching: find.byType(IconButton)).first).onPressed != null;
-    expect(find.text('Dec 2026'), findsOneWidget);
+    expect(find.text('December 2026'), findsOneWidget);
     expect(enabled('Previous month'), isTrue);
-    expect(enabled('下个月'), isFalse);
+    expect(enabled('Next month'), isFalse);
 
     await tester.tap(find.byTooltip('Previous month'));
     await tester.pumpAndSettle();
-    expect(find.text('Nov 2026'), findsOneWidget);
-    expect(find.bySemanticsLabel('11月30日, came by'), findsOneWidget);
+    expect(find.text('November 2026'), findsOneWidget);
+    expect(find.bySemanticsLabel('Nov 30, came by'), findsOneWidget);
     expect(enabled('Previous month'), isFalse);
-    expect(enabled('下个月'), isTrue);
+    expect(enabled('Next month'), isTrue);
     semantics.dispose();
   });
 
@@ -133,9 +133,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('DSH'), findsNothing);
       expect(find.byType(BrandMark), findsOneWidget);
-      expect(find.text('came by'), findsOneWidget);
+      expect(find.text('days here'), findsOneWidget);
       expect(topDays(tester), 3);
-      expect(find.bySemanticsLabel('来过 3 天\n来过的日子'), findsOneWidget);
+      expect(find.bySemanticsLabel('3 days here\nDays you came by'), findsOneWidget);
       semantics.dispose();
     });
 

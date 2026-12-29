@@ -139,7 +139,10 @@ void main() {
     await tester.tap(find.text('Restart engine to reload'));
     await pumpFrames(tester);
     expect(find.byType(AlertDialog), findsOneWidget);
-    expect(find.text('This restarts the local engine and reloads plugins. Running tasks will be interrupted.'), findsOneWidget);
+    expect(
+      find.text('This restarts the local engine and reloads plugins. Running tasks will be interrupted.'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(runtime.stops, 0);
@@ -150,8 +153,11 @@ void main() {
     final f = await _pump(tester);
     await tester.tap(find.text('Restart engine to reload'));
     await pumpFrames(tester);
-    expect(find.text('Reload “示例”?'), findsOneWidget);
-    expect(find.text('This restarts the local engine and reloads plugins. Running tasks will be interrupted.'), findsOneWidget);
+    expect(find.text('Reload “Example”?'), findsOneWidget);
+    expect(
+      find.text('This restarts the local engine and reloads plugins. Running tasks will be interrupted.'),
+      findsOneWidget,
+    );
     expect(f.runtime.stops, 0);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();

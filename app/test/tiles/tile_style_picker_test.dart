@@ -3,7 +3,7 @@
 // - Geometry: three equal columns, equal gaps, equal padding; square previews
 //   whose 2 × 2 tiles sit at equal insets on every side; labels centred under
 //   their previews.
-// - Behaviour: the default (扁平双色) is selected first; a tap selects and stores.
+// - Behaviour: the default (Duotone) is selected first; a tap selects and stores.
 // - Narrow phone at large text: nothing overflows.
 // - Goldens in a settings card, light and dark.
 //
@@ -31,7 +31,7 @@ Widget _page({double textScale = 1}) => Builder(
         alignment: Alignment.topCenter,
         child: Padding(
           padding: EdgeInsets.only(top: 24),
-          child: SettingsSection(title: '功能图标', children: [TileStylePicker()]),
+          child: SettingsSection(title: 'Feature icons', children: [TileStylePicker()]),
         ),
       ),
     ),

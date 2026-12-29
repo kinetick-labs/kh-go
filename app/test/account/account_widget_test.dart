@@ -194,7 +194,7 @@ void main() {
 
     testWidgets('shows profile and both wallets; top-up opens the Host\'s link', (tester) async {
       final (api, browser) = await pumpPage(tester, FakeAccountApi(initial: signedInView()));
-      expect(find.text('Mist'), findsOneWidget);
+      expect(find.text('雾蓝'), findsOneWidget);
       expect(find.text('138****5678'), findsOneWidget);
       expect(find.text('¥128.45'), findsOneWidget);
       expect(find.text('¥10.00'), findsOneWidget);
@@ -210,7 +210,7 @@ void main() {
       await tester.tap(find.text('Sign out'));
       await _settle(tester);
       expect(find.text('Sign out of DeepSeek?'), findsOneWidget);
-      expect(find.textContaining('API Key 均会保留'), findsOneWidget);
+      expect(find.textContaining('Account models will stop working. Your chats, files, and API key stay'), findsOneWidget);
 
       await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
       await _settle(tester);
@@ -249,7 +249,7 @@ void main() {
       await pumpPage(tester, FakeAccountApi(initial: signedInView())..runningTasks = true);
       await tester.tap(find.text('Sign out'));
       await _settle(tester);
-      expect(find.textContaining('退出会立即中断正在使用账号模型的任务'), findsOneWidget);
+      expect(find.textContaining('Signing out will immediately interrupt active tasks using account models'), findsOneWidget);
     });
 
     testWidgets('a wallet failure keeps the page usable', (tester) async {
@@ -258,7 +258,7 @@ void main() {
         FakeAccountApi(initial: signedInView())..balanceError = const AccountQueryFailed('balance'),
       );
       expect(find.text('Can’t load your balance right now'), findsOneWidget);
-      expect(find.text('Mist'), findsOneWidget);
+      expect(find.text('雾蓝'), findsOneWidget);
     });
 
     testWidgets('signed out: signs in from the page', (tester) async {
@@ -356,11 +356,11 @@ void main() {
       ),
     );
     await _settle(tester);
-    expect(find.text('Signed in 未'), findsOneWidget);
+    expect(find.text('Signed out'), findsOneWidget);
 
     api.emit(signedInView());
     await _settle(tester);
-    expect(find.text('Mist'), findsOneWidget);
+    expect(find.text('雾蓝'), findsOneWidget);
     expect(find.text('138****5678'), findsOneWidget);
 
     await tester.tap(find.byType(AccountTile));

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/tavern/tavern_storage.dart';
@@ -35,7 +36,7 @@ Future<(PreviewTavern, String)> _open(WidgetTester tester) async {
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: const TavernSettingsPage(),
       ),
     ),
@@ -82,7 +83,7 @@ void main() {
     expect(find.byKey(const ValueKey('tavern-max-context')), findsNothing);
     expect(find.byKey(const ValueKey('tavern-temperature')), findsNothing);
     expect(find.text('Change 长篇小说\'s settings'), findsOneWidget);
-    expect(find.textContaining('新对话默认用 “长篇小说”'), findsOneWidget);
+    expect(find.textContaining('New chats use “长篇小说”'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('tavern-default-preset-edit')));
     await tester.pumpAndSettle();
@@ -108,7 +109,7 @@ void main() {
 
     await tester.tap(tile);
     await tester.pumpAndSettle();
-    expect(find.text('存储占用 · 44 MB'), findsOneWidget);
+    expect(find.text('Storage · 44 MB'), findsOneWidget);
     String size(String part) => tester
         .widgetList<Text>(
           find.descendant(of: find.byKey(ValueKey('tavern-storage-$part')), matching: find.byType(Text)),
@@ -119,7 +120,7 @@ void main() {
     expect(size('chats'), '512 KB');
     expect(size('live2d'), '40 MB');
     expect(size('other'), '2 KB');
-    expect(find.textContaining('换机或卸载前'), findsOneWidget);
+    expect(find.textContaining('back up the tavern before switching phones or uninstalling'), findsOneWidget);
   });
 
   test('the folder is measured by part, all the way down; a missing one is empty', () async {

@@ -155,8 +155,8 @@ void main() {
     );
     await pumpFrames(tester);
     // Two occupants (the native panel and another plugin's web tab): a list.
-    expect(find.text('Usage'), findsOneWidget);
-    await tester.tap(find.text('Usage'));
+    expect(find.text('用量'), findsOneWidget);
+    await tester.tap(find.text('用量'));
     await pumpFrames(tester);
     expect(find.byType(PluginSeatPage), findsOneWidget);
     expect(find.byType(PluginFrame), findsOneWidget);
@@ -252,12 +252,12 @@ void main() {
     );
     await pumpFrames(tester);
     final entry = [for (final s in sections) ...s.items].where((i) => i.id.startsWith('plugin-panel:')).single;
-    expect(entry.title, 'Usage');
+    expect(entry.title, '用量');
     expect(entry.native, isNotNull, reason: 'a native page, not the web');
     // The panel's own icon; the plugin's name says the same as the title, so
     // the card just says it is a plugin panel — never the package name.
     expect(entry.icon, AppIcons.chart);
-    expect(entry.summary, '插件面板');
+    expect(entry.summary, 'Plugin panel');
   });
 
   testWidgets('全部功能: a panel named apart from its plugin says whose it is, by the plugin\'s title', (tester) async {
@@ -332,6 +332,6 @@ void main() {
     await pumpFrames(tester);
     // Only the native panel occupies the tab: it fills it.
     expect(find.byType(PluginFrame), findsOneWidget);
-    expect(find.text('Usage'), findsOneWidget, reason: 'the signature, not a group title over it');
+    expect(find.text('用量'), findsOneWidget, reason: 'the signature, not a group title over it');
   });
 }

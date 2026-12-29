@@ -6,6 +6,7 @@ import 'package:kh_app/tavern/tavern_canvas.dart';
 import 'package:kh_app/tavern/tavern_canvas_calls.dart';
 import 'package:kh_app/tavern/tavern_card_scripts.dart';
 import 'package:kh_app/tavern/tavern_jump.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_script_wire.dart' show tavernScriptKey;
 import 'package:kh_app/tavern/tavern_provider.dart';
@@ -202,7 +203,7 @@ Future<(PreviewTavern, String, _Canvas)> _chat(
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: TavernChatPage(chatId: chat),
       ),
     ),
@@ -662,7 +663,7 @@ void main() {
     expect(canvas.entries.map((e) => e.mesid), List.generate(path.length, (i) => i));
     final narration = canvas.entries.last;
     expect(narration.isSystem, isTrue);
-    expect(narration.name, '旁白');
+    expect(narration.name, 'Narrator');
     expect(narration.html, '<p><em>雨停了。</em></p>\n<p><q>"进来吧，"</q> 她说。</p>');
     expect(canvas.streaming!.value, isNull);
 
@@ -923,7 +924,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     final row = find.byKey(const ValueKey('tavern-quick-replies'));
-    expect(find.descendant(of: row, matching: find.text('Go')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.text('前往')), findsOneWidget);
     expect(find.descendant(of: row, matching: find.text('查看背包')), findsOneWidget);
     // In order: global, then the card's, then 掷骰.
     final first = tester.getTopLeft(find.byKey(const ValueKey('tavern-script-button-0'))).dx;
@@ -942,7 +943,7 @@ void main() {
     await tester.pump();
     expect(pressed, [
       {'kind': 'button', 'key': tavernScriptKey(card.owner), 'name': '查看背包'},
-      {'kind': 'button', 'key': tavernScriptKey(global.owner), 'name': 'Global'},
+      {'kind': 'button', 'key': tavernScriptKey(global.owner), 'name': '全局'},
     ]);
   });
 
@@ -960,7 +961,7 @@ void main() {
     expect(find.text('初始'), findsNothing);
     expect(find.text('Prepare'), findsNothing);
     expect(find.text('背包'), findsOneWidget);
-    expect(find.text('Web page'), findsOneWidget);
+    expect(find.text('网页'), findsOneWidget);
     expect(canvas.builds, builds);
 
     calls.showButtons(key, ['背包']); // The later acknowledgement can repeat the optimistic names.
@@ -991,7 +992,7 @@ void main() {
     await tester.enterText(input, '');
     await tester.pumpAndSettle();
     expect(find.text('重开'), findsOneWidget);
-    expect(find.text('Web page'), findsNothing);
+    expect(find.text('网页'), findsNothing);
   });
 
   testWidgets("what scripts put in ST's QR bar sits after their own buttons; a tap is pressed in the page", (
@@ -1055,7 +1056,7 @@ void main() {
     expect(find.descendant(of: hint, matching: find.text('2 card scripts need Whole-page canvas')), findsOneWidget);
     expect(find.byKey(const ValueKey('fake-canvas')), findsNothing);
 
-    await tester.tap(find.descendant(of: hint, matching: find.text('Open')));
+    await tester.tap(find.descendant(of: hint, matching: find.text('Turn on')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('fake-canvas')), findsOneWidget);
     expect(canvas.builds, greaterThan(0));

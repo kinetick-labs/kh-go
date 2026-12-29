@@ -110,11 +110,11 @@ void main() {
       usePhoneView(tester);
       await tester.pumpWidget(card({'type': 'timer', 'label': '泡茶', 'seconds': 90}));
       await tester.pump();
-      await tester.tap(find.text('Started '));
+      await tester.tap(find.text('Start'));
       await tester.pump();
       final alarm = sent('scheduleTimer').single;
       expect(alarm['atMs'], now.add(const Duration(seconds: 90)).millisecondsSinceEpoch);
-      expect((alarm['title'], alarm['text'], alarm['sessionId']), ('泡茶', '1 分钟 30 秒到了', 's1'));
+      expect((alarm['title'], alarm['text'], alarm['sessionId']), ('泡茶', '1 minute 30 seconds done', 's1'));
       expect(HostRef.decode(alarm['host'] as String?), HostRef.local);
 
       now = now.add(const Duration(seconds: 30));
@@ -123,7 +123,7 @@ void main() {
       await tester.pump();
       expect(sent('cancelTimer').single['id'], alarm['id']);
 
-      await tester.tap(find.text('Continue'));
+      await tester.tap(find.text('Resume'));
       await tester.pump();
       final resumed = sent('scheduleTimer').last;
       expect(
@@ -153,9 +153,9 @@ void main() {
         }),
       );
       await tester.pump();
-      await tester.tap(find.text('Started '));
+      await tester.tap(find.text('Start'));
       await tester.pump();
-      expect((sent('scheduleTimer').single['title'], sent('scheduleTimer').single['text']), ('番茄', '5 秒到了'));
+      expect((sent('scheduleTimer').single['title'], sent('scheduleTimer').single['text']), ('番茄', '5 seconds done'));
 
       now = now.add(const Duration(milliseconds: 3500));
       await tester.pump(const Duration(milliseconds: 60));
@@ -178,7 +178,7 @@ void main() {
       addTearDown(() => tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed));
       await tester.pumpWidget(card({'type': 'timer', 'seconds': 5}));
       await tester.pump();
-      await tester.tap(find.text('Started '));
+      await tester.tap(find.text('Start'));
       await tester.pump();
       now = now.add(const Duration(seconds: 4));
       await tester.pump(const Duration(milliseconds: 60));
@@ -189,7 +189,7 @@ void main() {
       final again = sent('scheduleTimer');
       expect(again, hasLength(2));
       expect(again.last['atMs'], again.first['atMs']);
-      expect(again.last['title'], '时间到');
+      expect(again.last['title'], "Time's up");
     });
   });
 
@@ -199,7 +199,7 @@ void main() {
       usePhoneView(tester);
       await tester.pumpWidget(card({'type': 'timer', 'seconds': 5}));
       await tester.pump();
-      await tester.tap(find.text('Started '));
+      await tester.tap(find.text('Start'));
       await tester.pump();
       now = now.add(const Duration(minutes: 3));
       await tester.pump(const Duration(milliseconds: 16));
@@ -220,12 +220,12 @@ void main() {
     usePhoneView(tester);
     await tester.pumpWidget(at('first', 'k2'));
     await tester.pumpWidget(at('second', 'k1'));
-    await tester.tap(find.text('Started '));
+    await tester.tap(find.text('Start'));
     await tester.pump();
     final id = sent('scheduleTimer').single['id'];
     await tester.pumpWidget(at('second', 'k2'));
     expect(sent('cancelTimer').single['id'], id);
-    expect(find.text('Started '), findsOneWidget);
+    expect(find.text('Start'), findsOneWidget);
   });
 
   testWidgets('notifications off: the system asks once, on the first start', (tester) async {
@@ -233,7 +233,7 @@ void main() {
     usePhoneView(tester);
     await tester.pumpWidget(card({'type': 'timer', 'seconds': 90}));
     await tester.pump();
-    for (final label in ['Started ', 'Pause', 'Continue']) {
+    for (final label in ['Start', 'Pause', 'Resume']) {
       await tester.tap(find.text(label));
       await settle(tester);
     }
@@ -247,7 +247,7 @@ void main() {
     usePhoneView(tester);
     await tester.pumpWidget(card({'type': 'timer', 'seconds': 90}));
     await tester.pump();
-    await tester.tap(find.text('Started '));
+    await tester.tap(find.text('Start'));
     await settle(tester);
     expect(find.text('Notifications are off, so a timer can\'t tell you it\'s done while KH Go is in the background'), findsOneWidget);
     await tester.tap(find.text('Turn on'));
@@ -257,7 +257,7 @@ void main() {
 
     await tester.tap(find.text('Pause'));
     await tester.pump();
-    await tester.tap(find.text('Continue'));
+    await tester.tap(find.text('Resume'));
     await settle(tester);
     expect(find.byType(SnackBar), findsNothing);
     expect(calls.where((c) => c.method == 'requestPermission'), isEmpty);
@@ -267,7 +267,7 @@ void main() {
     usePhoneView(tester);
     await tester.pumpWidget(card({'type': 'timer', 'seconds': 90}));
     await tester.pump();
-    await tester.tap(find.text('Started '));
+    await tester.tap(find.text('Start'));
     await settle(tester);
     expect(calls.where((c) => c.method == 'status'), isNotEmpty);
     expect(calls.where((c) => c.method == 'requestPermission'), isEmpty);
@@ -310,7 +310,7 @@ void main() {
       }
 
       await jump(scroll.position.maxScrollExtent);
-      await tester.tap(find.text('Started '));
+      await tester.tap(find.text('Start'));
       await tester.pump();
       await jump(0);
       now = now.add(const Duration(seconds: 4));
@@ -338,7 +338,7 @@ void main() {
     usePhoneView(tester);
     await tester.pumpWidget(card({'type': 'timer', 'seconds': 90}));
     await tester.pump();
-    await tester.tap(find.text('Started '));
+    await tester.tap(find.text('Start'));
     await settle(tester);
     expect(sent('scheduleTimer'), hasLength(1));
     expect(calls.where((c) => c.method == 'requestPermission'), hasLength(1));
@@ -359,7 +359,7 @@ void main() {
     usePhoneView(tester);
     await tester.pumpWidget(card({'type': 'timer', 'seconds': 90}));
     await tester.pump();
-    await tester.tap(find.text('Started '));
+    await tester.tap(find.text('Start'));
     await settle(tester);
     await tester.tap(find.text('Pause'));
     await settle(tester);
@@ -376,7 +376,7 @@ void main() {
     addTearDown(() => tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed));
     await tester.pumpWidget(card({'type': 'timer', 'seconds': 90}));
     await tester.pump();
-    await tester.tap(find.text('Started '));
+    await tester.tap(find.text('Start'));
     await settle(tester);
     final refused = sent('scheduleTimer').length;
     refuse = false;
@@ -396,7 +396,7 @@ void main() {
     usePhoneView(tester);
     await tester.pumpWidget(card({'type': 'timer', 'seconds': 90}));
     await tester.pump();
-    await tester.tap(find.text('Started '));
+    await tester.tap(find.text('Start'));
     await tester.pump();
     // The card goes while the status is still being read.
     await tester.pumpWidget(const SizedBox());
@@ -407,7 +407,7 @@ void main() {
     statusGate = null;
     await tester.pumpWidget(card({'type': 'timer', 'seconds': 91}));
     await tester.pump();
-    await tester.tap(find.text('Started '));
+    await tester.tap(find.text('Start'));
     await settle(tester);
     expect(calls.where((c) => c.method == 'requestPermission'), hasLength(1));
   });
@@ -418,13 +418,13 @@ void main() {
     usePhoneView(tester);
     await tester.pumpWidget(card({'type': 'timer', 'seconds': 90}));
     await tester.pump();
-    await tester.tap(find.text('Started '));
+    await tester.tap(find.text('Start'));
     await tester.pump();
     // The first card goes while its status is still being read; another
     // timer starts meanwhile.
     await tester.pumpWidget(card({'type': 'timer', 'seconds': 91}));
     await tester.pump();
-    await tester.tap(find.text('Started '));
+    await tester.tap(find.text('Start'));
     await tester.pump();
     statusGate!.complete();
     await settle(tester);
@@ -446,7 +446,7 @@ void main() {
     usePhoneView(tester);
     addTearDown(() => tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed));
     await tester.pumpWidget(cards(1));
-    await tester.tap(find.text('Started '));
+    await tester.tap(find.text('Start'));
     await tester.pump();
     await tester.pumpWidget(cards(65));
     await tester.pump();
@@ -466,7 +466,7 @@ void main() {
     );
     usePhoneView(tester);
     await tester.pumpWidget(at(0));
-    await tester.tap(find.text('Started '));
+    await tester.tap(find.text('Start'));
     await tester.pump();
     final id = sent('scheduleTimer').single['id'];
     for (var i = 1; i < 64; i++) {
@@ -551,7 +551,7 @@ void main() {
       final days = tester.getRect(find.text('365'));
       final rest = tester.getRect(find.text('12:34:56'));
       expect(rest.top, greaterThanOrEqualTo(days.bottom));
-      for (final rect in [days, rest, tester.getRect(find.text('天'))]) {
+      for (final rect in [days, rest, tester.getRect(find.text('days'))]) {
         expect(rect.right, lessThanOrEqualTo(box.right + 0.5));
       }
 
@@ -584,7 +584,7 @@ void main() {
       );
       scroll.jumpTo(scroll.position.maxScrollExtent);
       await tester.pump();
-      await tester.tap(find.text('Started '));
+      await tester.tap(find.text('Start'));
       // Let button press / label switch finish; the running timer itself uses no Ticker.
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
@@ -630,7 +630,7 @@ void main() {
         ),
       );
       await tester.pump();
-      await tester.tap(find.text('Started '));
+      await tester.tap(find.text('Start'));
       await tester.pump();
       expect(sent('scheduleTimer'), hasLength(1));
 

@@ -167,7 +167,7 @@ void main() {
       testApp(
         Builder(
           builder: (context) => Scaffold(
-            body: TextButton(onPressed: () => shareConversation(context, 'unopened'), child: const Text('分享')),
+            body: TextButton(onPressed: () => shareConversation(context, 'unopened'), child: const Text('Share')),
           ),
         ),
         overrides: [chatProvider.overrideWith2((id) => _ShareChat(id, () => disposed++))],
@@ -197,7 +197,7 @@ void main() {
     client.watches.single.addError(StateError('gone'));
     await client.watches.single.close();
     await tester.pump();
-    expect(sub.read().error, '对话同步中断');
+    expect(sub.read().error, 'Chat sync interrupted');
     expect(sub.read().streamLost, isTrue);
     expect(sub.read().items.whereType<UserChatItem>().single.text, '旧内容');
     expect(sub.read().pending, hasLength(1));

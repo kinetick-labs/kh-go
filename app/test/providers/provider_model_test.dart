@@ -163,7 +163,7 @@ void main() {
         expect(parseTokenCount(bad), isNull, reason: bad);
       }
       expect(tokenCountError(''), isNull, reason: 'empty means the default');
-      expect(tokenCountError('12k3'), '填写数字，如 128K');
+      expect(tokenCountError('12k3'), 'Enter a number, like 128K');
     });
 
     test('quick picks read as the sizes models are sold in', () {
@@ -178,11 +178,11 @@ void main() {
       expect(find.text('Qwen3 Coder'), findsWidgets);
       expect(find.text('qwen3-coder'), findsWidgets, reason: 'the id under the title, the name field\'s hint');
       expect(_text(tester, _field('Name')), 'Qwen3 Coder');
-      expect(_text(tester, _field('上下文长度')), '256K');
-      expect(_text(tester, _field('最大输出')), '64K');
-      expect(_chosen(tester, _pick('上下文长度', '256K')), isTrue);
-      expect(_chosen(tester, _pick('上下文长度', '128K')), isFalse);
-      expect(_chosen(tester, _pick('最大输出', '64K')), isTrue);
+      expect(_text(tester, _field('Context length')), '256K');
+      expect(_text(tester, _field('Max output')), '64K');
+      expect(_chosen(tester, _pick('Context length', '256K')), isTrue);
+      expect(_chosen(tester, _pick('Context length', '128K')), isFalse);
+      expect(_chosen(tester, _pick('Max output', '64K')), isTrue);
       expect(_imagesChosen(tester), isFalse);
       expect(_switchOn(tester), isTrue);
       expect(_ticked(tester), ['High'], reason: '不思考 is not a level to tick');
@@ -195,15 +195,15 @@ void main() {
         _bare,
         defaults: const ModelDefaults(contextWindow: 131072, maxTokens: 8192, input: ['text', 'image']),
       );
-      expect(_text(tester, _field('名称')), '');
-      expect(_hint(tester, _field('名称')), 'kimi-k2-0905');
-      expect(_text(tester, _field('上下文长度')), '');
-      expect(_hint(tester, _field('上下文长度')), '默认 128K');
-      expect(_hint(tester, _field('最大输出')), '默认 8K');
-      expect(_chosen(tester, _pick('上下文长度', '128K')), isFalse, reason: 'a default is not a choice');
+      expect(_text(tester, _field('Name')), '');
+      expect(_hint(tester, _field('Name')), 'kimi-k2-0905');
+      expect(_text(tester, _field('Context length')), '');
+      expect(_hint(tester, _field('Context length')), 'Default 128K');
+      expect(_hint(tester, _field('Max output')), 'Default 8K');
+      expect(_chosen(tester, _pick('Context length', '128K')), isFalse, reason: 'a default is not a choice');
       expect(_imagesChosen(tester), isTrue, reason: 'the route takes images');
       expect(_switchOn(tester), isFalse);
-      expect(_level('高').hitTestable(), findsNothing, reason: 'levels fold away while thinking is off');
+      expect(_level('High').hitTestable(), findsNothing, reason: 'levels fold away while thinking is off');
     });
 
     testWidgets('完成 with nothing changed hands back the same entry', (tester) async {
@@ -228,11 +228,11 @@ void main() {
       await tester.enterText(_field('Name'), '  Qwen Coder  ');
       await _tap(tester, _pick('Context length', '128K'));
       expect(_text(tester, _field('Context length')), '128K');
-      await tester.enterText(_field('最大输出'), '16000');
+      await tester.enterText(_field('Max output'), '16000');
       await tester.pump();
       expect(_chosen(tester, _pick('Max output', '64K')), isFalse);
       await _tap(tester, find.text('Text + image'));
-      await _tap(tester, _level('M'));
+      await _tap(tester, _level('Medium'));
       await _tap(tester, find.text('Done'));
       expect(opener.result!.toJson(), {
         'reasoningEfforts': {'off': null, 'medium': 'medium', 'high': 'high'},
@@ -258,8 +258,8 @@ void main() {
       final opener = await _open(tester, _bare);
       await _toggleThinking(tester);
       expect(_switchOn(tester), isTrue);
-      expect(_ticked(tester), ['低', '中', '高']);
-      for (final e in ['Low', 'M', 'High']) {
+      expect(_ticked(tester), ['Low', 'Medium', 'High']);
+      for (final e in ['Low', 'Medium', 'High']) {
         await _tap(tester, _level(e));
       }
       expect(_ticked(tester), isEmpty);
@@ -286,8 +286,8 @@ void main() {
         },
       );
       final opener = await _open(tester, always);
-      expect(_ticked(tester), ['High', 'highest']);
-      await _tap(tester, _level('M'));
+      expect(_ticked(tester), ['High', 'Max']);
+      await _tap(tester, _level('Medium'));
       await _tap(tester, find.text('Done'));
       expect(opener.result!.reasoningEfforts, {'medium': 'medium', 'high': 'high', 'max': 'max'});
     });
@@ -297,7 +297,7 @@ void main() {
       await _toggleThinking(tester);
       expect(_switchOn(tester), isFalse);
       await _toggleThinking(tester);
-      expect(_ticked(tester), ['高']);
+      expect(_ticked(tester), ['High']);
       await _toggleThinking(tester);
       await _tap(tester, find.text('Done'));
       expect(opener.result!.toJson().containsKey('reasoningEfforts'), isFalse);
@@ -306,12 +306,12 @@ void main() {
 
     testWidgets('a count that is not one stays on the page, marked', (tester) async {
       final opener = await _open(tester, _qwen);
-      await tester.enterText(_field('上下文长度'), '12k3');
+      await tester.enterText(_field('Context length'), '12k3');
       await tester.pump();
       await _tap(tester, find.text('Done'));
       expect(find.text('Enter a number, like 128K'), findsOneWidget);
       expect(opener.returned, isFalse);
-      await tester.enterText(_field('上下文长度'), '1.5M');
+      await tester.enterText(_field('Context length'), '1.5M');
       await tester.pump();
       expect(find.text('Enter a number, like 128K'), findsNothing);
       await _tap(tester, find.text('Done'));
@@ -348,11 +348,11 @@ void main() {
 
       // Fields, capsules, quick picks and the level rows: 16 from both sides.
       final controls = [
-        _field('名称'),
-        _field('上下文长度'),
-        _field('最大输出'),
+        _field('Name'),
+        _field('Context length'),
+        _field('Max output'),
         find.byType(SegmentedPill<bool>),
-        for (final row in ['低', '最高']) _level(row),
+        for (final row in ['Low', 'Max']) _level(row),
       ];
       for (final control in controls) {
         final rect = tester.getRect(control);
@@ -360,13 +360,13 @@ void main() {
         expect(rect.left - box.left, SettingsMetrics.inset, reason: '$control');
         expect(box.right - rect.right, moreOrLessEquals(SettingsMetrics.inset), reason: '$control');
       }
-      final field = tester.getRect(_field('上下文长度'));
-      expect(tester.getRect(_pick('上下文长度', '32K')).left, field.left);
-      expect(tester.getRect(_pick('上下文长度', '1M')).right, moreOrLessEquals(field.right));
-      expect(tester.getRect(_pick('最大输出', '8K')).left, tester.getRect(_field('最大输出')).left);
-      expect(tester.getRect(_pick('最大输出', '128K')).right, moreOrLessEquals(tester.getRect(_field('最大输出')).right));
+      final field = tester.getRect(_field('Context length'));
+      expect(tester.getRect(_pick('Context length', '32K')).left, field.left);
+      expect(tester.getRect(_pick('Context length', '1M')).right, moreOrLessEquals(field.right));
+      expect(tester.getRect(_pick('Max output', '8K')).left, tester.getRect(_field('Max output')).left);
+      expect(tester.getRect(_pick('Max output', '128K')).right, moreOrLessEquals(tester.getRect(_field('Max output')).right));
       final widths = {
-        for (final p in ['32K', '200K', '1M']) tester.getSize(_pick('上下文长度', p)).width.toStringAsFixed(2),
+        for (final p in ['32K', '200K', '1M']) tester.getSize(_pick('Context length', p)).width.toStringAsFixed(2),
       };
       expect(widths, hasLength(1));
 
@@ -403,7 +403,7 @@ void main() {
       await _toggleThinking(tester);
       await _tap(tester, find.text('Done'));
       expect(find.byType(ProviderModelPage), findsNothing);
-      expect(find.text('Context 200K · 识图 · 思考'), findsOneWidget);
+      expect(find.text('Context 200K · Vision · Thinking'), findsOneWidget);
       expect(backend.callNames.where((c) => c != 'read'), isEmpty, reason: 'nothing written before 保存');
 
       await _tap(tester, find.text('Save'));
@@ -433,7 +433,7 @@ void main() {
         ),
       );
       await settle(tester);
-      expect(find.text('qwen3-coder · 上下文 256K · 思考'), findsOneWidget);
+      expect(find.text('qwen3-coder · Context 256K · Thinking'), findsOneWidget);
       await _tap(tester, find.text('kimi-k2-0905'));
       expect(find.text('Save'), findsOneWidget);
       await _toggleThinking(tester);
@@ -464,7 +464,7 @@ void main() {
       await _tap(tester, find.text('Text + image'));
       await _tap(tester, find.text('Save'));
       expect(find.byType(ProviderModelPage), findsOneWidget);
-      expect(find.textContaining('Couldn\'t save: '), findsOneWidget);
+      expect(find.textContaining('Couldn’t save: '), findsOneWidget);
     });
 
     testWidgets('a route set up elsewhere: its models do not open', (tester) async {

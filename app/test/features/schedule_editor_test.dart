@@ -405,7 +405,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Edit automation'), findsWidgets);
-      expect(find.text('Every day 09:00'), findsOneWidget, reason: 'preview');
+      expect(find.text('Daily at 09:00'), findsOneWidget, reason: 'preview');
       expect(find.text('Tomorrow 09:00'), findsOneWidget);
 
       await tester.enterText(find.widgetWithText(TextField, '日报提醒'), '站会提醒');
@@ -414,7 +414,7 @@ void main() {
       await tester.tap(find.text('Weekdays').last);
       await tester.pumpAndSettle();
       expect(find.text('Weekdays at 09:00'), findsOneWidget);
-      expect(find.text('10月26日 周一 09:00'), findsOneWidget);
+      expect(find.text('Mon, Oct 26 09:00'), findsOneWidget);
 
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
@@ -513,8 +513,8 @@ void main() {
       expect(find.text('Expected 5 fields, got 4'), findsWidgets);
       await tester.enterText(find.byType(TextField).last, '30 8 * * 1-5');
       await pumpFrames(tester);
-      expect(find.text('周一至周五 08:30'), findsOneWidget);
-      expect(find.text('10月26日 周一 08:30'), findsOneWidget);
+      expect(find.text('Mon–Fri 08:30'), findsOneWidget);
+      expect(find.text('Mon, Oct 26 08:30'), findsOneWidget);
     });
 
     testWidgets('间隔 and 每月 save as every_seconds and cron', (tester) async {
@@ -532,7 +532,7 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      await repeat('间隔');
+      await repeat('Interval');
       expect(find.byType(IntervalRow), findsOneWidget);
       expect(find.text('Time zone'), findsNothing, reason: 'a fixed rate has no zone');
       await tester.enterText(find.descendant(of: find.byType(IntervalRow), matching: find.byType(TextField)), '30');
@@ -546,11 +546,11 @@ void main() {
       await repeat('Monthly');
       await tester.tap(find.text('Date'));
       await tester.pumpAndSettle();
-      await tester.tap(find.bySemanticsLabel('15 日'));
+      await tester.tap(find.bySemanticsLabel('Day 15'));
       await pumpFrames(tester);
       await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
-      expect(find.text('Monthly on 15、24 09:00'), findsOneWidget);
+      expect(find.text('Monthly on 15, 24 at 09:00'), findsOneWidget);
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(sent, [
@@ -633,7 +633,10 @@ void main() {
       expect(prompt['sessionId'], 'new-1');
       expect(prompt['clientTimeZone'], 'Asia/Shanghai');
       final text = ((prompt['content']! as List).single as Map)['text']! as String;
-      expect(text, startsWith('新建自动化任务「站会提醒」：每个工作日 09:00。\n只调用一次 schedule_create'));
+      expect(
+        text,
+        startsWith('Create automation “站会提醒”: Weekdays at 09:00.\nCall schedule_create exactly once'),
+      );
       final json = text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1);
       expect(jsonDecode(json), {
         'title': '站会提醒',
@@ -666,7 +669,7 @@ void main() {
         'request': {'workspaceId': 'w2'},
       });
       expect(sessions.creates, 0);
-      expect(find.text('Couldn’t create: 引擎没有接受这个请求'), findsOneWidget);
+      expect(find.text('Couldn’t create: The engine didn’t accept this request'), findsOneWidget);
       expect(find.text('Just-created chat'), findsOneWidget);
 
       await tester.tap(find.text('Create'));
@@ -684,7 +687,7 @@ void main() {
       await reveal(tester, find.text('Chat'));
       await tester.tap(find.text('Chat'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Every day的构建检查'));
+      await tester.tap(find.text('每天的构建检查'));
       await tester.pumpAndSettle();
       expect(find.text('Model'), findsNothing, reason: 'the conversation keeps its own model');
 
@@ -694,7 +697,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(sessions.creates, 0);
       expect((carrier.argsOf('session/prompt').single['request']! as Map)['sessionId'], 's2');
-      expect(find.text('Couldn’t create: 还没等到结果'), findsOneWidget);
+      expect(find.text('Couldn’t create: Still waiting for a result'), findsOneWidget);
       expect(find.text('View chat'), findsOneWidget);
     });
   });
@@ -893,7 +896,7 @@ void main() {
   }
 
   test('labels', () {
-    expect(repeatLabels.values, ['每天', '工作日', '每周', '每月', '间隔', '仅一次', '高级']);
-    expect(zoneLabel('Asia/Shanghai', at: _now), '上海 · UTC+08:00');
+    expect(repeatLabels.values, ['Daily', 'Weekdays', 'Weekly', 'Monthly', 'Interval', 'Once', 'Advanced']);
+    expect(zoneLabel('Asia/Shanghai', at: _now), 'Shanghai · UTC+08:00');
   });
 }

@@ -41,10 +41,10 @@ class _LocalClient extends DshClient {
   DshMux get mux => _mux;
 }
 
-/// Chinese for this test, whatever the run defaults to.
+/// English for this test, whatever the run defaults to.
 void _useChinese() {
   AppLocale.use(AppLocale.en);
-  addTearDown(() => AppLocale.use(englishPreview ? AppLocale.en : AppLocale.en));
+  addTearDown(() => AppLocale.use(AppLocale.en));
 }
 
 void main() {
@@ -66,7 +66,7 @@ void main() {
     final sub = c.listen(localConnectionProvider, (_, _) {});
     addTearDown(sub.close);
     final conn = (await until(c, localConnectionProvider, (s) => s.value != null, what: '本机连接')).value!;
-    expect(conn.label, '本机');
+    expect(conn.label, 'This phone');
 
     useEnglish();
     expect(conn.label, 'This phone');
@@ -77,7 +77,7 @@ void main() {
     final ssh = HostConnection(client: _client(), isLocal: false, kind: HostKind.ssh, hostId: 'mac', name: '书房的 Mac');
     final relay = HostConnection(client: _client(), isLocal: false, kind: HostKind.relay, hostId: 'r1');
     expect(ssh.label, '书房的 Mac · SSH');
-    expect(relay.label, '远程主机 · 远程');
+    expect(relay.label, 'Remote host · Remote');
 
     useEnglish();
     expect(ssh.label, '书房的 Mac · SSH');
@@ -96,6 +96,6 @@ void main() {
     await tester.pumpWidget(testApp(inEnglish(const ChatScreen()), overrides: harness.overrides));
     await pumpFrames(tester);
     expect(find.textContaining('This phone'), findsOneWidget);
-    expect(find.textContaining('This phone'), findsNothing);
+    expect(find.text('This phone'), findsOneWidget);
   });
 }

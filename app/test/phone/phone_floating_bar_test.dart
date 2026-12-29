@@ -21,12 +21,12 @@ import '../support/english_preview.dart';
 import 'harness.dart';
 import 'support.dart';
 
-const _group = '悬浮条';
-const _opacity = '闲置时不透明度';
-const _auto = '闲置时自动收起';
-const _glow = '屏幕边缘光效';
-const _island = '用系统灵动岛显示';
-const _return = '完成后返回 KH Go';
+const _group = 'Floating bar';
+const _opacity = 'Idle opacity';
+const _auto = 'Collapse when idle';
+const _glow = 'Screen edge glow';
+const _island = 'Show in the system island';
+const _return = 'Back to KH Go when done';
 
 Finder _row(String title) => find.ancestor(of: find.text(title), matching: find.byType(ListPageRow)).first;
 
@@ -65,7 +65,7 @@ void main() {
     testWidgets('hidden while phone control is off', (tester) async {
       await pumpPhone(tester, const PhoneControlScreen(), native: FakePhoneNative(status: phoneStatus(enabled: false)));
       await openPhoneFold(tester, 'phone-more-options');
-      expect(find.text('Rule'), findsOneWidget);
+      expect(find.text('Rules'), findsOneWidget);
       for (final t in [_group, _opacity, _auto, _return]) {
         expect(find.text(t), findsNothing);
       }
@@ -199,7 +199,7 @@ void main() {
       expect(slider.label, contains(_opacity));
       expect(slider.value, '70%');
       final auto = tester.getSemantics(find.text(_auto)).getSemanticsData();
-      expect(auto.label, contains('仅手动点击才收起'));
+      expect(auto.label, contains('Shrinks to a floating dot when idle; when off, collapses only when tapped'));
       expect(auto.flagsCollection.isToggled, Tristate.isFalse);
       final back = tester.getSemantics(find.text(_return)).getSemanticsData();
       expect(back.flagsCollection.isToggled, Tristate.isTrue);

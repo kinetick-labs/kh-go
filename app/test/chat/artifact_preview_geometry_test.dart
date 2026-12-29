@@ -28,7 +28,7 @@ void main() {
         expect(meta.left, closeTo(title.left, 0.01));
         expect(
           tester.widget<Text>(find.byKey(const ValueKey('preview-frame-meta'))).data,
-          file == 'bundle.zip' ? '工作区 · 2.0 KB' : 'out · 2.0 KB',
+          file == 'bundle.zip' ? 'Workspace · 2.0 KB' : 'out · 2.0 KB',
         );
       }
       expect(tester.takeException(), isNull);

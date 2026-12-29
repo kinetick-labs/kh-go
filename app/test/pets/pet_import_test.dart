@@ -154,7 +154,7 @@ void main() {
     final overlay = _Overlay();
     final container = await open(tester, () => file, overlay: overlay);
     expect(find.text('Import'), findsOneWidget);
-    expect(find.textContaining('导入你自己的像素宠物'), findsOneWidget);
+    expect(find.textContaining('Bring your own pixel pet'), findsOneWidget);
 
     await tester.tap(find.text('Import'));
     await settle(tester, () => find.text('小猫 is here').evaluate().isNotEmpty);
@@ -172,7 +172,7 @@ void main() {
     // Long press: gone, and the default is back.
     await tester.longPress(find.text('小猫'));
     await tester.pumpAndSettle();
-    expect(find.text('Remove “小猫”?'), findsOneWidget);
+    expect(find.text('Delete 小猫?'), findsOneWidget);
     await tester.tap(find.text('Delete'));
     await settle(tester, () => find.text('小猫').evaluate().isEmpty);
     expect(find.text('小猫'), findsNothing);
@@ -204,7 +204,7 @@ void main() {
     final file = zip({'pack.json': utf8.encode(jsonEncode(packJson()))});
     final container = await open(tester, () => file);
     await tester.tap(find.text('Import'));
-    await settle(tester, () => find.textContaining('少了序列帧图').evaluate().isNotEmpty);
+    await settle(tester, () => find.textContaining('The zip is missing the sheet').evaluate().isNotEmpty);
     expect(find.text('The zip is missing the sheet idle.png'), findsOneWidget);
     expect(container.read(petPrefsProvider).packId, defaultPetId);
   });
@@ -220,7 +220,7 @@ void main() {
             builder: (context) => Center(
               child: TextButton(
                 onPressed: () => showPetMenu(context, pack: girl),
-                child: const Text('打开'),
+                child: const Text('Open'),
               ),
             ),
           ),

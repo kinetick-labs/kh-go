@@ -23,7 +23,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Open'));
+    await tester.tap(find.text('打开'));
     await tester.pumpAndSettle();
     final title = tester.getRect(find.text('report.md'));
     final group = tester.getRect(

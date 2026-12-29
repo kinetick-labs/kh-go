@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_character_edit_page.dart';
@@ -38,7 +39,7 @@ Future<void> _open(WidgetTester tester, PreviewTavern tavern, {Widget? home}) as
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: home ?? const TavernCharacterPage(characterId: 'sample-innkeeper'),
       ),
     ),
@@ -105,7 +106,7 @@ void main() {
       of: find.ancestor(of: find.text('Greeting 2'), matching: find.byType(Column)).first,
       matching: find.byType(TextField),
     );
-    await tester.enterText(greetings, '“警报解除。舰长，要喝咖啡吗？”: ');
+    await tester.enterText(greetings, '「警报解除。舰长，要喝咖啡吗？」');
     await tester.tap(find.byKey(const ValueKey('tavern-edit-save')));
     await tester.pumpAndSettle();
 
@@ -144,7 +145,7 @@ void main() {
   testWidgets('fields the page does not edit are counted as kept', (tester) async {
     await _open(tester, _Recording(), home: const TavernCharacterEditPage(characterId: 'sample-innkeeper'));
     // The sample card carries an extension and a lorebook the page does not show.
-    await tester.scrollUntilVisible(find.textContaining('卡里另有 2 项'), 300, scrollable: find.byType(Scrollable).first);
-    expect(find.textContaining('卡里另有 2 项'), findsOneWidget);
+    await tester.scrollUntilVisible(find.textContaining('2 extra items'), 300, scrollable: find.byType(Scrollable).first);
+    expect(find.textContaining('2 extra items'), findsOneWidget);
   });
 }

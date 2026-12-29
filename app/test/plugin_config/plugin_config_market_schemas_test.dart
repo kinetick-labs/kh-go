@@ -2,8 +2,8 @@
 // `Schema.toJSON()` wire format of published packages, each file naming its
 // package, version and source file): every field a schema declares is on
 // the page — as a control, or as a row that says to set it on the web — and
-// the titles, hints and option labels read in Chinese wherever the schema
-// has Chinese, else English, else the key.
+// the titles, hints and option labels read in English wherever the schema
+// has English, else Chinese, else the key.
 
 import 'dart:convert';
 import 'dart:io';
@@ -148,7 +148,7 @@ void main() {
     });
   });
 
-  group('Chinese first, then English, then the key', () {
+  group('English first, then Chinese, then the key', () {
     test('@ccch1mneyyy/dsh-media 0.2.1: a long Chinese description names the field', () {
       final view = _view('ccch1mneyyy-dsh-media-0.2.1');
       expect(_label(view, 'defaults.serviceId'), '默认服务 ID');
@@ -168,7 +168,7 @@ void main() {
       expect(labelFor('models', service['models']!, const FieldCopy()), '允许的模型 ID');
       expect(labelFor('keyRef', service['keyRef']!, const FieldCopy()), '凭据引用');
       expect(choicesFor(service['responseFormat']!, const FieldCopy()).map((c) => c.$2), [
-        '未设置',
+        'Not set',
         'url',
         'b64_json',
       ], reason: 'the empty string is an option, not a blank one');
@@ -191,24 +191,27 @@ void main() {
 
     test('schemastery i18n(): the UI language, plain text in it, then English', () {
       final view = _view('schemastery-3.18.5-i18n');
+      AppLocale.use(AppLocale.en);
       // {'': '最大重试次数', en: 'Maximum retries'} (mergeDesc keeps the plain text)
-      expect(_label(view, 'retries'), '最大重试次数');
+      expect(_label(view, 'retries'), 'Maximum retries');
       // {'': 'Upstream endpoint', 'zh-CN': '上游地址', en: …}
-      expect(_label(view, 'endpoint'), '上游地址');
+      expect(_label(view, 'endpoint'), 'Upstream endpoint');
       // {zh_CN: '区域', en_US: 'Region'}
-      expect(_label(view, 'region'), '区域');
+      expect(_label(view, 'region'), 'Region');
       // Only English: English before the key.
       expect(_label(view, 'proxy.url'), 'Proxy URL');
       expect(schemaSections(view).map((s) => s.title), contains('Proxy'));
       // Options name themselves: const('fast').description({zh-CN, en-US}).
-      expect(choicesFor(_node(view, 'mode'), const FieldCopy()).map((c) => c.$2), ['快速', '稳妥', 'custom']);
-      expect(valueLabel('fast', const FieldCopy(), node: _node(view, 'mode')), '快速');
+      expect(choicesFor(_node(view, 'mode'), const FieldCopy()).map((c) => c.$2), ['Fast', '稳妥', 'custom']);
+      expect(valueLabel('fast', const FieldCopy(), node: _node(view, 'mode')), 'Fast');
 
-      AppLocale.use(AppLocale.en);
+      AppLocale.use(AppLocale.ja);
+      // Japanese has no catalog entries for these plugin strings, so English remains the fallback.
       expect(_label(view, 'retries'), 'Maximum retries');
       expect(_label(view, 'endpoint'), 'Upstream endpoint');
       expect(_label(view, 'region'), 'Region');
       expect(choicesFor(_node(view, 'mode'), const FieldCopy()).map((c) => c.$2), ['Fast', '稳妥', 'custom']);
+      expect(valueLabel('fast', const FieldCopy(), node: _node(view, 'mode')), 'Fast');
     });
 
     test('dsh-context 0.78.2 declares no text at all: the key in words', () {
@@ -235,7 +238,7 @@ void main() {
         height: 2400,
       );
       expect(find.text('Fallback'), findsOneWidget);
-      expect(find.text('Provider'), findsOneWidget);
+      expect(find.text('Service'), findsOneWidget);
       expect(find.text('Model'), findsOneWidget);
       expect(find.text('Profiles'), findsOneWidget);
       expect(tester.takeException(), isNull);

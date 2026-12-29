@@ -574,7 +574,10 @@ void main() {
   });
 
   test('error text is actionable and never displays raw server messages', () {
-    expect(remoteWebErrorText(appL10n, 'RATE_LIMITED'), '人太多了，请稍后重试');
+    expect(
+      remoteWebErrorText(appL10n, 'RATE_LIMITED'),
+      'Too many people are using this right now. Please try again later.',
+    );
     expect(remoteWebErrorText(appL10n, 'MEMBERSHIP_REQUIRED'), appL10n.remoteWebPairingRequired);
     expect(remoteWebErrorText(appL10n, 'WEB_ENTITLEMENT_REQUIRED'), appL10n.remoteWebTryAgain);
     expect(remoteWebErrorText(appL10n, 'DSH_WEB_NOT_READY'), contains('0.6.6'));

@@ -72,7 +72,7 @@ void main() {
     await tester.tap(row);
     await tester.pumpAndSettle();
     expect(find.byType(A11yRestoreSheet), findsOneWidget);
-    expect(find.textContaining('要关闭手机操控'), findsOneWidget);
+    expect(find.textContaining('To stop phone control, turn it off in KH Go'), findsOneWidget);
     expect(n.callsOf('grantSecureSettings'), isEmpty);
     await tester.tap(find.byKey(const Key('a11y-restore-grant')));
     await tester.pumpAndSettle();
@@ -128,11 +128,11 @@ void main() {
   const sheet = Scaffold(body: A11yRestoreSheet());
 
   for (final (path, label) in [
-    ('shizuku', '通过 Shizuku 授予'),
-    ('shizukuPermission', '先授权 Shizuku，再授予权限'),
-    ('sui', '通过 Sui 授予'),
-    ('suiPermission', '先授权 Sui，再授予权限'),
-    ('adb', '通过自连 ADB 授予'),
+    ('shizuku', 'Grant with Shizuku'),
+    ('shizukuPermission', 'Authorize Shizuku, then grant'),
+    ('sui', 'Grant with Sui'),
+    ('suiPermission', 'Authorize Sui, then grant'),
+    ('adb', 'Grant with Direct ADB'),
   ]) {
     testWidgets('the versioned path $path names its way', (tester) async {
       await pumpPhone(tester, sheet, native: modern(grantPath: path));

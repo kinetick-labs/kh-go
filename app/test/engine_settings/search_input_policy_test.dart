@@ -107,7 +107,7 @@ void main() {
       await settle(tester);
       _keyPolicy(await _capture(tester, _secret, '$mode-key-hidden'), obscure: true);
       expect(tester.widget<TextField>(find.byKey(_secret)).controller!.text, isEmpty);
-      await tester.tap(find.byTooltip('Display'));
+      await tester.tap(find.byTooltip('Show'));
       await tester.pump();
       _keyPolicy(await _capture(tester, _secret, '$mode-key-shown'), obscure: false);
       expect(tester.widget<TextField>(find.byKey(_secret)).controller!.text, isEmpty);

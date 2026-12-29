@@ -98,7 +98,7 @@ void main() {
     expect(find.text('Desktop habits'), findsOneWidget);
     expect(find.text('Phone pairing'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Started '));
+    await tester.tap(find.widgetWithText(FilledButton, 'Start'));
     await tester.pumpAndSettle();
     expect(finished, isTrue);
   });

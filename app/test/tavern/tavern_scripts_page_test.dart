@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_chat_files.dart';
@@ -48,7 +49,7 @@ Future<List<List<TavernChatFile>>> _open(WidgetTester tester, PreviewTavern tave
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: const TavernScriptsPage(),
       ),
     ),
@@ -68,7 +69,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tavern-scripts-import')));
     await tester.pumpAndSettle();
     expect(find.text('Added 2 scripts to the library'), findsOneWidget);
-    expect(find.text('Tools'), findsOneWidget);
+    expect(find.text('工具'), findsOneWidget);
     expect(find.text('状态栏'), findsOneWidget);
 
     // Off: it says so, and the chat no longer runs it.

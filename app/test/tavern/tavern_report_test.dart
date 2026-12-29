@@ -1,3 +1,4 @@
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_character_page.dart';
@@ -59,7 +60,7 @@ Future<void> _open(WidgetTester tester, PreviewTavern tavern, Widget home) async
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: home,
       ),
     ),
@@ -73,12 +74,12 @@ void main() {
   testWidgets('a report says how much runs, what it holds, and what is kept but not run', (tester) async {
     await _open(tester, _Reported(filed: _report()), _page);
     expect(find.text('Partly works'), findsOneWidget);
-    expect(find.textContaining('网页 in 单条消息'), findsOneWidget);
-    expect(find.text('世界书条目'), findsOneWidget);
+    expect(find.textContaining('Suggested display: a web view in the message'), findsOneWidget);
+    expect(find.text('Lorebook entries'), findsOneWidget);
     expect(find.text('37'), findsOneWidget);
-    expect(find.text('酒馆助手脚本'), findsOneWidget);
+    expect(find.text('Helper scripts'), findsOneWidget);
     expect(find.text('Scripts'), findsNothing); // a count of none is left out
-    expect(find.textContaining('不提供助手脚本执行环境'), findsOneWidget);
+    expect(find.textContaining('此助手脚本保留原文'), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-report-stale')), findsNothing);
   });
 
@@ -104,7 +105,7 @@ void main() {
   testWidgets('the character page shows the verdict and opens the report', (tester) async {
     await _open(tester, _Reported(filed: _report()), const TavernCharacterPage(characterId: 'sample-innkeeper'));
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Configuration')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Setup')),
     );
     await tester.pumpAndSettle();
     final tile = find.byKey(const ValueKey('tavern-character-report'));

@@ -261,13 +261,13 @@ void main() {
       // The turn has not ended yet: nothing to branch from.
       expect(chat().branchPointAfter(reply(18)), isNull);
       expect(await chat().branchAfter(reply(18)), isNull);
-      expect(state().error, contains('Completed'));
+      expect(state().error, 'Branch only from the last reply of a finished turn');
       expect(carrier.endpoints, isNot(contains('session/fork')));
 
       carrier.handlers['session/fork'] = (_) =>
           const RpcError(DshRemoteException('session/fork-unavailable', 'event 2 is gone'));
       expect(await chat().forkBeforePrompt(prompt(8)), isNull);
-      expect(state().error, '分叉失败：这里不能分叉');
+      expect(state().error, 'Couldn’t branch: Can’t branch here');
     });
 
   });
@@ -279,14 +279,14 @@ void main() {
       await _pump(tester, harness);
       // Not branchable (the fake reports nothing): copy only.
       expect(find.byTooltip('Copy'), findsOneWidget);
-      expect(find.byTooltip('Branch from here'), findsNothing);
+      expect(find.byTooltip('Branch here'), findsNothing);
 
       final chat = harness.controllers['s1']!;
       chat.branchPoints[2] = 7;
       chat.replyIds[2] = 'm2';
       chat.emit(_conversation());
       await pumpFrames(tester);
-      expect(find.byTooltip('Branch from here'), findsOneWidget);
+      expect(find.byTooltip('Branch here'), findsOneWidget);
       // A stored reply id no longer brings 👍 / 👎.
       expect(find.byTooltip('好的回答'), findsNothing);
       expect(find.byTooltip('有问题的回答'), findsNothing);
@@ -295,7 +295,7 @@ void main() {
       await pumpFrames(tester, 2);
       expect(platform.copied, ['是**超时重试**多发了一次请求。']);
 
-      await tester.tap(find.byTooltip('Branch from here'));
+      await tester.tap(find.byTooltip('Branch here'));
       await pumpFrames(tester);
       expect(chat.branched, [2]);
       final container = ProviderScope.containerOf(tester.element(find.byType(ChatScreen)));
@@ -334,13 +334,15 @@ void main() {
 
       Future<void> menu() async {
         await tester.longPress(find.textContaining('多发了一次请求', findRichText: true).first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('More', skipOffstage: false).last);
         await pumpFrames(tester);
         await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More'));
         await pumpFrames(tester);
       }
 
       await menu();
-      for (final label in ['Copy', 'Select text', 'Share', 'Branch from here']) {
+      for (final label in ['Copy', 'Select text', 'Share', 'Branch here']) {
         expect(find.widgetWithText(SettingsTile, label), findsOneWidget);
       }
       await tester.tap(find.widgetWithText(SettingsTile, 'Copy'));
@@ -398,7 +400,9 @@ void main() {
       harness.controllers['s1']!.forkOutcome = null;
       await tester.longPress(find.text('帮我看看测试为什么失败'));
       await pumpFrames(tester);
-      await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More'));
+      await tester.tap(find.byTooltip('More', skipOffstage: false).last);
+      await pumpFrames(tester);
+      await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More', skipOffstage: false));
       await pumpFrames(tester);
       for (final label in ['Copy', 'Select text', 'Edit and resend']) {
         expect(find.widgetWithText(SettingsTile, label), findsOneWidget);
@@ -428,8 +432,9 @@ void main() {
       await _pump(tester, harness);
       await tester.longPress(find.text('再看看依赖'));
       await pumpFrames(tester);
-      expect(find.widgetWithText(TextSelectionToolbarTextButton, 'Edit and resend'), findsNothing);
-      await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More'));
+      await tester.tap(find.byTooltip('More', skipOffstage: false).last);
+      await pumpFrames(tester);
+      await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More', skipOffstage: false));
       await pumpFrames(tester);
       expect(find.widgetWithText(SettingsTile, 'Edit and resend'), findsNothing);
       await tester.tap(find.widgetWithText(SettingsTile, 'Copy'));

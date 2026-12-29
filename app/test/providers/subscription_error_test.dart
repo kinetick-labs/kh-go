@@ -115,7 +115,7 @@ void main() {
     await settle(tester);
     expect(container.read(modelCatalogProvider).hasError, isTrue);
     expect(find.text('GPT-5.1 Codex'), findsOneWidget);
-    expect(find.text('模型 · 2 · ${appL10n.readListFailed}'), findsOneWidget);
+    expect(find.text('Models · 2 · ${appL10n.readListFailed}'), findsOneWidget);
   });
 
   testWidgets('a refresh that fails where there were none is an error, not "no models"', (tester) async {

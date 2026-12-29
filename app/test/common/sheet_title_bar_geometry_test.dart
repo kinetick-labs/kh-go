@@ -31,18 +31,18 @@ void main() {
                       root: (sheet) => Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const SheetHeader('一级标题'),
-                          const SheetGroup(title: '组内标题', children: [SizedBox(height: 16)]),
+                          const SheetHeader('Level one title'),
+                          const SheetGroup(title: 'Group title', children: [SizedBox(height: 16)]),
                           TextButton(
-                            onPressed: () => SheetNavigator.of(sheet).push((_) => const SheetHeader('二级标题')),
-                            child: const Text('下一页'),
+                            onPressed: () => SheetNavigator.of(sheet).push((_) => const SheetHeader('Level two title')),
+                            child: const Text('Next'),
                           ),
                         ],
                       ),
                     ),
                   ),
                 ),
-                child: const Text('打开'),
+                child: const Text('Open'),
               ),
             ),
           ),
@@ -72,14 +72,14 @@ void main() {
         expect(tester.takeException(), isNull);
       }
 
-      measure('一级标题', false);
-      expect(tester.getRect(find.text('组内标题')).left, closeTo(28, 0.01));
+      measure('Level one title', false);
+      expect(tester.getRect(find.text('Group title')).left, closeTo(28, 0.01));
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
-      measure('二级标题', true);
-      tester.semantics.tap(find.semantics.byLabel('返回'));
+      measure('Level two title', true);
+      tester.semantics.tap(find.semantics.byLabel('Back'));
       await tester.pumpAndSettle();
-      expect(find.text('一级标题'), findsOneWidget);
+      expect(find.text('Level one title'), findsOneWidget);
       tester.semantics.tap(find.semantics.byLabel('Close'));
       await tester.pumpAndSettle();
       expect(find.byType(SheetTitleBar), findsNothing);
@@ -94,10 +94,10 @@ void main() {
         brightness: Brightness.light,
         home: Scaffold(
           body: SheetHeader(
-            '标题',
+            'Title',
             actions: [
-              SheetIconButton(icon: AppIcons.copy, tooltip: '复制', onPressed: () {}),
-              SheetIconButton(icon: AppIcons.share, tooltip: '分享', onPressed: () {}),
+              SheetIconButton(icon: AppIcons.copy, tooltip: 'Copy', onPressed: () {}),
+              SheetIconButton(icon: AppIcons.share, tooltip: 'Share', onPressed: () {}),
             ],
           ),
         ),
@@ -106,8 +106,8 @@ void main() {
     Rect circle(String tooltip) =>
         tester.getRect(find.descendant(of: find.byTooltip(tooltip), matching: find.byType(DecoratedBox)).first);
     final copy = circle('Copy');
-    final share = circle('分享');
-    final close = circle('关闭');
+    final share = circle('Share');
+    final close = circle('Close');
     expect(share.left - copy.right, closeTo(12, 0.01));
     expect(close.left - share.right, closeTo(12, 0.01));
     expect(tester.getRect(find.byType(SheetTitleBar)).right - close.right, closeTo(20, 0.01));

@@ -54,7 +54,7 @@ void dndGolden(
 }
 
 Future<void> Function(WidgetTester) tapText(String text) => (tester) async {
-  if (text == 'Root' || text == 'Sui' || text == '自连 ADB') {
+  if (text == 'Root' || text == 'Sui' || text == 'Direct ADB') {
     await openPhoneChannel(tester, text);
   } else {
     await tester.ensureVisible(find.text(text));
@@ -154,7 +154,7 @@ void main() {
     firstVisit,
     before: (tester) async {
       await tapText('Root')(tester);
-      await tapText('用 Root 开启')(tester);
+      await tapText('Turn on with Root')(tester);
     },
   );
 
@@ -163,14 +163,14 @@ void main() {
     'dnd_adb_pairing',
     () => privilegedStatus(wirelessDebugging: true),
     size: const Size(390, 1500),
-    before: tapText('自连 ADB'),
+    before: tapText('Direct ADB'),
   );
   dndGolden(
     'dnd_adb_pairing',
     () => privilegedStatus(wirelessDebugging: true),
     size: const Size(390, 1500),
     narrow: true,
-    before: tapText('自连 ADB'),
+    before: tapText('Direct ADB'),
   );
 
   // 保持 on: root connected and unfolded, then two channels still reconnecting.

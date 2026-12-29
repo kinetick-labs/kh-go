@@ -88,7 +88,7 @@ void main() {
         expect(tester.testTextInput.isVisible, isFalse);
         expect(rig.focus.hasFocus, hiddenKeyboard);
 
-        await tester.tap(find.bySemanticsLabel('Images'));
+        await tester.tap(find.bySemanticsLabel('Image'));
         await pumpFrames(tester);
         expect(find.byType(ImagePager), findsOneWidget);
         expect(rig.focus.hasFocus, isFalse);

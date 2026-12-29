@@ -179,7 +179,7 @@ void main() {
     () => const ProviderDetailPage(providerId: 'custom-mygw'),
     overrides: () => providerOverrides(sampleBackend()..discoverResult = discovered),
     before: (tester) async {
-      await tester.tap(find.text('Test'));
+      await tester.tap(find.text('Test connection'));
       await settle(tester);
     },
   );

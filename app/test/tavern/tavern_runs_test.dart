@@ -1,4 +1,5 @@
 import 'package:kh_app/tavern/tavern_agent_runs.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_chat_page.dart';
@@ -53,7 +54,7 @@ Future<void> _openRuns(WidgetTester tester, PreviewTavern tavern) async {
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: TavernChatPage(chatId: chat),
       ),
     ),
@@ -145,10 +146,10 @@ void main() {
     expect(find.descendant(of: _row('u1'), matching: find.text('You')), findsOneWidget);
     expect(find.descendant(of: _row('u1'), matching: find.textContaining('好感 → 55')), findsOneWidget);
     // Refused: why, and that it was not kept.
-    expect(find.descendant(of: _row('u0'), matching: find.textContaining('好感 → 500 · 没收下：超出 0–100')), findsOneWidget);
+    expect(find.descendant(of: _row('u0'), matching: find.textContaining('好感 → 500 · Not kept：超出 0–100')), findsOneWidget);
     // Three changes shown, the rest counted.
     expect(find.descendant(of: _row('m1'), matching: find.text('Card rules')), findsOneWidget);
-    expect(find.descendant(of: _row('m1'), matching: find.textContaining('a → 1；b → 1；c → 1；等 2 处')), findsOneWidget);
+    expect(find.descendant(of: _row('m1'), matching: find.textContaining('a → 1；b → 1；c → 1；and 2 more')), findsOneWidget);
     // A run whose message was deleted says so; a kind we do not know keeps its name.
     expect(find.descendant(of: _row('d1'), matching: find.textContaining('Its message is gone')), findsOneWidget);
     expect(find.descendant(of: _row('x1'), matching: find.text('future.kind')), findsOneWidget);
@@ -164,6 +165,6 @@ void main() {
   testWidgets('后台记录 with nothing yet says so', (tester) async {
     await _openRuns(tester, _Logged(const []));
     expect(find.byKey(const ValueKey('tavern-runs-empty')), findsOneWidget);
-    expect(find.text('No actions yet'), findsOneWidget);
+    expect(find.text('Nothing yet'), findsOneWidget);
   });
 }

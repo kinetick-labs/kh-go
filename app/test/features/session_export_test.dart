@@ -150,7 +150,7 @@ void main() {
     test('errors read as sentences', () {
       expect(sessionExportErrorText(const DshRemoteException('session-export/unsupported', 'x')), contains('Relay'));
       expect(sessionExportErrorText(const DshRemoteException('session-export/http-500', 'x')), 'Couldn’t export');
-      expect(sessionExportErrorText(const DshTransportException('down')), '没能连上引擎');
+      expect(sessionExportErrorText(const DshTransportException('down')), 'Can’t reach the engine');
     });
   });
 

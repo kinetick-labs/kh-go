@@ -19,7 +19,7 @@ void main() {
   setUpAll(loadTestFonts);
 
   test('what is shown is what the person said; the model gets the notes too', () {
-    expect(_sent, contains(' (这是语音通话，请口语化回答。)'));
+    expect(_sent, contains(appNote('（这是语音通话，请口语化回答。）')));
     expect(withoutAppNotes(_sent), '周末去哪儿玩');
     expect(withoutAppNotes('${appNote('设定第一行\n第二行')}\n你好'), '你好');
     expect(withoutAppNotes('没有提示的话'), '没有提示的话');
@@ -69,7 +69,9 @@ void main() {
 
     await tester.longPress(find.text('周末去哪儿玩'));
     await pumpFrames(tester);
-    await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More'));
+    await tester.tap(find.byTooltip('More', skipOffstage: false).last);
+    await pumpFrames(tester);
+    await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More', skipOffstage: false));
     await pumpFrames(tester);
     final edit = find.widgetWithText(SettingsTile, 'Edit and resend').hitTestable();
     expect(edit, findsOneWidget);

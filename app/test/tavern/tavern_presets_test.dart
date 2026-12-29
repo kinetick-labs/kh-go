@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_chat_files.dart';
@@ -50,7 +51,7 @@ Future<List<List<TavernChatFile>>> _open(
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: const TavernPresetsPage(),
       ),
     ),
@@ -99,7 +100,7 @@ void main() {
     await _import(tester);
     final id = (await tavern.listPresets()).single.id;
 
-    await _act(tester, id, '设为默认');
+    await _act(tester, id, 'Make default');
     expect(_defaultMark('tavern-preset-$id'), findsOneWidget);
     expect(_defaultMark('tavern-preset-st'), findsNothing);
     expect((await tavern.presetSelection()).defaultPresetId, id);
@@ -140,7 +141,7 @@ void main() {
     await _import(tester);
     final id = (await tavern.listPresets()).single.id;
 
-    await _act(tester, id, '导出预设');
+    await _act(tester, id, 'Export preset');
     expect(shared.single.single.fileName, '社区预设.json');
     expect(utf8.decode(shared.single.single.bytes, allowMalformed: true), contains('"temperature": 1.3'));
 

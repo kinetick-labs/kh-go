@@ -187,7 +187,7 @@ void main() {
       expect(find.text('Other'), findsNothing);
       // Studio stays ahead of Web even though the first Studio row no longer matches.
       await check('/SDCARD/doc', ['博客', 'Launch Pad']);
-      await check('手机存储/DOC', ['博客', 'Launch Pad']);
+      await check('Phone storage/DOC', ['博客', 'Launch Pad']);
       expect(host.calls, hasLength(calls));
       await tester.tap(find.text('博客'));
       await _settle(tester);
@@ -205,7 +205,7 @@ void main() {
       await tester.enterText(find.byType(SearchCapsule), 'no-such-project');
       tester.view.viewInsets = const FakeViewPadding(bottom: 640);
       await _settle(tester);
-      expect(find.text('No matches'), findsOneWidget);
+      expect(find.text('No results'), findsOneWidget);
       expect(find.text('notes'), findsNothing);
       expect(find.text('Add workspace'), findsOneWidget);
       final view = tester.view;
@@ -288,21 +288,23 @@ void main() {
       await _settle(tester);
       await tester.tap(find.text('Create'));
       await tester.pump();
-      expect(find.text('Enter a name'), findsOneWidget);
+      expect(find.text('Folder name'), findsOneWidget);
       await tester.enterText(find.byType(TextField), 'new-app');
       await tester.tap(find.text('Create'));
       await _settle(tester);
       expect(host.argsOf('directoryPicker/createDirectory').single, {'path': '/root/code', 'name': 'new-app'});
-      expect(find.text('Add 「new-app」'), findsOneWidget);
+      await tester.tap(find.text('new-app').first);
+      await _settle(tester);
+      expect(find.text('Add “new-app”'), findsOneWidget);
 
       // Back goes up one level before it leaves the browser.
       await tester.tap(find.byTooltip('Back'));
       await _settle(tester);
-      expect(find.text('Add 「code」'), findsOneWidget);
-      await tester.tap(find.text('new-app'));
+      expect(find.text('Add “code”'), findsOneWidget);
+      await tester.tap(find.text('new-app').first);
       await _settle(tester);
 
-      await tester.tap(find.text('Add 「new-app」'));
+      await tester.tap(find.text('Add “new-app”'));
       await _settle(tester);
       expect(host.argsOf('workspace/create').single, {
         'request': {'path': '/root/code/new-app'},
@@ -327,7 +329,7 @@ void main() {
       );
       await tester.tap(find.text('open'));
       await _settle(tester);
-      await tester.tap(find.text('Type 路径'));
+      await tester.tap(find.text('Enter path'));
       await _settle(tester);
       await tester.enterText(find.byType(TextField), 'sdcard');
       await tester.tap(find.text('Go'));
@@ -355,7 +357,7 @@ void main() {
         );
         await tester.tap(find.text('open'));
         await _settle(tester);
-        await tester.tap(find.text('Type 路径'));
+        await tester.tap(find.text('Enter path'));
         await _settle(tester);
         await tester.enterText(find.byType(TextField), path);
         await tester.tap(find.text('Go'));
@@ -484,7 +486,9 @@ void main() {
       await _settle(tester);
       expect(host.argsOf('directoryPicker/createDirectory').single, {'path': '/root/code', 'name': 'new-app'});
       expect(host.argsOf('workspace/create'), isEmpty);
-      expect(find.text('选择 “new-app”'), findsOneWidget);
+      await tester.tap(find.text('new-app').first);
+      await _settle(tester);
+      expect(find.text('Choose “new-app”'), findsOneWidget);
       expect(find.byTooltip('New folder'), findsNothing);
     });
 
@@ -499,7 +503,7 @@ void main() {
       final relay = FakeWorkspaceHost(home: '/Users/me', folders: ['/Users/me/code'], canCreate: false);
       relay.createByPath[relay.home] = true;
       await _pump(tester, const DirectoryBrowserPage(), relayOverrides(relay));
-      expect(find.text('选择 “主目录”'), findsOneWidget);
+      expect(find.text('Choose “Home”'), findsOneWidget);
       expect(find.text('code'), findsOneWidget);
       expect(find.byTooltip('New folder'), findsNothing);
     });
@@ -550,7 +554,7 @@ void main() {
 
       // First system dialog cancelled: error screen keeps 「用系统窗口选择」 for retry.
       expect(picker.calls, hasLength(1));
-      expect(picker.calls.single.title, '选择文件夹');
+      expect(picker.calls.single.title, 'Choose folder');
       expect(picker.calls.single.initialDirectory, isNull);
       expect(find.text('This host can’t browse folders here'), findsOneWidget);
       expect(find.text('Choose in a system window'), findsOneWidget);
@@ -654,9 +658,9 @@ void main() {
         expect(find.text('This host can’t browse folders here'), findsOneWidget);
         expect(find.text('Choose in a system window'), findsNothing);
         expect(find.text('Retry'), findsNothing);
-        expect(find.text('Type 路径'), findsOneWidget);
+        expect(find.text('Enter path'), findsOneWidget);
 
-        await tester.tap(find.text('Type 路径'));
+        await tester.tap(find.text('Enter path'));
         await _settle(tester);
         await tester.enterText(find.byType(TextField), '/Users/me/proj');
         await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.byType(FilledButton)));
@@ -686,7 +690,7 @@ void main() {
 
       await tester.tap(find.text('add'));
       await _settle(tester);
-      await tester.tap(find.text('Type 路径'));
+      await tester.tap(find.text('Enter path'));
       await _settle(tester);
       await tester.enterText(find.byType(TextField), r'C:\work\proj\');
       await tester.tap(find.text('Go'));
@@ -723,7 +727,7 @@ void main() {
       // Invalid path on the host: submitted to workspace/create and rejected by the host.
       await tester.tap(find.text('add'));
       await _settle(tester);
-      await tester.tap(find.text('Type 路径'));
+      await tester.tap(find.text('Enter path'));
       await _settle(tester);
       await tester.enterText(find.byType(TextField), '/home/dev/missing');
       await tester.tap(find.text('Go'));
@@ -737,7 +741,7 @@ void main() {
       // Valid path on the host: registered and selected cleanly.
       await tester.tap(find.text('add'));
       await _settle(tester);
-      await tester.tap(find.text('Type 路径'));
+      await tester.tap(find.text('Enter path'));
       await _settle(tester);
       await tester.enterText(find.byType(TextField), '/home/dev/proj');
       await tester.tap(find.text('Go'));

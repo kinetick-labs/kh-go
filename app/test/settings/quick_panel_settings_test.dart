@@ -87,7 +87,13 @@ void main() {
       tester.widget<Switch>(find.descendant(of: find.byKey(_swipeRow), matching: find.byType(Switch))).value,
       isTrue,
     );
-    expect(find.descendant(of: find.byKey(_itemsRow), matching: find.text('插件、本机引擎、设置')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(_itemsRow),
+        matching: find.text('Plugins, Local engine, Settings'),
+      ),
+      findsOneWidget,
+    );
     expect(await _stored(), isNull);
     expect((await SharedPreferences.getInstance()).getBool(QuickPanelController.swipeKey), isNull);
   });
@@ -145,7 +151,13 @@ void main() {
 
     await tester.binding.handlePopRoute();
     await _settle(tester);
-    expect(find.descendant(of: find.byKey(_itemsRow), matching: find.text('插件、本机引擎、设置、远程主机')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(_itemsRow),
+        matching: find.text('Plugins, Local engine, Settings, Remote host'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the handle reorders; what is ticked is stored in the rows\' order', (tester) async {

@@ -335,7 +335,7 @@ void main() {
     expect(find.byType(RuntimeSetupPage), findsOneWidget);
     expect(find.text('finished-home'), findsNothing);
     await _openExport(tester);
-    await fixture.export(tester, '存到「下载」');
+    await fixture.export(tester, 'Save to Downloads');
 
     final saved = fixture.files.saved.single;
     expect(saved.name, 'dsh-go-diagnostics-20261105-123456.zip');
@@ -345,7 +345,7 @@ void main() {
     expect(fixture.native.logReads, 1);
     expect(fixture.bridge.logReads, 0);
     expect(find.byType(BottomSheet), findsNothing);
-    expect(find.text('已存到 下载/KH-Go/${saved.name}'), findsOneWidget);
+    expect(find.text('Saved to Downloads/KH-Go/${saved.name}'), findsOneWidget);
     expect(fixture.cache.listSync(recursive: true).whereType<File>(), isEmpty);
     expect(find.byType(RuntimeSetupPage), findsOneWidget);
     fixture.expectNoExportSideEffects();
@@ -366,7 +366,7 @@ void main() {
     final container = ProviderScope.containerOf(tester.element(find.byType(RuntimeSetupPage)));
     expect(container.read(activeHostProvider), const HostRef.ssh('unobserved-test-host'));
     await _openExport(tester);
-    await fixture.export(tester, '分享诊断包');
+    await fixture.export(tester, 'Share diagnostics bundle');
 
     final shared = fixture.shared.single;
     expect(shared.params.files!.single.mimeType, 'application/zip');
@@ -415,7 +415,7 @@ void main() {
     expect(fixture.runtime.mutations, ['install']);
     expect(find.widgetWithText(FilledButton, 'Retry'), findsOneWidget);
     await _openExport(tester);
-    await fixture.export(tester, '存到「下载」');
+    await fixture.export(tester, 'Save to Downloads');
 
     _expectBundle(fixture.files.saved.single.bytes, status: status, log: _diskLog, hasNativeFacts: true);
     fixture.expectNoExportSideEffects(earlierMutations: ['install']);

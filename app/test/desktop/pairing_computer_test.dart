@@ -71,14 +71,14 @@ void main() {
       await flow().scanned(_link());
       await flow().confirm();
       expect(state().step, PairingStep.failed);
-      expect(state().error!.message, contains('同一个网络'));
+      expect(state().error!.message, contains('same network'));
       expect(container.read(computersProvider).computers, isEmpty);
     });
 
     test('the page for computers refuses anything but a computer link', () async {
       await flow().scannedComputer('https://dsh.r2049.cn/pair#v1.AAAA');
       expect(state().step, PairingStep.failed);
-      expect(state().error!.message, contains('不是电脑'));
+      expect(state().error!.message, contains("not a computer's pairing link"));
     });
 
     test('scanning again starts over', () async {
@@ -113,8 +113,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Desk'), findsOneWidget);
       expect(find.text('10.0.0.9:47116'), findsOneWidget);
-      expect(find.textContaining('只配对你自己的电脑'), findsOneWidget);
-      expect(find.textContaining('指纹'), findsNothing);
+      expect(find.textContaining('Pair only your own computer'), findsOneWidget);
+      expect(find.textContaining('fingerprint'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 

@@ -90,7 +90,7 @@ void main() {
       answer = () async => _code;
       await tester.tap(find.text('Scan'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('扫码器不可用'), findsNothing);
+      expect(find.text('QR scanner unavailable. Paste the pairing link instead.'), findsNothing);
       expect(reported, [_code]);
       await leave(tester);
     });
@@ -102,7 +102,7 @@ void main() {
     await tester.pumpWidget(app('ohos'));
     await tester.tap(find.text('Scan'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('扫码器不可用'), findsOneWidget);
+    expect(find.text('QR scanner unavailable. Paste the pairing link instead.'), findsOneWidget);
     expect(reported, isEmpty);
     await leave(tester);
   });
@@ -112,7 +112,7 @@ void main() {
     await tester.pumpWidget(app('ohos'));
     await tester.tap(find.text('Scan'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('扫码器不可用'), findsNothing);
+    expect(find.text('QR scanner unavailable. Paste the pairing link instead.'), findsNothing);
     expect(reported, isEmpty);
     await leave(tester);
   });

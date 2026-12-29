@@ -81,12 +81,16 @@ void main() {
     // The ids before the settings index (0.9.6): none may stop working.
     const before = {
       'schedules', 'permission', 'agent-presets', 'models', 'subagent-settings', 'agent-loop', //
-      'shell-settings', 'web-search', 'plugins', 'plugin-inventory', 'cordis', 'agent-team', 'forum', //
+      'shell-settings', 'web-search', 'plugins', 'plugin-inventory', 'cordis', 'agent-team', //
       'community', 'ds-bot', 'notifications', 'workspaces', 'general', 'account', 'remote', 'phone', //
-      'engine', 'diagnostics', 'settings', 'appearance', 'pets', 'shared-links', 'engine-settings', //
+      'engine', 'diagnostics', 'settings', 'appearance', 'pets', 'engine-settings', //
       'all-features', 'background',
     };
     expect(pageLinkIds, containsAll(before));
+    expect(pageLinkId(Uri.parse('dshgo://open/forum')), isNull);
+    expect(pageForId('forum', null), isNull);
+    expect(pageLinkId(Uri.parse('dshgo://open/shared-links')), isNull);
+    expect(pageForId('shared-links', null), isNull);
   });
 
   test('a row link opens the page the row is on, at the row', () {

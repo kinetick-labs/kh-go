@@ -17,10 +17,10 @@ void main() {
     expect(appL10n.voiceScribeHotwordRules(3), '3 rules');
     await controller.refresh();
     expect(controller.error, 'Could not read voice settings. Retry.');
-    AppLocale.use(AppLocale.en);
-    expect(voiceScribePageTitle, '语音设置');
-    expect(appL10n.voiceScribeHotwordRules(3), '3 条规则');
+    AppLocale.use(AppLocale.ja);
+    expect(voiceScribePageTitle, '音声設定');
+    expect(appL10n.voiceScribeHotwordRules(3), '3件のルール');
     await controller.refresh();
-    expect(controller.error, '没能读取语音设置，请重试。');
+    expect(controller.error, '音声設定を読み込めませんでした。もう一度お試しください。');
   });
 }

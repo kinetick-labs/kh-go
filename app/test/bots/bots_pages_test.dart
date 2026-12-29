@@ -46,7 +46,7 @@ void main() {
   testWidgets('the home lists the Main Bot first, then the others and the group; a row opens its chat', (tester) async {
     await open(tester, const BotsPage());
     expect(tester.widget<AppPage>(find.byType(AppPage)).title, 'DS Bot');
-    expect(find.text('本机 · 3 个 Bot · 1 group chats'), findsOneWidget);
+    expect(find.text('This phone · 3 bots · 1 group chat'), findsOneWidget);
     final chief = tester.getTopLeft(find.text('Chief'));
     final writer = tester.getTopLeft(find.text('Writer'));
     final room = tester.getTopLeft(find.text('发布会'));
@@ -54,7 +54,7 @@ void main() {
     expect(writer.dy, lessThan(room.dy));
     expect(find.text('Main'), findsOneWidget);
     expect(find.text('Running commands'), findsOneWidget);
-    expect(find.text('Writer：初稿写好了，放在 docs/launch.md'), findsOneWidget);
+    expect(find.text('Writer: 初稿写好了，放在 docs/launch.md'), findsOneWidget);
 
     await tester.tap(find.text('发布会'));
     await frames(tester);
@@ -65,7 +65,7 @@ void main() {
   testWidgets('Bot and group rows expose a semantic tap action', (tester) async {
     final handle = tester.ensureSemantics();
     await open(tester, const BotsPage());
-    for (final prefix in ['Chief，', '发布会，']) {
+    for (final prefix in ['Chief,', '发布会,']) {
       final node = tester.getSemantics(find.bySemanticsLabel(RegExp('^$prefix')));
       expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
       expect(node.getSemanticsData().flagsCollection.isButton, isTrue);
@@ -217,7 +217,7 @@ void main() {
     fake.handlers['answer-question'] = (_) => true;
     await open(tester, const BotChatPage(botId: 'm1'), transport: fake);
     expect(find.text('Needs your answer'), findsOneWidget);
-    await tester.tap(find.text('Hand over to Coder'));
+    await tester.tap(find.text('交给 Coder'));
     await tester.pump();
     await tester.tap(find.text('Send'));
     await frames(tester, 3);

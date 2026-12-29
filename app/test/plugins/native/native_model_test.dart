@@ -94,16 +94,16 @@ void main() {
     expect(p.isEmpty, isTrue);
     expect(p.declared, isEmpty);
     expect(p.issues.single.pointer, '/dshGo/minApp');
-    expect(p.issues.single.message, '需要更新 App');
+    expect(p.issues.single.message, 'Needs a newer app');
     expect(p.issues.single.error, isTrue);
   });
 
   test('issue codes in the app words; unknown ones too', () {
-    expect(nativeIssueText('too-long'), '文字太长，已截断');
-    expect(nativeIssueText('no-handler'), '插件还没处理这一项，暂不显示');
-    expect(nativeIssueText('violation', count: 3), '出错 3 次');
-    expect(nativeIssueText('timeout'), '插件没有及时响应');
-    expect(nativeIssueText('something-new'), '其他问题');
+    expect(nativeIssueText('too-long'), 'Too long; shortened');
+    expect(nativeIssueText('no-handler'), 'Not handled by the plugin yet; hidden');
+    expect(nativeIssueText('violation', count: 3), 'Failed 3 times');
+    expect(nativeIssueText('timeout'), 'The plugin didn\'t answer in time');
+    expect(nativeIssueText('something-new'), 'Other problem');
   });
 
   test('equal answers compare equal (an unchanged read rebuilds nothing)', () {

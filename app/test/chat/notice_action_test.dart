@@ -43,7 +43,7 @@ Future<ChatHarness> mount(WidgetTester tester, ChatState state, {ModelCatalog? c
 void main() {
   setUpAll(loadTestFonts);
   testWidgets('a text-only failed turn retries the original prompt', (tester) async {
-    final harness = await mount(tester, ChatState(loading: false, items: [user(1, 'The text'), notice()], turns: [turn()]));
+    final harness = await mount(tester, ChatState(loading: false, items: [user(1, '原文'), notice()], turns: [turn()]));
     expect(find.text('Retry'), findsOneWidget);
     expect(find.textContaining('raw English'), findsNothing);
     final button = find.widgetWithText(TextButton, 'Retry');
@@ -172,7 +172,7 @@ void main() {
       );
       await tester.tap(find.text('Continue'));
       await tester.pump();
-      expect(harness.controllers['s1']!.sent, ['继续']);
+      expect(harness.controllers['s1']!.sent, ['Continue']);
     });
   }
   testWidgets('a turn with attachments continues without resending attachments', (tester) async {
@@ -186,7 +186,7 @@ void main() {
     final harness = await mount(tester, ChatState(loading: false, items: [prompt, notice()], turns: [turn()]));
     await tester.tap(find.text('Continue'));
     await tester.pump();
-    expect(harness.controllers['s1']!.sent, ['继续']);
+    expect(harness.controllers['s1']!.sent, ['Continue']);
   });
   for (final variant in [
     'older',
@@ -274,7 +274,7 @@ void main() {
         await tester.tap(find.widgetWithText(TextButton, 'Switch model'));
         await pumpFrames(tester, 4);
         // Still reading: the last catalog shows, read-only, its heading says so.
-        expect(find.textContaining('选择模型 · '), findsOneWidget);
+        expect(find.textContaining('Choose model · '), findsOneWidget);
 
         c.read(currentSessionProvider.notifier).select(next);
         harness.catalogHold!.complete();
@@ -439,7 +439,7 @@ void main() {
       expect(chat.models.single.provider, deepSeekAccountRoute);
       expect(chat.models.single.model, 'deepseek-v4-pro');
       expect(chat.models.single.reasoningEffort, 'low');
-      expect(chat.sent, ['The text']);
+      expect(chat.sent, ['原文']);
       expect(find.text('No API key; moved to your DeepSeek account'), findsOneWidget);
       expect(find.widgetWithText(TextButton, 'Retry'), findsOneWidget);
       expect(find.widgetWithText(TextButton, 'Use DeepSeek account'), findsNothing);

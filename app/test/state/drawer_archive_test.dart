@@ -129,7 +129,7 @@ void main() {
       find.widgetWithText(SessionTile, '归档测试'),
       find.bySemanticsLabel('All features'),
       find.bySemanticsLabel('Settings'),
-      find.bySemanticsLabel(RegExp('当前主机：.*')),
+      find.bySemanticsLabel(RegExp('Current host:.*')),
     ]) {
       final data = tester.getSemantics(finder).getSemanticsData();
       expect(data.flagsCollection.isButton, isTrue);

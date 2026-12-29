@@ -119,13 +119,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Load status'), findsOneWidget);
       expect(find.text('include:example'), findsOneWidget);
-      expect(find.text('Couldn’t load'), findsOneWidget);
+      expect(find.text('Load failed'), findsOneWidget);
       expect(carrier.argsOf(fallback ? 'pluginManager/listPlugins' : 'pluginInventory/list'), isNotEmpty);
       expect(tester.takeException(), isNull);
     });
   }
 
-  testWidgets('问 AI sits before refresh and asks about plugins', (tester) async {
+  testWidgets('Ask AI sits before refresh and asks about plugins', (tester) async {
     final carrier = FakePluginCarrier();
     final client = DshClient.withCarrier(carrier);
     addTearDown(client.close);
@@ -150,15 +150,18 @@ void main() {
     await tester.tap(find.byTooltip('Ask AI'));
     await tester.pumpAndSettle();
     final c = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    expect(c.read(composeInboxProvider).single.text, '/dsh-go-guide 插件能做什么？装第三方插件要注意什么？');
+    expect(
+      c.read(composeInboxProvider).single.text,
+      '/dsh-go-guide What can plugins do, and what should I watch for with third-party ones?',
+    );
   });
 
   testWidgets('partial load exposes the exact failing row and no invented runtime cause', (tester) async {
     await _pump(tester, inventory: _inventory());
     expect(find.text('Load status'), findsOneWidget);
-    expect(find.text('部分生效 · 1 of 2 components running'), findsOneWidget);
+    expect(find.text('Partly active · 1 of 2 components running'), findsOneWidget);
     expect(find.text('include:panel'), findsOneWidget);
-    expect(find.text('Couldn’t load'), findsOneWidget);
+    expect(find.text('Load failed'), findsOneWidget);
     expect(find.text('The host did not return the runtime error details. Check its engine logs.'), findsOneWidget);
     expect(find.text('Metadata diagnostics'), findsNothing);
     await tester.tap(find.text('Engine logs'));
@@ -180,13 +183,13 @@ void main() {
   testWidgets('waiting, loading and missing rows do not invent failure reasons', (tester) async {
     await _pump(tester, inventory: _inventory(panel: 'pending'));
     expect(find.text('Waiting for dependencies'), findsOneWidget);
-    expect(find.text('Couldn’t load'), findsNothing);
+    expect(find.text('Load failed'), findsNothing);
     await _pump(tester, inventory: _inventory(panel: 'loading'));
     expect(find.text('Loading'), findsOneWidget);
     await _pump(tester, inventory: const PluginInventory(entries: []));
     expect(find.text('Not reported'), findsNWidgets(2));
-    expect(find.text('尚未就绪 · 0 of 2 components running'), findsOneWidget);
-    expect(find.text('Couldn’t load'), findsNothing);
+    expect(find.text('Not ready · 0 of 2 components running'), findsOneWidget);
+    expect(find.text('Load failed'), findsNothing);
   });
 
   testWidgets('metadata errors remain separate from runtime error details', (tester) async {
@@ -197,9 +200,9 @@ void main() {
         meta: const PluginDisplayMeta(error: 'Invalid title map at /title'),
       ),
     );
-    expect(find.text('元数据诊断 · 2 of 2 components running'), findsOneWidget);
+    expect(find.text('Metadata diagnostics · 2 of 2 components running'), findsOneWidget);
     expect(find.text('Running'), findsOneWidget);
-    expect(find.text('Couldn’t load'), findsNothing);
+    expect(find.text('Load failed'), findsNothing);
     await tester.tap(find.text('Metadata diagnostics'));
     await pumpFrames(tester);
     expect(find.text('Invalid title map at /title'), findsOneWidget);

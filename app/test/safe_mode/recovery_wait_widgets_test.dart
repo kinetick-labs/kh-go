@@ -35,8 +35,8 @@ class _WaitingRuntime extends RecordingRuntime {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  const beforeWrite = '未能确认引擎已停止，配置未改。请查看日志后重试。';
-  const afterWrite = '配置已生效，但引擎尚未停止，暂未重启。请等它停稳后再启动。';
+  const beforeWrite = 'Couldn’t confirm the engine stopped, so settings weren’t changed. Check the logs and retry.';
+  const afterWrite = 'Configuration updated, but the engine hasn’t stopped yet. Wait for it to stop, then start it again.';
 
   Future<_WaitingRuntime> pump(
     WidgetTester tester, {

@@ -308,7 +308,7 @@ void main() {
     await _command(tester, LogicalKeyboardKey.digit3);
     // Opening the page opens the computer to pairing.
     expect(fake.calls, contains('pair'));
-    expect(find.textContaining('后失效'), findsOneWidget);
+    expect(find.textContaining('Expires in'), findsOneWidget);
 
     fake.arrive(GatewayDevice(id: 'p9', name: 'Pixel 9', platform: 'android', online: true, path: GatewayPath.lan));
     await _settle(tester);
@@ -330,7 +330,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
     }
     expect(find.text('Claude Code'), findsOneWidget);
-    expect(find.text('Sign in to'), findsOneWidget);
+    expect(find.text('Sign in'), findsOneWidget);
     expect(find.text('Install'), findsOneWidget);
 
     await tester.tap(find.text('Next'));
@@ -340,7 +340,7 @@ void main() {
     await _settle(tester);
     await tester.tap(find.text('Skip'));
     await _settle(tester);
-    await tester.tap(find.widgetWithText(FilledButton, 'Started '));
+    await tester.tap(find.widgetWithText(FilledButton, 'Start'));
     await _settle(tester);
     expect(container.read(desktopFirstRunDoneProvider), isTrue);
     expect(find.byType(DesktopSidebar), findsOneWidget);
@@ -386,7 +386,7 @@ void main() {
     await _settle(tester);
     await tester.tap(find.text('Skip'));
     await _settle(tester);
-    await tester.tap(find.widgetWithText(FilledButton, 'Started '));
+    await tester.tap(find.widgetWithText(FilledButton, 'Start'));
     await _settle(tester);
     expect(find.byType(DesktopSidebar), findsOneWidget);
     expect(tester.takeException(), isNull);

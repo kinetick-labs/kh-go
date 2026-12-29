@@ -184,7 +184,7 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull);
-      expect(find.text('Memories'), findsOneWidget);
+      expect(find.text('记忆'), findsOneWidget);
       expect(find.text('探针面板'), findsOneWidget);
       expect(find.text('桌宠面板'), findsOneWidget);
       expect(find.byType(FakeIsland), findsNothing, reason: 'the list waits for the user to choose a page');
@@ -202,7 +202,7 @@ void main() {
 
       await tester.tap(find.byTooltip('Back'));
       await chat.pumpFrames(tester, 8);
-      await tester.tap(find.text('Memories'));
+      await tester.tap(find.text('记忆'));
       await chat.pumpFrames(tester, 8);
       page = tester.widget<PluginSeatPage>(find.byType(PluginSeatPage));
       expect(page.request.slot, Slots.conversationView);
@@ -219,10 +219,10 @@ void main() {
         seats: seatOverrides(inventory: seatInventory(occupancy: _viewsAndPanels, routeGuard: false)),
       );
       expect(find.byType(FakeIsland), findsNothing);
-      expect(find.text('Memories'), findsOneWidget);
+      expect(find.text('记忆'), findsOneWidget);
       expect(find.text('探针面板'), findsOneWidget);
       expect(find.text('桌宠面板'), findsOneWidget);
-      await tester.tap(find.text('Memories'));
+      await tester.tap(find.text('记忆'));
       await tester.tap(find.text('探针面板'));
       expect(openedWeb, [const DshWebTarget(sessionId: 's1'), const DshWebTarget(sidebar: true)]);
       expect(tester.takeException(), isNull);
@@ -234,7 +234,7 @@ void main() {
         seats: seatOverrides(inventory: seatInventory(occupancy: _views)),
       );
       expect(find.text('Plugins'), findsOneWidget);
-      expect(find.text('Memories'), findsOneWidget);
+      expect(find.text('记忆'), findsOneWidget);
       final spec = tester.widget<FakeIsland>(find.byType(FakeIsland)).spec;
       expect(spec.slot, Slots.conversationView);
       expect(spec.cell, 'memory');
@@ -250,7 +250,7 @@ void main() {
         ),
       );
       expect(find.byType(FakeIsland), findsNothing);
-      expect(find.text('Memories'), findsOneWidget);
+      expect(find.text('记忆'), findsOneWidget);
       await tester.tap(find.text('Open in KH Go Web'));
       expect(openedWeb.single, const DshWebTarget(sessionId: 's1'));
       expect(tester.takeException(), isNull);
@@ -270,8 +270,8 @@ void main() {
         ),
       );
       expect(find.text('探针页签'), findsOneWidget);
-      expect(find.text('Memories'), findsOneWidget);
-      await tester.tap(find.text('Memories'));
+      expect(find.text('记忆'), findsOneWidget);
+      await tester.tap(find.text('记忆'));
       await chat.pumpFrames(tester, 8);
       final page = tester.widget<PluginSeatPage>(find.byType(PluginSeatPage));
       expect(page.request.slot, Slots.conversationView);

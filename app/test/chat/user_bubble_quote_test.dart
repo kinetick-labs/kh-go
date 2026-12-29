@@ -3,6 +3,7 @@
 import 'package:kh_app/ui/chat/widgets/quote_chip.dart';
 import 'package:kh_app/ui/chat/widgets/user_bubble.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/harness.dart';
@@ -22,11 +23,20 @@ void main() {
         ),
       ),
     );
-    await tester.longPress(find.text('我的问题'));
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.byWidgetPredicate((w) => w is RichText && w.text.toPlainText() == '我的问题'),
+    );
+    final word = TextSelection(baseOffset: 0, extentOffset: '我的问题'.length);
+    final box = paragraph.getBoxesForSelection(word).single.toRect();
+    final gesture = await tester.startGesture(paragraph.localToGlobal(box.topLeft + const Offset(2, 2)));
+    for (var frame = 0; frame < 40; frame++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await gesture.moveTo(paragraph.localToGlobal(box.bottomRight - const Offset(2, 2)));
+    await tester.pump();
+    await gesture.up();
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Quote'));
+    await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'Quote'));
     await tester.pumpAndSettle();
     expect(quoted, ['我的问题']);
   });

@@ -16,7 +16,7 @@ Future<void> _pump(WidgetTester tester, Size size) async {
   await tester.pumpWidget(
     testApp(
       AppPage.list(
-        title: '设置',
+        title: 'Settings',
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),

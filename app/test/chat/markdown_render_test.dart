@@ -199,7 +199,7 @@ void main() {
     test('display names', () {
       expect(imageDisplayName('out/test-image.jpg'), 'test-image.jpg');
       expect(imageDisplayName('https://example.com/img/cat.png?size=2'), 'cat.png');
-      expect(imageDisplayName('data:image/png;base64,AAAA'), '图片');
+      expect(imageDisplayName('data:image/png;base64,AAAA'), 'Image');
     });
   });
 
@@ -288,15 +288,17 @@ void main() {
       expect(left('子任务'), moreOrLessEquals(column + gutter, epsilon: 0.5));
     });
 
-    testWidgets('GitHub alerts are tinted callouts with Chinese titles', (tester) async {
+    testWidgets('GitHub alerts are tinted callouts with English titles', (tester) async {
       await tester.pumpWidget(testApp(_reply(quotesReply)));
       await tester.pump();
       final text = _paintedText(tester);
-      for (final title in ['Note', 'Note', 'Important', 'Warning', 'Caution']) {
+      for (final title in ['Note', 'Tip', 'Important', 'Warning', 'Caution']) {
         expect(text, contains(title));
       }
       expect(text, isNot(contains('[!NOTE]')));
-      expect(text, isNot(contains('Note')));
+      for (final title in ['备注', '提示', '重要', '警告', '注意']) {
+        expect(text, isNot(contains(title)));
+      }
     });
 
     testWidgets('HTML bits render, never as raw tags', (tester) async {

@@ -163,10 +163,10 @@ void main() {
     container.read(nativeDiagnosticsProvider.notifier)
       ..view('p', 3277)
       ..invoked('p', const Duration(milliseconds: 48))
-      ..report('p', '/runtime/a', [const NativeIssue('', '插件没有及时响应', code: 'timeout')]);
+      ..report('p', '/runtime/a', [const NativeIssue('', 'The plugin didn\'t answer in time', code: 'timeout')]);
     await pumpFrames(tester);
     expect(find.text('3 problems'), findsOneWidget);
-    expect(find.text('View 3.2 KB · 响应 48 ms'), findsOneWidget);
+    expect(find.text('View 3.2 KB · 48 ms'), findsOneWidget);
 
     await tester.tap(find.text('Native UI'));
     await tester.pumpAndSettle();

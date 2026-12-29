@@ -83,8 +83,8 @@ void main() {
       tester,
       Column(
         children: [
-          ListPageCard(children: [InventoryRow(item: _item('插件'))]),
-          SystemComponentsCard(items: [_item('系统', system: true)], open: false, onToggle: () {}),
+          ListPageCard(children: [InventoryRow(item: _item('Plugins'))]),
+          SystemComponentsCard(items: [_item('System', system: true)], open: false, onToggle: () {}),
         ],
       ),
     );
@@ -97,7 +97,7 @@ void main() {
     expect(arrowRight, moreOrLessEquals(card.right - dot.right, epsilon: _tol));
     expect(arrowCentre, moreOrLessEquals(dot.center.dx, epsilon: 1));
     // The count sits a row gap before the arrow's ink.
-    expect(arrowBox.left + _arrowInkLeft - tester.getRect(find.text('1 个')).right, moreOrLessEquals(12, epsilon: _tol));
+    expect(arrowBox.left + _arrowInkLeft - tester.getRect(find.text('1 item')).right, moreOrLessEquals(12, epsilon: _tol));
   });
 
   testWidgets('agent rows end like list rows: chevron 16 in, chips in one column', (tester) async {

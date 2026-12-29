@@ -425,7 +425,7 @@ void main() {
           isA<HostLinkError>()
               .having((e) => e.kind, 'kind', HostLinkErrorKind.hostKeyMismatch)
               .having((e) => e.retryable, 'retryable', isFalse)
-              .having((e) => e.detail, 'detail', contains('重置指纹'))
+              .having((e) => e.detail, 'detail', contains('reset its fingerprint'))
               .having((e) => e.detail, 'detail', contains('SHA256:evil')),
         ),
       );
@@ -481,7 +481,7 @@ void main() {
       List.filled(10, const HostLinkError(HostLinkErrorKind.unreachable, '连不上。', retryable: true)),
     );
     final l = link(backoff: quick(maxAttempts: 2));
-    await expectLater(l.open(), throwsA(isA<HostLinkError>().having((e) => e.detail, 'detail', contains('已重试'))));
+    await expectLater(l.open(), throwsA(isA<HostLinkError>().having((e) => e.detail, 'detail', contains('Retried'))));
     expect(l.status.phase, HostLinkPhase.failed);
     expect(server.connects, hasLength(3));
   });

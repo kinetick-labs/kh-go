@@ -210,7 +210,7 @@ void main() {
       final backend = FakeGoalBackend(canRead: false)..current = goal;
       final s = _Setup(goal: goal, backend: backend);
       addTearDown(s.dispose);
-      expect(await s.controller.edit('  \n '), '目标不能为空');
+      expect(await s.controller.edit('  \n '), 'Goal can’t be empty');
       expect(backend.calls, isEmpty);
       expect(await s.controller.edit(' 只迁移登录\n再补测试 '), isNull);
       expect(backend.calls, ['edit s1 goal-1@1 只迁移登录\n再补测试']);
@@ -264,16 +264,16 @@ void main() {
         'GOAL_STALE_REVISION',
         'stale goal ref "goal-1" revision 1; current is "goal-1" revision 2',
       );
-      expect(await s.controller.pause(), '没能暂停：目标刚有变化，再试一次');
+      expect(await s.controller.pause(), 'Couldn’t pause: Goal changed. Try again.');
 
       backend.fail = const DshRemoteException(
         'GOAL_INVALID_TRANSITION',
         'goal "goal-1" exhausted 256 goal rounds; increase maxGoalRounds before resuming',
       );
-      expect(await s.controller.resume(), '没能恢复：轮次已用完');
+      expect(await s.controller.resume(), 'Couldn’t resume: No turns left');
 
       backend.fail = const DshTransportException('connection refused');
-      expect(await s.controller.clear(), '没能清除：没能连上引擎');
+      expect(await s.controller.clear(), 'Couldn’t clear: Can’t reach the engine');
       expect(s.shown, isNotNull, reason: 'a failed clear keeps the goal');
       expect(s.shown!.busy, isFalse);
     });
@@ -290,7 +290,7 @@ void main() {
       addTearDown(sub.close);
       final shown = container.read(goalDockProvider('s1'))!;
       expect(shown.canChange, isFalse);
-      expect(await container.read(goalDockProvider('s1').notifier).pause(), '没能暂停：没能连上引擎');
+      expect(await container.read(goalDockProvider('s1').notifier).pause(), 'Couldn’t pause: Can’t reach the engine');
     });
   });
 }

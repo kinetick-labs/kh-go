@@ -170,9 +170,9 @@ void main() {
       home = Directory.systemTemp.createTempSync('dsh-remote-reuse-');
       bin = Directory('${home.path}/bin')..createSync();
       agentDshDir = Directory('${home.path}/.dsh-go/agents/dsh')..createSync(recursive: true);
-      final dsh = File('${bin.path}/dsh')..writeAsStringSync(_fakeDsh);
+      final kh = File('${bin.path}/kh')..writeAsStringSync(_fakeDsh);
       if (!Platform.isWindows) {
-        Process.runSync('chmod', ['+x', dsh.path]);
+        Process.runSync('chmod', ['+x', kh.path]);
       }
       final inheritedPath = Platform.environment.entries
           .firstWhere((e) => e.key.toUpperCase() == 'PATH', orElse: () => const MapEntry('PATH', ''))

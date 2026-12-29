@@ -70,11 +70,11 @@ void main() {
     });
 
     test('labels and failure lines', () {
-      expect(samplePlugins.map((p) => cordisStatusLabel(p.status)), ['运行中', '待确认', '运行失败', '未运行']);
-      expect(cordisFailureText(samplePlugins[2].failure!), '后台部分没能启动');
-      expect(cordisMakeup(samplePlugins[0].shown!), '后台和界面');
-      expect(cordisMakeup(samplePlugins[2].shown!), '仅后台');
-      expect(cordisMakeup(samplePlugins[3].shown!), '仅界面');
+      expect(samplePlugins.map((p) => cordisStatusLabel(p.status)), ['Running', 'Pending', 'Run failed', 'Not running']);
+      expect(cordisFailureText(samplePlugins[2].failure!), 'Couldn’t start the background component');
+      expect(cordisMakeup(samplePlugins[0].shown!), 'Backend and interface');
+      expect(cordisMakeup(samplePlugins[2].shown!), 'Backend only');
+      expect(cordisMakeup(samplePlugins[3].shown!), 'Interface only');
     });
 
     test('the inventory is read again on cordis/* announcements', () async {
@@ -119,7 +119,7 @@ void main() {
       for (final text in ['桌面时钟', '在侧边栏显示时间和日期', '构建通知', '翻译助手', '天气卡片']) {
         expect(find.text(text), findsOneWidget, reason: text);
       }
-      for (final label in ['Running', 'To review', 'Run failed', 'Not running']) {
+      for (final label in ['Running', 'Pending', 'Run failed', 'Not running']) {
         expect(find.text(label), findsOneWidget, reason: label);
       }
       // Waiting for an answer comes first in its group.
@@ -152,12 +152,12 @@ void main() {
       final sheet = find.byType(CordisPluginSheet);
       Finder inSheet(String text) => find.descendant(of: sheet, matching: find.text(text));
       expect(inSheet('在侧边栏显示时间和日期'), findsOneWidget);
-      expect(inSheet('运行中'), findsOneWidget);
+      expect(inSheet('Running'), findsOneWidget);
       expect(inSheet('做一个桌面时钟插件'), findsOneWidget);
-      expect(inSheet('2 个'), findsOneWidget);
-      expect(inSheet('后台和界面'), findsOneWidget);
+      expect(inSheet('2 versions'), findsOneWidget);
+      expect(inSheet('Backend and interface'), findsOneWidget);
 
-      await tester.tap(inSheet('在网页版打开'));
+      await tester.tap(inSheet('Open in KH Go Web'));
       await tester.pump();
       expect(opened, [const DshWebTarget(sessionId: 's1', panel: DshWebPanel.cordis)]);
     });
@@ -180,7 +180,7 @@ void main() {
       await tester.tap(find.text('Details'));
       await tester.pump(const Duration(milliseconds: 600));
       expect(message, findsOneWidget);
-      expect(find.text('Collapse'), findsOneWidget);
+      expect(find.text('Show less'), findsOneWidget);
     });
 
     testWidgets('停止 calls stopFromPanel with the owner and the plugin', (tester) async {
@@ -232,7 +232,7 @@ void main() {
       await tester.tap(find.widgetWithText(OutlinedButton, 'Stop'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('没能停止：这个对话已经不在了'), findsOneWidget);
+      expect(find.text('Couldn’t stop: This chat is gone'), findsOneWidget);
     });
   });
 

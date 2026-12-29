@@ -119,7 +119,7 @@ void main() {
     await show(tester);
     expect(find.text('Picture-in-picture stopped when the phone locked'), findsOneWidget);
     expect(find.text('Get picture-in-picture ready again'), findsOneWidget);
-    await tapAndSettle(tester, find.text('Reset'));
+    await tapAndSettle(tester, find.text('Resume'));
     expect(calls.last, 'unsnooze');
     expect(find.text('Ready; it appears when a phone task starts'), findsOneWidget);
     expect(find.text('Get picture-in-picture ready again'), findsNothing);
@@ -129,14 +129,14 @@ void main() {
     current = _ios(enabled: true, usable: true, always: true, error: 'overlay_source_missing');
     await show(tester);
     expect(find.text('Ready; it appears when a phone task starts'), findsOneWidget);
-    expect(find.text('Reset'), findsNothing);
+    expect(find.text('Resume'), findsNothing);
   }, variant: ios);
 
   testWidgets('no visible source during a task is a failure to start', (tester) async {
     current = _ios(enabled: true, usable: true, always: true, task: true, error: 'overlay_source_missing');
     await show(tester);
     expect(find.text('Ready; it appears when a phone task starts'), findsNothing);
-    expect(find.text('Reset'), findsOneWidget);
+    expect(find.text('Resume'), findsOneWidget);
   }, variant: ios);
 
   testWidgets('no pet chosen: it points to pet settings', (tester) async {
@@ -144,7 +144,7 @@ void main() {
     await show(tester);
     expect(find.text('Choose a pet first'), findsOneWidget);
     expect(find.text('Choose'), findsOneWidget);
-    expect(find.text('Reset'), findsNothing);
+    expect(find.text('Resume'), findsNothing);
   }, variant: ios);
 
   testWidgets('a task paused from picture-in-picture is resumed or stopped in the app', (tester) async {

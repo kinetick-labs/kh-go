@@ -15,22 +15,22 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../engine_settings/support.dart';
 
-final _zh = lookupL10n(AppLocale.en);
+final _ja = lookupL10n(AppLocale.ja);
 final _en = lookupL10n(AppLocale.en);
 
 void main() {
-  test('it sits in 能力, after 联网搜索, and opens from dshgo://open/media', () {
+  test('it sits in Capabilities, after Web search, and opens from dshgo://open/media', () {
     final page = SettingsIndex.page(SettingsPageId.media);
-    expect(page.title(_zh), '图像与视频');
-    expect(page.group!(_zh), '能力');
+    expect(page.title(_en), 'Images and video');
+    expect(page.group!(_en), 'Capabilities');
     expect(SettingsIndex.pageForLink('media')?.id, SettingsPageId.media);
-    final hub = SettingsIndex.on(SettingsPageId.hub).where((s) => s.group?.call(_zh) == '能力').map((s) => s.id).toList();
+    final hub = SettingsIndex.on(SettingsPageId.hub).where((s) => s.group?.call(_en) == 'Capabilities').map((s) => s.id).toList();
     expect(hub.indexOf('page:media'), hub.indexOf('page:webSearch') + 1);
   });
 
-  for (final word in ['生图', '画图', '文生图', '视频生成', 'AI 绘画', 'image generation']) {
+  for (final word in ['画像生成', 'テキストから画像', '動画生成', 'AIイラスト', '画像作成', '動画作成', 'image generation']) {
     test('search finds it by 「$word」', () {
-      final hits = searchSettings(word, spots: SettingsIndex.spots, features: const [], en: _en);
+      final hits = searchSettings(word, spots: SettingsIndex.spots, features: const [], active: _ja, en: _en);
       expect(hits.first.spot?.id, 'page:media', reason: word);
     });
   }
@@ -76,7 +76,7 @@ void main() {
     // the curated page still renders and says why nothing can be added.
     expect(find.text('Images and video'), findsWidgets);
     expect(find.text('Install on this host'), findsNothing);
-    expect(find.text(_zh.mediaSettingsCatalogMissing), findsOneWidget);
+    expect(find.text(_en.mediaSettingsCatalogMissing), findsOneWidget);
   });
 
   testWidgets('an instance the host renamed: found by its catalogue, the curated page shown', (tester) async {
@@ -103,8 +103,8 @@ void main() {
     expect(find.text('Images and video'), findsWidgets);
     // The M0 schema has one general default pair, not the 0.3 image/video
     // pairs: the page offers the shape that host has.
-    expect(find.text(_zh.mediaSettingsDefaultModel), findsOneWidget);
-    expect(find.text(_zh.mediaSettingsDefaultFooterLegacy), findsOneWidget);
+    expect(find.text(_en.mediaSettingsDefaultModel), findsOneWidget);
+    expect(find.text(_en.mediaSettingsDefaultFooterLegacy), findsOneWidget);
   });
 
   test('the plugin\'s namespace has this page, not a second generic one', () {

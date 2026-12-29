@@ -288,7 +288,7 @@ void main() {
       expect(tester.widget<TextField>(field).controller!.text, isEmpty);
 
       // A command with input fills the composer and closes the palette.
-      await tester.enterText(field, '/权');
+      await tester.enterText(field, '/perm');
       await pumpFrames(tester, 3);
       await tester.tap(find.textContaining('/permission').first);
       await pumpFrames(tester, 3);
@@ -373,7 +373,7 @@ void main() {
       await tester.tap(find.byType(SheetDragHandle));
       await pumpFrames(tester, 6);
 
-      await tester.enterText(field, '/新');
+      await tester.enterText(field, '/new');
       await tester.pump();
       await tester.tap(find.byIcon(AppIcons.send));
       await pumpFrames(tester, 6);

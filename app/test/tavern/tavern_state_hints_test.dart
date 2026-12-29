@@ -1,3 +1,4 @@
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/tavern/tavern_state_hints.dart';
@@ -101,7 +102,7 @@ Future<void> _openState(WidgetTester tester, PreviewTavern tavern) async {
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: TavernChatPage(chatId: chat),
       ),
     ),
@@ -215,7 +216,7 @@ void main() {
     expect(find.descendant(of: goods, matching: find.text('半张地图')), findsOneWidget);
     expect(find.descendant(of: goods, matching: find.text('×2')), findsOneWidget);
     expect(find.descendant(of: goods, matching: find.text('×1')), findsNothing);
-    expect(find.descendant(of: _row('背包'), matching: find.text('2 项')), findsOneWidget);
+    expect(find.descendant(of: _row('背包'), matching: find.text('2 items')), findsOneWidget);
 
     // A list a line each; time and place on one line.
     final list = find.byKey(const ValueKey('tavern-state-list-/任务'));
@@ -223,7 +224,7 @@ void main() {
     expect(find.descendant(of: _row('此刻'), matching: find.text('傍晚 · 旅店')), findsOneWidget);
 
     // A hint the value does not fit is drawn plainly; a spoiler stays folded.
-    expect(find.descendant(of: _row('Name'), matching: find.text('阿岚')), findsOneWidget);
+    expect(find.descendant(of: _row('名字'), matching: find.text('阿岚')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-state-bar-/名字')), findsNothing);
     expect(find.text('她就是灯塔守'), findsNothing);
 

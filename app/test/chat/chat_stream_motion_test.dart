@@ -118,7 +118,7 @@ void main() {
     testWidgets('shimmers only main title when running; detail, clock, and waiting stay static', (tester) async {
       final running = RunActivity(
         kind: ActivityKind.tool,
-        title: '跑',
+        title: 'Run',
         detail: 'flutter test',
         detailIsCode: true,
         since: now.subtract(const Duration(seconds: 9)),
@@ -140,8 +140,8 @@ void main() {
       // Waiting state does not shimmer.
       final waiting = RunActivity(
         kind: ActivityKind.approval,
-        title: '等你确认',
-        detail: '跑 flutter test',
+        title: 'Needs approval',
+        detail: 'Run flutter test',
         since: now.subtract(const Duration(seconds: 5)),
         turnStart: now.subtract(const Duration(seconds: 47)),
       );
@@ -154,7 +154,7 @@ void main() {
         ),
       );
       await _advance(tester, const Duration(milliseconds: 700));
-      expect(_maskOver('等你确认'), findsNothing);
+      expect(_maskOver('Needs approval'), findsNothing);
 
       // Disabled textShimmer renders plain Text even when running.
       await tester.pumpWidget(
@@ -166,7 +166,7 @@ void main() {
         ),
       );
       await _advance(tester, const Duration(milliseconds: 700));
-      expect(_maskOver('跑'), findsNothing);
+      expect(_maskOver('Run'), findsNothing);
 
       await tester.pumpWidget(const SizedBox.shrink());
     });
@@ -213,7 +213,7 @@ void main() {
         ),
       );
       await _advance(tester, const Duration(milliseconds: 601));
-      expect(_maskOver('运行'), findsOneWidget);
+      expect(_maskOver('Run'), findsOneWidget);
       expect(_maskOver('思考中'), findsNothing);
       expect(_maskOver('读取'), findsNothing);
 
@@ -240,7 +240,7 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(_maskOver('运行'), findsNothing);
+      expect(_maskOver('Run'), findsNothing);
 
       await tester.pumpWidget(const SizedBox.shrink());
     });

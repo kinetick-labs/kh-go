@@ -124,7 +124,7 @@ void main() {
                 ]
               : isEmpty,
         );
-        expect(find.widgetWithText(SessionTile, saves ? 'New chat' : '原对话'), findsOneWidget);
+        expect(find.widgetWithText(SessionTile, saves ? '新对话' : '原对话'), findsOneWidget);
       });
     }
   }

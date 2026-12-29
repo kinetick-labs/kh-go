@@ -296,7 +296,7 @@ void main() {
     images.fail = true;
     await tester.pumpWidget(scene());
     await tester.pump();
-    final retry = find.textContaining('Retry');
+    final retry = find.textContaining('Tap to retry');
     expect(retry, findsOneWidget);
     images.fail = false;
     images.pending = Completer<LoadedImage>();
@@ -387,7 +387,7 @@ void main() {
     await tester.pumpWidget(scene());
     await _decode(tester);
     expect(_rect(tester, find.byType(MarkdownImage)).size, const Size(24, 24));
-    expect(find.textContaining('Retry'), findsNothing);
+    expect(find.textContaining('Tap to retry'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

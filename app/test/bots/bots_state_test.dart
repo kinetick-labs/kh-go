@@ -138,8 +138,8 @@ void main() {
       expect(inbox.unreadOf('b2'), 1);
       expect(inbox.latest['r1']!.text, '初稿写好了');
       expect(notify.shown.map((p) => (p.title, p.text, p.attention, p.kind, p.sessionId)), [
-        ('发布会', 'Writer：初稿写好了', false, dsBotTapRoom, 'r1'),
-        ('Writer', 'Writer 问你：要发布吗？', true, dsBotTapBot, 'b2'),
+        ('发布会', 'Writer: 初稿写好了', false, dsBotTapRoom, 'r1'),
+        ('Writer', 'Writer asks: 要发布吗？', true, dsBotTapBot, 'b2'),
       ]);
       expect(notify.shown.first.group, dsBotNotifyGroup(HostRef.local, 'r1'));
     });
@@ -172,7 +172,7 @@ void main() {
       transport.emit('notice', notice(1));
       transport.emit('notice', notice(2, kind: 'approval', text: 'bash'));
       await settle();
-      expect(notify.shown.map((p) => p.text), ['Writer 等你批准：bash']);
+      expect(notify.shown.map((p) => p.text), ['Writer needs approval: bash']);
     });
 
     test('after a reconnect, notices since the last one read are caught up', () async {
@@ -322,7 +322,7 @@ void main() {
       expect(await container.read(botChatProvider('b2').notifier).send('hi'), isFalse);
       final state = container.read(botChatProvider('b2'));
       expect(state.pending, isEmpty);
-      expect(state.error, '另一个 KH Go 正在使用这个团队');
+      expect(state.error, 'Another KH Go is using this team');
     });
 
     test('a group chat reads its newest page again on its room event; live replies keep their place', () async {
@@ -431,7 +431,7 @@ void main() {
       input
         ..text = '请 @'
         ..selection = const TextSelection.collapsed(offset: 3);
-      expect(mentions.options.map((o) => o.label), ['Chief', 'Writer', mentionEveryone]);
+      expect(mentions.options.map((o) => o.label), ['Chief', 'Writer', 'Everyone']);
       mentions.pick(mentions.options[1]);
       expect(input.text, '请 @Writer ');
       expect(input.selection.baseOffset, input.text.length);
@@ -439,17 +439,17 @@ void main() {
     });
 
     test('words for work, times, previews and posts', () {
-      expect(workPhrase(const DsBotWork(tool: 'bash')), '正在运行命令');
-      expect(workPhrase(null, activity: 'thinking'), '正在思考');
+      expect(workPhrase(const DsBotWork(tool: 'bash')), 'Running commands');
+      expect(workPhrase(null, activity: 'thinking'), 'Thinking');
       expect(workPhrase(null), isNull);
-      expect(workPhrase(const DsBotWork(switching: true)), '正在整理笔记');
+      expect(workPhrase(const DsBotWork(switching: true)), 'Organizing notes');
       final now = DateTime(2026, 10, 24, 15);
-      expect(shortTime(now.subtract(const Duration(seconds: 20)), now: now), '刚刚');
+      expect(shortTime(now.subtract(const Duration(seconds: 20)), now: now), 'Just now');
       expect(shortTime(DateTime(2026, 10, 24, 9, 5), now: now), '09:05');
-      expect(shortTime(DateTime(2026, 10, 23, 9, 5), now: now), '昨天');
-      expect(shortTime(DateTime(2026, 3, 2), now: now), '3月2日');
+      expect(shortTime(DateTime(2026, 10, 23, 9, 5), now: now), 'Yesterday');
+      expect(shortTime(DateTime(2026, 3, 2), now: now), 'Mar 2');
       expect(compactCount(980), '980');
-      expect(compactCount(12345), '1.2 万');
+      expect(compactCount(12345), '12.3K');
       final team = DsBotTeam(
         revision: 1,
         bots: const [DsBot(id: 'b2', name: 'Writer')],
@@ -458,13 +458,13 @@ void main() {
           DsBotRoom(id: 'r2', name: 'R2', members: ['b2'], preview: '大家好'),
         ],
       );
-      expect(roomPreview(team.rooms[0], team), 'Writer：好');
-      expect(roomPreview(team.rooms[1], team), '你：大家好');
+      expect(roomPreview(team.rooms[0], team), 'Writer: 好');
+      expect(roomPreview(team.rooms[1], team), 'You: 大家好');
       final post = dsBotPost(
         HostRef.local,
         const DsBotNotice(seq: 1, kind: 'done', botId: 'b2', name: 'Writer', roomId: 'r1', title: '发布会'),
       );
-      expect((post.title, post.text, post.publicText), ('发布会', 'Writer 完成了工作', 'Bot 有新消息'));
+      expect((post.title, post.text, post.publicText), ('发布会', 'Writer finished working', 'New bot message'));
     });
 
     test('compactCount formats non-Chinese locales without leaking Chinese units', () {

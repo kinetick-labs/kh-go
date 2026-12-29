@@ -130,7 +130,7 @@ void main() {
     installer.emit({'type': 'progress', 'step': 'publish', 'done': 0, 'total': 1});
     await tester.pump();
     await tester.pump();
-    expect(find.text('即将完成 · 0%'), findsOneWidget);
+    expect(find.text('Finishing · 0%'), findsOneWidget);
     expect(find.text('Cancel'), findsNothing);
   }, variant: ios);
 
@@ -178,7 +178,7 @@ void main() {
     installer = _Installer(_status('installed', installed: true, suspended: true));
     await show(tester, engine: RuntimePhase.running);
     expect(find.text('Paused'), findsOneWidget);
-    expect(find.textContaining('已先暂停 Linux'), findsOneWidget);
+    expect(find.textContaining('Linux is paused to prevent repeat crashes'), findsOneWidget);
     await tester.tap(find.text('Turn Linux back on'));
     await tester.pump();
     await tester.pump();

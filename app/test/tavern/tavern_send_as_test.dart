@@ -1,3 +1,4 @@
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_chat_page.dart';
@@ -44,7 +45,7 @@ Future<String> _open(WidgetTester tester, PreviewTavern tavern, {String layout =
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: TavernChatPage(chatId: chat),
       ),
     ),
@@ -118,7 +119,7 @@ void main() {
   testWidgets('a line that could not go in is back in the box, and says so', (tester) async {
     await _open(tester, _Counted(broken: true));
     await _sendAs(tester, '（我坐下了。）', 'tavern-send-only');
-    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, ' (我坐下了。)');
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '（我坐下了。）');
     expect(find.text('Couldn\'t send'), findsOneWidget);
   });
 }

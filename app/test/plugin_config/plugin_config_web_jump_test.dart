@@ -69,11 +69,11 @@ Future<List<DshWebTarget>> _open(WidgetTester tester, MemoryPluginConfigApi api)
 
 /// A held edit: 单位 → imperial (applies on a reload).
 Future<void> _holdEdit(WidgetTester tester) async {
-  await tester.tap(find.text('Unit'));
+  await tester.tap(find.text('Units'));
   await settle(tester);
   await tester.tap(find.text('imperial').last);
   await settle(tester);
-  expect(find.text('Not saved'), findsOneWidget);
+  expect(find.text('Unsaved'), findsOneWidget);
 }
 
 PluginConfigState _state(WidgetTester tester) =>
@@ -92,7 +92,7 @@ void main() {
     await tester.tap(find.text('Keep editing'));
     await settle(tester);
     expect(opened, isEmpty);
-    expect(find.text('Not saved'), findsOneWidget, reason: 'the edit is still there');
+    expect(find.text('Unsaved'), findsOneWidget, reason: 'the edit is still there');
   });
 
   testWidgets('held edits: 放弃 drops them, then lands on the plugin\'s card; nothing written', (tester) async {
@@ -106,7 +106,7 @@ void main() {
     await settle(tester);
     expect(opened.single.pluginItem, _card);
     expect(_state(tester).hasDraft('weather'), isFalse, reason: 'no later 保存 over what KH Go Web sets');
-    expect(find.text('Not saved'), findsNothing);
+    expect(find.text('Unsaved'), findsNothing);
     expect(api.calls.where((c) => c.$1 == 'apply'), isEmpty);
   });
 

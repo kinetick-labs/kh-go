@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_character_page.dart';
@@ -51,7 +52,7 @@ Future<void> _open(WidgetTester tester, PreviewTavern tavern, Widget home) async
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: home,
       ),
     ),
@@ -90,7 +91,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Lorebooks for this chat'), findsOneWidget);
     expect(
-      find.descendant(of: find.byKey(ValueKey('tavern-bind-lorebook-$town')), matching: find.text('1 条 · 全局')),
+      find.descendant(of: find.byKey(ValueKey('tavern-bind-lorebook-$town')), matching: find.text('1 entry · Global')),
       findsOneWidget,
     );
 
@@ -100,14 +101,14 @@ void main() {
     expect(((await tavern.readSettings())['lorebooks'] as Map)['global'], [town]);
 
     await _closeSheet(tester);
-    expect(find.descendant(of: row, matching: find.text('1 本')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.text('1')), findsOneWidget);
   });
 
   testWidgets('the character page binds lorebooks to every chat with the character', (tester) async {
     final (tavern, town, inn) = await _library(tester);
     await _open(tester, tavern, const TavernCharacterPage(characterId: 'sample-innkeeper'));
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Configuration')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Setup')),
     );
     await tester.pumpAndSettle();
     final row = find.byKey(const ValueKey('tavern-character-lorebooks'));
@@ -124,7 +125,7 @@ void main() {
     expect((settings['characterLorebooks'] as Map)['sample-innkeeper'], [inn]);
 
     await _closeSheet(tester);
-    expect(find.descendant(of: row, matching: find.text('1 本')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.text('1')), findsOneWidget);
   });
 
   testWidgets('a saved persona binds its own; a new one has no row yet', (tester) async {
@@ -151,7 +152,7 @@ void main() {
     });
     await _open(tester, tavern, const TavernCharacterPage(characterId: 'sample-innkeeper'));
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Configuration')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Setup')),
     );
     await tester.pumpAndSettle();
     final row = find.byKey(const ValueKey('tavern-character-lorebooks'));
@@ -171,7 +172,7 @@ void main() {
     final tavern = PreviewTavern(tick: Duration.zero);
     await _open(tester, tavern, const TavernCharacterPage(characterId: 'sample-innkeeper'));
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Configuration')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Setup')),
     );
     await tester.pumpAndSettle();
     final row = find.byKey(const ValueKey('tavern-character-lorebooks'));

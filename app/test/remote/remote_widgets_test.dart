@@ -109,7 +109,7 @@ void main() {
   testWidgets('picking a host with a pinned key switches right away', (tester) async {
     final c = await pump(tester, const _Launcher());
     await openSheet(tester);
-    await tester.tap(find.text('Computer'));
+    await tester.tap(find.text('电脑'));
     await frames(tester);
     expect(c.read(activeHostProvider), HostRef.ssh(sampleSsh.id));
     expect(find.text('Switch host'), findsNothing, reason: 'sheet closed');
@@ -210,7 +210,7 @@ void main() {
       goldenApp(home: const SshHostFormPage(), brightness: Brightness.dark, overrides: overrides()),
     );
     await frames(tester);
-    for (final label in ['测试连接', '保存']) {
+    for (final label in ['Test', 'Save']) {
       final key = tester.getRect(
         find.ancestor(of: find.text(label), matching: find.byWidgetPredicate((w) => w is ButtonStyleButton)),
       );

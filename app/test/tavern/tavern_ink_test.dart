@@ -1,3 +1,4 @@
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_settings.dart';
 import 'package:kh_app/ui/chat/render/markdown_body.dart';
 import 'package:kh_app/ui/common/streaming_cursor.dart';
@@ -20,7 +21,7 @@ Future<void> _pump(WidgetTester tester, Widget home) async {
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: Scaffold(body: home),
       ),
     ),
@@ -69,7 +70,7 @@ void main() {
   testWidgets('changing the palette recolors the same finished and streaming text', (tester) async {
     const finished = ValueKey('finished-words');
     const live = ValueKey('live-words');
-    final draft = ValueNotifier('“还在说”: *招手*');
+    final draft = ValueNotifier('「还在说」 *招手*');
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
@@ -102,7 +103,7 @@ void main() {
       final drawn = _drawn(tester);
       expect(drawn['「早安」'], ink.dialogue);
       expect(drawn['微笑'], ink.action);
-      expect(drawn['「还在说」'], ink.dialogue);
+    expect(drawn['「还在说」'], ink.dialogue);
       expect(drawn['招手'], ink.action);
       expect(find.byType(StreamingCursor), findsOneWidget);
       expect(tester.state(find.byKey(finished)), same(finishedState));

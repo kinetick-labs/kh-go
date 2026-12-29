@@ -1,5 +1,6 @@
 import 'package:kh_app/tavern/tavern_components.dart';
 import 'package:kh_app/tavern/tavern_islands.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/tavern/tavern_settings.dart';
@@ -24,7 +25,7 @@ Widget _app(Widget child, {Brightness brightness = Brightness.light}) => Materia
   theme: withTestFonts(brightness == Brightness.light ? buildLightTheme() : buildDarkTheme()),
   locale: const Locale('en'),
   supportedLocales: const [Locale('en')],
-  localizationsDelegates: GlobalMaterialLocalizations.delegates,
+  localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
   home: Scaffold(
     body: Padding(padding: const EdgeInsets.all(16), child: child),
   ),
@@ -48,7 +49,7 @@ Future<void> _chat(WidgetTester tester, String narration, {Map<String, Object> p
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: TavernChatPage(chatId: chat),
       ),
     ),
@@ -140,7 +141,7 @@ void main() {
     await show('<dsh-item name="旧地图">一角烧焦了。</dsh-item>');
     expect(find.text('Got'), findsNothing);
 
-    await show('脚印朝北。</dsh-clue> in <dsh-clue title="脚印">泥');
+    await show('<dsh-clue title="脚印">泥</dsh-clue>');
     expect(find.text('脚印'), findsOneWidget);
     await show('<dsh-clue>窗台上有划痕。</dsh-clue>');
     expect(find.text('Clue'), findsOneWidget);
@@ -153,8 +154,8 @@ void main() {
     await show('<dsh-roll skill="潜行" value="14" target="12" result="failure">1d20+3</dsh-roll>');
     expect(find.text('Check: 潜行'), findsOneWidget);
     expect(find.text('14 / 12'), findsOneWidget);
-    final failed = tester.widget<Text>(find.text('Failed'));
-    expect(failed.style?.color, DshColors.of(tester.element(find.text('Failed'))).danger);
+    final failed = tester.widget<Text>(find.text('Failure'));
+    expect(failed.style?.color, DshColors.of(tester.element(find.text('Failure'))).danger);
     expect(find.text('1d20+3'), findsOneWidget);
     // A result we don't know is shown as written, uncoloured.
     await show('<dsh-roll skill="说服" result="勉强通过"/>');
@@ -163,7 +164,7 @@ void main() {
     await show('<dsh-notice>好感 +5</dsh-notice>');
     expect(find.text('好感 +5'), findsOneWidget);
     await show('<dsh-game id="lockpick"/>');
-    expect(find.textContaining('小游戏'), findsOneWidget);
+    expect(find.textContaining('mini-game'), findsOneWidget);
   });
 
   testWidgets('a long letter folds past four lines and opens on 展开', (tester) async {
@@ -172,10 +173,10 @@ void main() {
     await tester.pumpWidget(_app(TavernComponentView(component: component)));
     await tester.pumpAndSettle();
     final folded = tester.getSize(find.text(long)).height;
-    await tester.tap(find.text('Expand'));
+    await tester.tap(find.text('Show all'));
     await tester.pumpAndSettle();
     expect(tester.getSize(find.text(long)).height, greaterThan(folded * 1.4));
-    expect(find.text('Collapse'), findsOneWidget);
+    expect(find.text('Show less'), findsOneWidget);
   });
 
   testWidgets('in the story, a component is a card between the words around it', (tester) async {

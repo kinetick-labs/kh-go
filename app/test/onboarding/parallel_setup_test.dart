@@ -26,6 +26,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../performance/support.dart';
+import '../remote/support/fake_ssh.dart' show sampleSsh;
 import 'local_optional_support.dart';
 import 'parallel_setup_support.dart';
 
@@ -127,7 +128,7 @@ void main() {
       expect(_capsuleText('Runtime 42%'), findsOneWidget);
       final read = find.bySemanticsLabel('Preparing the runtime, 42% done');
       expect(read, findsOneWidget);
-      expect(tester.getSemantics(read), isSemantics(label: '正在准备运行环境，已完成 42%', isButton: true));
+      expect(tester.getSemantics(read), isSemantics(label: 'Preparing the runtime, 42% done', isButton: true));
     });
 
     testWidgets('要精简一点吗 first: step 2 of 5, beside the unpack, kept on a relaunch; 完整 changes nothing', (tester) async {
@@ -199,7 +200,7 @@ void main() {
 
       await pastAppearance(tester);
       expect(find.byType(ConnectPage), findsOneWidget);
-      expect(_capsuleText('运行环境 40%'), findsOneWidget);
+      expect(_capsuleText('Runtime 40%'), findsOneWidget);
       expect(rig.prefs.setupStep, SetupStep.connect);
       // No engine to start while it unpacks.
       expect(rig.engineStarts, isEmpty);
@@ -268,7 +269,7 @@ void main() {
 
       rig.runtime.finish();
       await frames(tester, 3);
-      expect(_capsuleText('运行环境已就绪'), findsOneWidget);
+      expect(_capsuleText('Runtime ready'), findsOneWidget);
       expect(rig.runtime.calls, ['install', 'start']);
 
       await tester.pump(SetupProgressCapsule.readyHold);
@@ -400,7 +401,7 @@ void main() {
       await chooseThisPhone(tester);
       rig.runtime.fail();
       await frames(tester, 3);
-      expect(_capsuleText('安装未完成'), findsOneWidget);
+      expect(_capsuleText('Install failed'), findsOneWidget);
       // Still on 外观: nothing interrupted.
       expect(find.byType(AppearanceStepPage), findsOneWidget);
 
@@ -408,7 +409,7 @@ void main() {
       await frames(tester, 6);
       final sheet = find.byKey(const ValueKey('setup-status-sheet'));
       expect(sheet, findsOneWidget);
-      expect(find.descendant(of: sheet, matching: find.text('Install failed')), findsOneWidget);
+      expect(find.descendant(of: sheet, matching: find.text('Installation incomplete')), findsOneWidget);
       expect(find.widgetWithText(OutlinedButton, 'Use a remote host instead'), findsOneWidget);
       expect(find.widgetWithText(TextButton, 'View logs'), findsOneWidget);
       // Only a drag handle closes it: no ×.
@@ -434,7 +435,7 @@ void main() {
       await frames(tester);
       expect(find.byType(RemoteScreen), findsOneWidget);
 
-      final host = find.text('Computer').last;
+      final host = find.text(sampleSsh.name).last;
       await tester.scrollUntilVisible(host, 200, scrollable: find.byType(Scrollable).first);
       await tester.tap(host);
       await frames(tester);
@@ -452,7 +453,7 @@ void main() {
       expect(find.text('Continues on its own when ready'), findsOneWidget);
       rig.runtime.fail();
       await frames(tester, 3);
-      expect(find.text('Install failed'), findsOneWidget);
+      expect(find.text('Installation incomplete'), findsOneWidget);
       expect(find.widgetWithText(FilledButton, 'Retry'), findsOneWidget);
       expect(find.widgetWithText(OutlinedButton, 'View logs'), findsOneWidget);
       expect(find.widgetWithText(TextButton, 'Use a remote host instead'), findsOneWidget);
@@ -482,7 +483,7 @@ void main() {
         prefs: _seen.copyWith(setupStep: SetupStep.connect),
       );
       expect(find.byType(ConnectPage), findsOneWidget);
-      expect(_capsuleText('运行环境 30%'), findsOneWidget);
+      expect(_capsuleText('Runtime 30%'), findsOneWidget);
       expect(rig.runtime.calls, isEmpty);
     });
 
@@ -525,7 +526,7 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
       await frames(tester);
       expect(find.byType(RemoteScreen), findsOneWidget);
-      final host = find.text('Computer').last;
+      final host = find.text(sampleSsh.name).last;
       await tester.scrollUntilVisible(host, 200, scrollable: find.byType(Scrollable).first);
       await tester.tap(host);
       await frames(tester);
@@ -602,7 +603,7 @@ void main() {
     final rig = await pumpGate(tester);
     await chooseThisPhone(tester);
     expect(find.text('Custom'), findsNothing);
-    await tester.tap(find.bySemanticsLabel(RegExp('^配色.*')).at(2));
+    await tester.tap(find.bySemanticsLabel(RegExp('^Color:')).at(2));
     await frames(tester, 3);
     expect(rig.container.read(appearanceProvider).source, AccentSource.preset);
     expect(rig.container.read(appearanceProvider).presetId, isNot('mist'));

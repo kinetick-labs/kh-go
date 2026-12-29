@@ -158,7 +158,7 @@ void main() {
       expect(placeholder.issue.path, 'view.children[2].type');
       expect(
         placeholder.issue.message,
-        '未知组件 "gauge"；可用：stack, row, text, metric, chart, compare, steps, callout, options, confirm',
+        'Unknown component "gauge"; available: stack, row, text, metric, chart, compare, steps, callout, options, confirm',
       );
       expect(view.issues, contains(placeholder.issue));
       // The other children still draw.
@@ -166,11 +166,11 @@ void main() {
       expect(children(view)[1], isA<DshUiMetric>());
 
       // A broken root fails the whole block.
-      expect(invalid(null).toString(), 'view：应该是一个组件对象');
+      expect(invalid(null).toString(), 'view: Expected a component object');
       expect(invalid(<Object?>[]).path, 'view.children');
-      expect(invalid({'type': 'text'}).toString(), 'view.text：应该是字符串');
+      expect(invalid({'type': 'text'}).toString(), 'view.text: Expected a string');
       expect(invalid({'type': 'stack'}).path, 'view.children');
-      expect(invalid({'type': 'stack', 'children': <Object?>[]}).message, contains('1 到 16'));
+      expect(invalid({'type': 'stack', 'children': <Object?>[]}).message, contains('1 to 16'));
       expect(invalid({'type': 'nope'}).path, 'view.type');
 
       // Lenient where DS Bot is strict: unknown properties and tones.
@@ -182,8 +182,8 @@ void main() {
       // Too long a text is clipped and marked, not rejected.
       final long = ok({'type': 'text', 'text': 'x' * 2001});
       expect((long.root as DshUiText).text.length, 2001); // 2000 + '…'
-      expect(long.root.truncation, '已截断：文字过长');
-      expect(long.issues.single.message, '2001 个字符，超过上限 2000');
+      expect(long.root.truncation, 'Truncated: text too long');
+      expect(long.issues.single.message, '2001 characters, exceeding the limit of 2000');
     });
 
     test('options, depth, node and child limits truncate instead of rejecting', () {
@@ -195,7 +195,7 @@ void main() {
         }),
       );
       expect((tooMany.root as DshUiOptions).options, hasLength(8));
-      expect(tooMany.root.truncation, '已截断：只显示前 8 个选项');
+      expect(tooMany.root.truncation, 'Truncated: showing only the first 8 options');
 
       expect(invalid(options('pick', {'options': <Object?>[]})).path, 'view.options');
       final dup = ok(
@@ -207,7 +207,7 @@ void main() {
         }),
       );
       expect((dup.root as DshUiOptions).labels, ['A']);
-      expect(dup.issues.single.message, contains('重复的 label "A"'));
+      expect(dup.issues.single.message, contains('Duplicate label "A"'));
 
       // Six levels draw; the seventh becomes a placeholder.
       Map<String, Object?> deep = text();
@@ -217,20 +217,20 @@ void main() {
       expect(ok(deep).nodes.whereType<DshUiPlaceholder>(), isEmpty);
       final tooDeep = ok(stack([deep]));
       final leaf = tooDeep.nodes.whereType<DshUiPlaceholder>().single;
-      expect(leaf.issue.message, '第 7 层，超过上限 6 层');
+      expect(leaf.issue.message, 'Depth 7 exceeds the limit of 6');
 
       expect(ok(nodes(40)).nodes, hasLength(40));
       final over = ok(nodes(41));
       expect(over.nodes, hasLength(40));
       expect(over.truncated, isTrue);
-      expect(over.issues.map((i) => i.message), contains(contains('超过 40 components')));
+      expect(over.issues.map((i) => i.message), contains(contains('Exceeded 40 components')));
 
       // Ids are not checked: the reply carries labels, not ids.
       expect(ok(stack([options('same'), confirm('same')])).interactive, isTrue);
 
       final many = ok(stack([for (var i = 0; i < 17; i++) text()]));
       expect(children(many), hasLength(16));
-      expect(many.root.truncation, '已截断：还有 1 项没有显示');
+      expect(many.root.truncation, 'Truncated: 1 more item hidden');
     });
 
     test('a "__proto__" key is plain data', () {
@@ -250,7 +250,7 @@ void main() {
         wrappedChildren = {'item': wrappedChildren};
       }
       final big = invalid({'type': 'stack', 'children': wrappedChildren});
-      expect(big.message, matches(RegExp(r'^视图有 \d+ 字节，超过上限 16384 字节$')));
+      expect(big.message, matches(RegExp(r'^View is \d+ bytes, exceeding the limit of 16384 bytes$')));
       // ...while the same card wrapped a little fits and validates.
       final small = ok({
         'type': 'stack',
@@ -280,19 +280,19 @@ void main() {
       final view = ok(stack([metric(), options(), text(' ${'word ' * 30}')]));
       final summary = dshUiSummary(view);
       expect(summary, startsWith('[View] '));
-      final parts = summary.substring('[View] '.length).split('；');
+      final parts = summary.substring('[View] '.length).split('; ');
       expect(parts[0], '进度=70%');
-      expect(parts[1], '选项：A/B/C');
+      expect(parts[1], 'Options: A/B/C');
       expect(parts[2].length, lessThanOrEqualTo(40));
       expect(parts[2], startsWith('Text: word word'));
       final many = ok(stack([for (var i = 0; i < 9; i++) metric('m$i', '1')]));
-      expect(dshUiSummary(many).split('；'), hasLength(8));
-      expect(dshUiSummary(ok(stack([text('a')]))), '[视图] 文字：a');
+      expect(dshUiSummary(many).split('; '), hasLength(8));
+      expect(dshUiSummary(ok(stack([text('a')]))), '[View] Text: a');
       final titled = ok({
         ...stack([chart()]),
         'title': '近 3 个月支出',
       });
-      expect(dshUiSummary(titled), '[视图] 近 3 个月支出：图表：5月=3,800 元, 6月=4,100 元, 7月=3,650 元');
+      expect(dshUiSummary(titled), '[View] 近 3 个月支出: Chart: 5月=3,800 元, 6月=4,100 元, 7月=3,650 ');
     });
 
     test('an answer keeps the question-card selection rules', () {
@@ -330,8 +330,8 @@ void main() {
       expect(parsed, isA<DshUiInvalid>());
       final error = (parsed as DshUiInvalid).error;
       expect(error.path, 'view');
-      expect(error.message, startsWith('不是合法的 JSON'));
-      expect(parsed.resendText, startsWith('上一个 dsh-ui 视图无法显示：view：不是合法的 JSON'));
+      expect(error.message, startsWith('Invalid JSON'));
+      expect(parsed.resendText, startsWith('The previous dsh-ui view couldn’t be displayed: view: Invalid JSON'));
       expect(parsed.resendText, endsWith('. Fix it and resend.'));
       expect(parseDshUiUncached('   '), isA<DshUiInvalid>());
     });
@@ -345,7 +345,7 @@ void main() {
 }''');
       final view = (parsed as DshUiParsed).view;
       expect((view.root as DshUiText).text, 'a, b // not a comment');
-      expect(view.issues.single.message, '含注释或尾逗号，已忽略');
+      expect(view.issues.single.message, 'Comments or trailing commas ignored');
       final list = parseDshUiUncached('{"type":"steps","items":["a","b",],}');
       expect(((list as DshUiParsed).view.root as DshUiSteps).items, hasLength(2));
     });
@@ -366,7 +366,7 @@ void main() {
       expect(chartNode.kind, DshUiChartKind.donut);
       expect(chartNode.series, hasLength(1));
       expect(chartNode.series.single.values, [3800, null, null]);
-      expect(chartNode.truncation, '已截断：只画第一组数据');
+      expect(chartNode.truncation, 'Truncated: Drawing only the first series');
 
       final short =
           ok({
@@ -398,8 +398,8 @@ void main() {
       expect(w.categories, hasLength(60));
       expect(w.series, hasLength(6));
       expect(w.series.first.values, hasLength(60));
-      expect(w.truncation, 'Truncated: 只显示前 60 个点，只显示前 6 组数据');
-      expect(wide.issues.first.message, contains('按柱状图画'));
+      expect(w.truncation, 'Truncated: Showing only the first 60 points, Showing only the first 6 series');
+      expect(wide.issues.first.message, contains('drawn as bars'));
 
       // A flat list of numbers is one series; values on the chart too.
       final flat =
@@ -431,17 +431,17 @@ void main() {
             },
           ],
         }).message,
-        '没有一个有限的数值',
+        'No finite values',
       );
     });
 
     test('metric values must be finite; numbers are formatted', () {
       final infinite = parseDshUiUncached('{"type":"metric","label":"n","value":1e400}');
-      expect((infinite as DshUiInvalid).error.message, '应该是有限的数');
+      expect((infinite as DshUiInvalid).error.message, 'Expected a finite number');
       expect((ok(metric('n', 41800)).root as DshUiMetric).value, '41,800');
       expect((ok(metric('n', 2024)).root as DshUiMetric).value, '2024');
       expect((ok(metric('n', 0.126)).root as DshUiMetric).value, '0.13');
-      expect((ok(metric('n', true)).root as DshUiMetric).value, '是');
+      expect((ok(metric('n', true)).root as DshUiMetric).value, 'Yes');
     });
 
     test('compare, steps and callout accept loose shapes', () {
@@ -469,7 +469,7 @@ void main() {
       expect(c.items.map((i) => i.title), ['方案 A', '方案 B', 'X0', 'X1']);
       expect(c.items[0].rows, [('月供', '¥4,200'), ('总利息', '¥31.2 万')]);
       expect(c.items[1].rows, [('月供', '¥5,100'), ('总利息', '¥22.8 万')]);
-      expect(c.truncation, '已截断：只显示前 4 项');
+      expect(c.truncation, 'Truncated: Showing only the first 4 items');
 
       final steps = ok({
         'type': 'steps',
@@ -510,8 +510,8 @@ void main() {
       expect(node.multi, isTrue);
       expect(node.id, 'options');
       final c = ok({'type': 'confirm'}).root as DshUiConfirm;
-      expect(c.confirmText, '确认');
-      expect(c.cancelText, '取消');
+      expect(c.confirmText, 'Confirm');
+      expect(c.cancelText, 'Cancel');
     });
 
     test('parses are cached by source', () {
@@ -567,7 +567,7 @@ void main() {
         'title': '支出',
       });
       final markdown = '结论在这里。\n\n```dsh-ui\n$block\n```\n\n后记';
-      expect(dshUiPlainText(markdown), '结论在这里。\n\n[视图] 支出：月均=¥4,180\n\n后记');
+      expect(dshUiPlainText(markdown), '结论在这里。\n\n[View] 支出: 月均=¥4,180\n\n后记');
     });
 
     test('leaves other fences alone, even ones that mention dsh-ui', () {
@@ -576,13 +576,13 @@ void main() {
     });
 
     test('an unclosed or broken block still becomes one line', () {
-      expect(dshUiPlainText('前文\n```dsh-ui\n{"type":"te'), '前文\n[视图]（格式有误，未能显示）');
+      expect(dshUiPlainText('前文\n```dsh-ui\n{"type":"te'), '前文\n[View] (formatting error, couldn’t display)');
       expect(dshUiPlainText('没有视图'), '没有视图');
     });
 
     test('a bare view JSON is summarised too', () {
       final block = jsonEncode({...stack([metric('月均', '¥4,180')]), 'title': '支出'});
-      expect(dshUiPlainText('结论在这里。\n\n$block\n\n后记'), '结论在这里。\n\n[视图] 支出：月均=¥4,180\n\n后记');
+      expect(dshUiPlainText('结论在这里。\n\n$block\n\n后记'), '结论在这里。\n\n[View] 支出: 月均=¥4,180\n\n后记');
     });
   });
 
@@ -629,12 +629,12 @@ void main() {
       expect(formatDshUiNumber(1e20), '1.0e+20');
     });
 
-    test('compact ticks use 万 and 亿', () {
+    test('compact ticks use K, M and B', () {
       expect(formatDshUiCompact(999), '999');
-      expect(formatDshUiCompact(1500), '1,500');
-      expect(formatDshUiCompact(12000), '1.2万');
-      expect(formatDshUiCompact(320000000), '3.2亿');
-      expect(formatDshUiCompact(-20000), '-2万');
+      expect(formatDshUiCompact(1500), '1.5K');
+      expect(formatDshUiCompact(12000), '12K');
+      expect(formatDshUiCompact(320000000), '320M');
+      expect(formatDshUiCompact(-20000), '-20K');
     });
   });
 }

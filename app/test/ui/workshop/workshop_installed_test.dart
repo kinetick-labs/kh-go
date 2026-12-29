@@ -18,7 +18,7 @@ import 'package:kh_app/ui/workshop/workshop_installed_sheet.dart';
 import 'package:kh_app/ui/workshop/workshop_item_sheet.dart';
 import 'package:kh_app/workshop/workshop_models.dart';
 import 'package:kh_app/workshop/workshop_repository.dart';
-import 'package:kh_client/dsh_client.dart' show PluginBundle;
+import 'package:kh_client/kh_client.dart' show PluginBundle;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -241,9 +241,9 @@ void main() {
         _list([_known(stateInstalled(), entry: stateEntry(version: '1.0.0'))], catalogError: 'workshop_network'),
       );
 
-      expect(find.text('小猫'), findsOneWidget);
+      expect(find.text('Cat'), findsOneWidget);
       expect(find.text('Update and withdrawal info may be out of date.'), findsOneWidget);
-      expect(find.textContaining('网络'), findsNothing);
+      expect(find.text('No connection. Try again later.'), findsNothing);
       _expectNoRawText();
 
       // 重试 asks the catalogue again, then re-reads the rows.
@@ -278,7 +278,7 @@ void main() {
           _known(stateInstalled(id: 'far', origin: otherStateOrigin), unavailable: 'workshop_other_origin'),
           _known(stateInstalled(id: 'lost'), unavailable: 'workshop_not_found'),
           _local(stateInstalled(id: 'broken', issue: 'workshop_pet_bad_pack')),
-          _local(stateInstalled(kind: 'companion', id: 'she', version: '3.1.0')),
+          _local(stateInstalled(kind: 'theme', id: 'paper', version: '3.1.0')),
           _local(_untrusted),
         ]),
       );
@@ -286,14 +286,14 @@ void main() {
       // No public entry: the receipt's id is the name; no catalogue half:
       // nothing about updates or withdrawal.
       expect(find.text('plain'), findsOneWidget);
-      expect(find.text('像素宠物 · 1.0.0'), findsOneWidget);
-      expect(find.text('新猫'), findsOneWidget);
-      expect(find.text('updated 1.0.0 · 有'), findsOneWidget);
-      expect(find.text('1.0.0 · 这个版本已被撤回'), findsOneWidget);
-      expect(find.text('1.0.0 · 来自别的工坊'), findsOneWidget);
-      expect(find.text('1.0.0 · 工坊里现在找不到它'), findsOneWidget);
-      expect(find.text('1.0.0 · 这个包损坏了'), findsOneWidget);
-      expect(find.text('伙伴 · 3.1.0'), findsOneWidget);
+      expect(find.text('Pixel pets · 1.0.0'), findsOneWidget);
+      expect(find.text('Cat'), findsOneWidget);
+      expect(find.text('1.0.0 · Update available'), findsOneWidget);
+      expect(find.text('1.0.0 · This version was withdrawn'), findsOneWidget);
+      expect(find.text('1.0.0 · From a different Workshop'), findsOneWidget);
+      expect(find.text('1.0.0 · Not in the Workshop right now'), findsOneWidget);
+      expect(find.text('1.0.0 · This pack is damaged'), findsOneWidget);
+      expect(find.text('Themes · 3.1.0'), findsOneWidget);
       // No trusted receipt: the local id and the problem, nothing guessed.
       expect(find.text('user:untrusted'), findsOneWidget);
       expect(find.text('Install record doesn\'t match'), findsOneWidget);
@@ -301,14 +301,18 @@ void main() {
     });
 
     testWidgets('a problem code nobody has named gets the general line', (tester) async {
-      await _pump(tester, _list([_local(stateInstalled(issue: 'workshop_companion_disabled'))]));
+      await _pump(tester, _list([_local(stateInstalled(issue: 'workshop_future_problem'))]));
 
-      expect(find.text('1.0.0 · 这一项有问题'), findsOneWidget);
+      expect(find.text('1.0.0 · Something is wrong with this item'), findsOneWidget);
       _expectNoRawText();
     });
 
     testWidgets('360 wide at 1.3×: long names and lines do not overflow', (tester) async {
-      final long = stateEntry(id: 'long', zh: '一只名字特别特别特别特别特别特别长的小猫咪和它的朋友们');
+      final long = stateEntry(
+        id: 'long',
+        zh: '一只名字特别特别特别特别特别特别长的小猫咪和它的朋友们',
+        en: '一只名字特别特别特别特别特别特别长的小猫咪和它的朋友们',
+      );
       await _pump(
         tester,
         _list(
@@ -371,11 +375,11 @@ void main() {
       await tester.tap(find.text('far'));
       await tester.pumpAndSettle();
 
-      expect(_inSheet('像素宠物'), findsOneWidget);
+      expect(_inSheet('Pixel pets'), findsOneWidget);
       expect(_inSheet('far'), findsNWidgets(2)); // the title and the id
       expect(_inSheet('1.0.0'), findsOneWidget);
       expect(_inSheet('other-workshop.example'), findsOneWidget);
-      expect(_inSheet('这是从别的工坊装的，这里查不到它的更新。'), findsOneWidget);
+      expect(_inSheet("This came from a different Workshop, so its updates can't be checked here."), findsOneWidget);
       // Removable wherever it came from; nothing to update from here.
       expect(_sheetUninstall, findsOneWidget);
       expect(find.textContaining('Update to'), findsNothing);
@@ -397,8 +401,8 @@ void main() {
       await tester.tap(find.text('cat'));
       await tester.pumpAndSettle();
 
-      expect(_inSheet('这个包损坏了，可能用不了。'), findsOneWidget);
-      expect(_inSheet('你装的这个版本已经被撤回。它还能用；有新版本就更新，没有的话建议卸载。'), findsOneWidget);
+      expect(_inSheet('This pack is damaged and may not work.'), findsOneWidget);
+      expect(_inSheet('The version you installed has been withdrawn. It still works; update if a newer version is listed, otherwise consider removing it.'), findsOneWidget);
       expect(_sheetUninstall, findsOneWidget);
       _expectNoRawText();
     });
@@ -409,14 +413,14 @@ void main() {
       await tester.tap(find.text('user:untrusted'));
       await tester.pumpAndSettle();
 
-      expect(_inSheet('本机标识'), findsOneWidget);
-      expect(_inSheet('它的安装记录对不上。'), findsOneWidget);
+      expect(_inSheet('Local ID'), findsOneWidget);
+      expect(_inSheet("Its install record doesn't match."), findsOneWidget);
       expect(_inSheet('Its install record can\'t be trusted, so it can\'t be uninstalled from here.'), findsOneWidget);
       expect(find.text('Uninstall'), findsNothing);
       // Nothing about a kind, a version or an origin it cannot vouch for.
-      expect(_inSheet('类型'), findsNothing);
-      expect(_inSheet('版本'), findsNothing);
-      expect(_inSheet('来自'), findsNothing);
+      expect(_inSheet('Kind'), findsNothing);
+      expect(_inSheet('Version'), findsNothing);
+      expect(_inSheet('From'), findsNothing);
       expect(bench.installed.uninstalled, isEmpty);
       _expectNoRawText();
     });
@@ -430,7 +434,7 @@ void main() {
         catalog: [WorkshopItemState(entry: entry, installed: local, updateAvailable: true)],
       );
 
-      await tester.tap(find.text('小猫'));
+      await tester.tap(find.text('Cat'));
       await tester.pumpAndSettle();
       await tester.tap(find.descendant(of: _sheet, matching: find.text('Update to 2.0.0')));
       await tester.pumpAndSettle();
@@ -442,7 +446,7 @@ void main() {
     testWidgets('更新 when the catalogue no longer has the item: says to refresh, opens nothing', (tester) async {
       await _pump(tester, _list([_known(stateInstalled(), entry: stateEntry(), update: true)]));
 
-      await tester.tap(find.text('小猫'));
+      await tester.tap(find.text('Cat'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Update to 2.0.0'));
       await tester.pumpAndSettle();
@@ -461,7 +465,7 @@ void main() {
 
       bench.installed.show(_list([_known(local, entry: stateEntry(), update: true)]));
       await tester.pumpAndSettle();
-      expect(_inSheet('更新到 2.0.0'), findsOneWidget);
+      expect(_inSheet('Update to 2.0.0'), findsOneWidget);
     });
   });
 
@@ -474,7 +478,7 @@ void main() {
       await tester.tap(_sheetUninstall);
       await tester.pumpAndSettle();
 
-      expect(find.text('Uninstall “cat”?'), findsOneWidget);
+      expect(find.text('Uninstall "cat"?'), findsOneWidget);
       expect(find.text('This deletes the copy on this phone. To use it again, get it from the Workshop again.'), findsOneWidget);
       expect(bench.installed.uninstalled, isEmpty);
 
@@ -510,7 +514,7 @@ void main() {
       await tester.tap(_sheetUninstall);
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('卸载后可能装不回来'), findsOneWidget);
+      expect(find.textContaining("The Workshop doesn't list it right now, so you may not be able to get it back."), findsOneWidget);
     });
 
     testWidgets('refused (another operation is running): a brief notice, nothing claimed', (tester) async {
@@ -625,14 +629,14 @@ void main() {
     });
 
     testWidgets('failed: the row keeps saying so and its sheet says why, in words', (tester) async {
-      final local = stateInstalled(kind: 'companion', id: 'she');
+      final local = stateInstalled(kind: 'theme', id: 'paper');
       final bench = await _pump(
         tester,
         _list([_local(local)], removal: WorkshopRemovalState(phase: WorkshopRemovalPhase.removing, target: local)),
       );
 
       // A re-read hands out a new object for the same receipt.
-      final again = stateInstalled(kind: 'companion', id: 'she');
+      final again = stateInstalled(kind: 'theme', id: 'paper');
       bench.installed.show(
         _list(
           [_local(again)],
@@ -650,9 +654,9 @@ void main() {
       expect(find.text('Uninstalled'), findsNothing);
       _expectNoRawText();
 
-      await tester.tap(find.text('she'));
+      await tester.tap(find.text('paper'));
       await tester.pumpAndSettle();
-      expect(_inSheet('没能卸载。她正在使用中，先退出「伙伴小屋」或关闭悬浮窗再试。'), findsOneWidget);
+      expect(_inSheet("Couldn't uninstall. This item is currently in use. Try again in a moment."), findsOneWidget);
       // Trying again is the person's call, and goes through the question again.
       expect(_sheetUninstall, findsOneWidget);
       expect(bench.installed.uninstalled, isEmpty);
@@ -660,7 +664,7 @@ void main() {
     });
 
     testWidgets('a failed uninstall is put away by 「知道了」, and the row says what the phone says again', (tester) async {
-      final local = stateInstalled(kind: 'companion', id: 'she');
+      final local = stateInstalled(kind: 'theme', id: 'paper');
       final bench = await _pump(
         tester,
         _list(
@@ -670,9 +674,9 @@ void main() {
       );
       expect(find.text('Couldn\'t uninstall'), findsOneWidget);
 
-      await tester.tap(find.text('she'));
+      await tester.tap(find.text('paper'));
       await tester.pumpAndSettle();
-      await tester.tap(_inSheet('知道了'));
+      await tester.tap(_inSheet('Got it'));
       await tester.pumpAndSettle();
 
       expect(bench.installed.state.removal.phase, WorkshopRemovalPhase.idle);
@@ -751,7 +755,7 @@ void main() {
       );
 
       expect(find.text('Uninstalled'), findsNothing);
-      expect(find.text('像素宠物 · 1.0.0'), findsOneWidget);
+      expect(find.text('Pixel pets · 1.0.0'), findsOneWidget);
     });
 
     testWidgets('share my setup button opens workshop setup share sheet with installed items and plugins', (tester) async {

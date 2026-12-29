@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:kh_app/tavern/tavern_backgrounds.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_chat_page.dart';
@@ -47,7 +48,7 @@ Future<String> _open(WidgetTester tester, {_FakeImport? import, String? chatId, 
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: TavernChatPage(chatId: chat),
       ),
     ),
@@ -87,7 +88,7 @@ void main() {
     expect(jsonDecode(prefs.getString('tavern.background.$chat')!)['path'], _first.path);
 
     // A second pick replaces the first (whose file the import lets go).
-    await tester.tap(find.text('Another picture'));
+    await tester.tap(find.text('Change'));
     await tester.pumpAndSettle();
     expect(import.previous, [null, _first]);
     expect(_shown(tester)?.path, _second.path);

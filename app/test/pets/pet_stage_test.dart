@@ -581,7 +581,7 @@ void main() {
       final bubble = find.byType(PetBubbleView);
       expect(bubble, findsOneWidget);
       expect(find.text('修复登录重复提交'), findsOneWidget);
-      expect(find.text('Error'), findsOneWidget);
+      expect(find.text('Something went wrong'), findsOneWidget);
       final r = tester.getRect(bubble);
       // Over the body and over what the state holds up (error's sparks).
       final top = math.min(deepy.contentBox.top, deepy.animFor(PetStateName.error).box.top);

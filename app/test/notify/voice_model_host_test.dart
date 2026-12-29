@@ -48,7 +48,7 @@ void main() {
     Future<void> fail() async {
       model.sent.add(const VoiceModelEvent(VoiceModelEventKind.failed, failure: VoiceModelFailure.network));
       await tester.pumpAndSettle();
-      expect(find.text('Voice model download failed: 网络连接失败'), findsOneWidget);
+      expect(find.text('Voice model download failed: Couldn’t reach the download source'), findsOneWidget);
     }
 
     // Started on Wi-Fi and failed; by the time 重试 is tapped the phone is on mobile data.
@@ -92,7 +92,7 @@ void main() {
     await tester.pump();
     model.sent.add(const VoiceModelEvent(VoiceModelEventKind.failed, failure: VoiceModelFailure.network, again: true));
     await tester.pumpAndSettle();
-    expect(find.text('Voice model download failed: 网络连接失败'), findsOneWidget);
+    expect(find.text('Voice model download failed: Couldn’t reach the download source'), findsOneWidget);
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
     expect(model.actions, ['redownload']);

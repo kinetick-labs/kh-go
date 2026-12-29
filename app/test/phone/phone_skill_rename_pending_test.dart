@@ -218,11 +218,11 @@ void main() {
     native.current = _skill('query', label: '分类', field: 'category');
     restore.complete(native.current);
     await settlePhone(tester);
-    expect(containerOf(tester).read(phoneSkillDetailProvider(_name)).value!.script!.parameters.first.label, 'Category');
+    expect(containerOf(tester).read(phoneSkillDetailProvider(_name)).value!.script!.parameters.first.label, '分类');
     await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
     expect(native.renames, [_request('query', 'term')]);
-    expect(find.textContaining('这次修改没有覆盖它'), findsOneWidget);
+    expect(find.textContaining('The skill changed meanwhile, so this edit didn\'t overwrite it'), findsOneWidget);
     expect(find.text('〔query〕'), findsOneWidget);
     expect(find.text('〔term〕'), findsNothing);
     expect(tester.takeException(), isNull);

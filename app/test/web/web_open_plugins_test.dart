@@ -215,8 +215,8 @@ void main() {
         'bundles': [_weather, _clock],
         'view': {'row': '@acme/dsh-clock'},
       });
-      expect(pressed(run), ['Plugins', '返回 时钟', '返回插件', '查看 天气']);
-      final backs = run.presses.where((p) => p.name.startsWith('Back')).toList();
+      expect(pressed(run), ['插件', '返回 时钟', '返回插件', '查看 天气']);
+      final backs = run.presses.where((p) => p.name.startsWith('返回')).toList();
       expect(backs[1].at - backs[0].at, greaterThanOrEqualTo(600), reason: 'each crumb gets its page drawn first');
       expect(landed(run), isTrue);
     }, skip: skip);

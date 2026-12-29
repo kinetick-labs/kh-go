@@ -1,4 +1,5 @@
 import 'package:kh_app/tavern/deferred_tavern.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_chat_tool_section.dart';
@@ -75,7 +76,7 @@ Future<void> _section(WidgetTester tester, Tavern tavern) async {
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: const Scaffold(
           body: SingleChildScrollView(child: TavernChatToolSection(chatId: _chat)),
         ),
@@ -104,20 +105,20 @@ void main() {
   testWidgets('掷骰 and 记事 each follow the settings, or are on or off for this chat', (tester) async {
     final engine = _Policy();
     await _section(tester, DeferredTavern(Future.value(engine)));
-    expect(_now(tester), '这局实际：掷骰开，记事关');
+    expect(_now(tester), 'In this chat: dice On, memories Off');
 
-    await _pick(tester, 'tavern-chat-tool-roll', '关');
+    await _pick(tester, 'tavern-chat-tool-roll', 'Off');
     _wrote(engine.writes.last, {
       'roll': {'enabled': false},
     });
-    expect(_now(tester), '这局实际：掷骰关，记事关');
+    expect(_now(tester), 'In this chat: dice Off, memories Off');
     expect(engine.global, isEmpty);
 
-    await _pick(tester, 'tavern-chat-tool-roll', '跟设置');
+    await _pick(tester, 'tavern-chat-tool-roll', 'As set');
     _wrote(engine.writes.last, {
       'roll': {'enabled': null},
     });
-    expect(_now(tester), '这局实际：掷骰开，记事关');
+    expect(_now(tester), 'In this chat: dice On, memories Off');
   });
 
   testWidgets('what the settings turned off stays off, and it says so', (tester) async {
@@ -129,12 +130,12 @@ void main() {
     await _section(tester, DeferredTavern(Future.value(engine)));
     expect(find.byKey(const ValueKey('tavern-chat-tool-held')), findsNothing);
 
-    await _pick(tester, 'tavern-chat-tool-roll', '开');
+    await _pick(tester, 'tavern-chat-tool-roll', 'On');
     _wrote(engine.writes.single, {
       'roll': {'enabled': true},
     });
     expect(find.text('What tavern settings turned off stays off, even if on here'), findsOneWidget);
-    expect(_now(tester), 'In this chat: dice 关, memories 关');
+    expect(_now(tester), 'In this chat: dice Off, memories Off');
   });
 
   testWidgets('记事方式 shows while memories are on here, and is chosen for this chat', (tester) async {
@@ -144,20 +145,20 @@ void main() {
       },
     );
     await _section(tester, DeferredTavern(Future.value(engine)));
-    expect(_now(tester), '这局实际：掷骰开，记事先问我');
+    expect(_now(tester), 'In this chat: dice On, memories Ask me first');
 
-    await _pick(tester, 'tavern-chat-tool-mode', '自动');
+    await _pick(tester, 'tavern-chat-tool-mode', 'Automatically');
     _wrote(engine.writes.single, {
       'remember': {'mode': 'auto'},
     });
-    expect(_now(tester), '这局实际：掷骰开，记事自动');
+    expect(_now(tester), 'In this chat: dice On, memories Automatically');
 
     // Off here: the way this chat chose stays in sight, to be put back.
-    await _pick(tester, 'tavern-chat-tool-remember', '关');
-    expect(_now(tester), 'In this chat: dice 开, memories 关');
+    await _pick(tester, 'tavern-chat-tool-remember', 'Off');
+    expect(_now(tester), 'In this chat: dice On, memories Off');
     expect(find.byKey(const ValueKey('tavern-chat-tool-mode')), findsOneWidget);
 
-    await _pick(tester, 'tavern-chat-tool-mode', '跟设置');
+    await _pick(tester, 'tavern-chat-tool-mode', 'As set');
     _wrote(engine.writes.last, {
       'remember': {'mode': null},
     });

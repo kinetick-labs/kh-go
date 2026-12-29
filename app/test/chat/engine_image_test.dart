@@ -110,7 +110,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(reader.reads, [_emoji]);
-    final retry = find.textContaining('Retry');
+    final retry = find.textContaining('Tap to retry');
     expect(retry, findsOneWidget);
     await tester.tap(retry);
     await tester.pump();
@@ -129,7 +129,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(reader.reads, [_emoji, _emoji]);
-    expect(find.textContaining('Retry'), findsNothing);
+    expect(find.textContaining('Tap to retry'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

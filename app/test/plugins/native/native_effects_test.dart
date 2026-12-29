@@ -128,7 +128,7 @@ void main() {
         issues: issues,
       );
       expect(late.map((e) => e.runtimeType), [PatchEffect, RefreshEffect]);
-      expect(issues.single.message, '点按 3 秒后才返回，已忽略');
+      expect(issues.single.message, 'Came back more than 3 s after the tap; ignored');
     });
 
     test('no gesture and a clock rollback both allow only data effects', () {

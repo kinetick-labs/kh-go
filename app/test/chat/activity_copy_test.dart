@@ -255,8 +255,8 @@ void main() {
     test('tool milestones: the 5th, 10th, 20th, 50th call of the turn', () {
       String? at(int done) =>
           flavorAt(model(ActivityKind.thinking, after: bash('ls'), toolsDone: done), Duration.zero)!.text;
-      expect(at(5), '工具 x5，手感来了');
-      expect(at(10), '工具连击 x10');
+      expect(at(5), 'Tools x5, getting into it');
+      expect(at(10), 'Tool combo x10');
       expect(at(50), 'Tools x50, working overtime');
       expect(toolMilestones.values, isNot(contains(at(6))));
     });
@@ -265,10 +265,10 @@ void main() {
       expect(holidayPool(DateTime(2026, 10, 24)), holidayPhrases['10-24']);
       expect(holidayPool(DateTime(2026, 12, 25)), holidayPhrases['12-25']);
       expect(holidayPool(DateTime(2026, 10, 20)), isNull);
-      expect(holidayPool(DateTime(2026, 2, 17)), contains('Good luck in the Year of the 马'));
-      expect(holidayPool(DateTime(2026, 2, 23, 23)), contains('Good luck in the Year of the 马'));
+      expect(holidayPool(DateTime(2026, 2, 17)), contains('Good luck in the Year of the Horse'));
+      expect(holidayPool(DateTime(2026, 2, 23, 23)), contains('Good luck in the Year of the Horse'));
       expect(holidayPool(DateTime(2026, 2, 24)), isNull);
-      expect(holidayPool(DateTime(2027, 2, 8)), contains('Good luck in the Year of the 羊'));
+      expect(holidayPool(DateTime(2027, 2, 8)), contains('Good luck in the Year of the Goat'));
     });
 
     test('the Lunar New Year table still covers next year', () {
@@ -316,11 +316,11 @@ void main() {
 
     test('long turns: 10 min, 30 min, every hour, each for 8 s', () {
       expect(longTurnReminder(const Duration(minutes: 9)), isNull);
-      expect(longTurnReminder(const Duration(minutes: 10)), '10 分钟了，这活不小');
+      expect(longTurnReminder(const Duration(minutes: 10)), 'Ten minutes. Quite a task');
       expect(longTurnReminder(const Duration(minutes: 10, seconds: 7)), isNotNull);
       expect(longTurnReminder(const Duration(minutes: 10, seconds: 8)), isNull);
-      expect(longTurnReminder(const Duration(minutes: 30)), '半小时了，喝口水？');
-      expect(longTurnReminder(const Duration(hours: 2)), '已经连续干了 2 小时，歇会儿？');
+      expect(longTurnReminder(const Duration(minutes: 30)), 'Half an hour. Water break?');
+      expect(longTurnReminder(const Duration(hours: 2)), '2 hours straight. Take a break?');
       expect(longTurnReminder(const Duration(hours: 2, minutes: 10)), isNull);
 
       final start = rareStart(rare: false);
@@ -331,7 +331,7 @@ void main() {
         turnStart: start,
       );
       expect(activityFlavor(a, start.add(const Duration(minutes: 30, seconds: 2))), (
-        text: '半小时了，喝口水？',
+        text: 'Half an hour. Water break?',
         source: FlavorSource.egg,
       ));
     });
@@ -342,7 +342,7 @@ void main() {
       final s = runInfoState();
       final a = runActivityOf(s)!;
       expect(a.kind, ActivityKind.tool);
-      expect(a.title, '跑');
+      expect(a.title, 'Run');
       expect(a.detail, 'flutter test');
       expect(a.detailIsCode, isTrue);
       expect(a.since, runInfoTestDispatched);
@@ -359,11 +359,11 @@ void main() {
         ],
       );
       expect(runActivityOf(draft())!.kind, ActivityKind.waiting);
-      expect(runActivityOf(draft())!.title, '思考中');
+      expect(runActivityOf(draft())!.title, 'Thinking');
       final thinking = runActivityOf(draft(reasoning: '嗯'))!;
-      expect((thinking.kind, thinking.title), (ActivityKind.thinking, '思考中'));
+      expect((thinking.kind, thinking.title), (ActivityKind.thinking, 'Thinking'));
       final writing = runActivityOf(draft(text: '⏵ 解释一下\n好的'))!;
-      expect((writing.kind, writing.title), (ActivityKind.writing, '写回复中'));
+      expect((writing.kind, writing.title), (ActivityKind.writing, 'Writing reply'));
       expect(writing.narration, '解释一下');
     });
 
@@ -381,7 +381,7 @@ void main() {
     test('compaction reads as its own state', () {
       final a = compactionActivity(runInfoState(), runInfoTestDispatched);
       expect(a.kind, ActivityKind.compaction);
-      expect(a.title, '压缩上下文');
+      expect(a.title, 'Compacting context');
       expect(a.turnStart, runInfoTurnTwoStart);
     });
   });
@@ -430,7 +430,7 @@ void main() {
         turnStart: start,
       );
       // 4 s into this step is slot 1 (a tip slot), right on the 10-minute mark.
-      expect(flavorAt(longTurn, phraseWindow), (text: '10 分钟了，这活不小', source: FlavorSource.egg));
+      expect(flavorAt(longTurn, phraseWindow), (text: 'Ten minutes. Quite a task', source: FlavorSource.egg));
 
       for (final kind in [ActivityKind.tool, ActivityKind.approval, ActivityKind.question]) {
         expect(flavorAt(model(kind, turnStart: start), phraseWindow), isNull);
@@ -479,7 +479,7 @@ void main() {
       expect(ohosSeen.intersection(iosOnly), isEmpty);
     });
 
-    test('all zh and en tips are distinct, disjoint from fun copy and fit a single pill line', () {
+    test('all supported tips are distinct, disjoint from fun copy and fit a single pill line', () {
       int displayColumns(String text) {
         var cols = 0;
         for (final r in text.runes) {
@@ -493,7 +493,7 @@ void main() {
       final saved = AppLocale.current;
       addTearDown(() => AppLocale.use(saved));
 
-      for (final (locale, maxCols) in [(AppLocale.en, 32), (AppLocale.en, 36)]) {
+      for (final (locale, maxCols) in [(AppLocale.en, 36), (AppLocale.ja, 52), (AppLocale.ko, 64), (AppLocale.es, 64), (AppLocale.ru, 64)]) {
         AppLocale.use(locale);
         final allTips = [
           ...universalTipPhrases,

@@ -196,7 +196,7 @@ void main() {
       expect(File(path).existsSync(), isTrue);
       await tester.tap(find.byKey(const ValueKey('launch-custom')));
       await tester.pumpAndSettle();
-      expect(selected(tester, '自定义'), isTrue);
+      expect(selected(tester, 'Custom'), isTrue);
       expect(import.picks, 0);
       handle.dispose();
     });
@@ -401,10 +401,10 @@ void main() {
     });
 
     for (final (problem, text) in [
-      (LaunchImportProblem.overLimit, '文件超过 30 MB'),
-      (LaunchImportProblem.tooLarge, '图片超过 8 MB'),
-      (LaunchImportProblem.unsupported, '支持 PNG、JPEG、WebP、GIF 和 MP4'),
-      (LaunchImportProblem.unreadable, '无法读取这个文件'),
+      (LaunchImportProblem.overLimit, 'The file is over 30 MB'),
+      (LaunchImportProblem.tooLarge, 'The picture is over 8 MB'),
+      (LaunchImportProblem.unsupported, 'Use a PNG, JPEG, WebP, GIF or MP4'),
+      (LaunchImportProblem.unreadable, 'Couldn’t read this file'),
     ]) {
       testWidgets('refused: $text', (tester) async {
         import.next = (null, problem);

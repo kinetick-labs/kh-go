@@ -95,7 +95,7 @@ void main() {
     // Generic allow-always label renders honestly as 允许此类 rather than 总是允许.
     await tester.tap(find.text('Allow similar'));
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.text('Decline'));
+    await tester.tap(find.text('Deny'));
     await tester.pump(const Duration(milliseconds: 300));
     expect(given, ['a', 'b', 'c']);
   });

@@ -60,7 +60,16 @@ void main() {
                 turn: 1,
                 startSeq: 1,
                 start: start,
-                spans: const [],
+                spans: [
+                  for (var i = 0; i < 3; i++)
+                    TraceSpan(
+                      kind: TraceKind.model,
+                      step: 1,
+                      seq: i + 2,
+                      start: start.add(Duration(seconds: i)),
+                      end: start.add(Duration(seconds: i + 1)),
+                    ),
+                ],
                 endSeq: 2,
                 end: start.add(const Duration(seconds: 1)),
                 endReason: const TurnEndReason('completed'),
@@ -75,7 +84,7 @@ void main() {
             builder: (context) => Scaffold(
               body: TextButton(
                 onPressed: () => showTrajectorySheet(context, sessionId: 's1', turn: 1),
-                child: const Text('打开'),
+                child: const Text('Open'),
               ),
             ),
           ),

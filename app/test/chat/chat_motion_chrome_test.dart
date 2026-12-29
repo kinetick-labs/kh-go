@@ -262,7 +262,7 @@ void main() {
       expect(find.byType(TextScramble), findsNWidgets(2));
 
       title.value = '修复登录重复提交';
-      status.value = const HeaderStatus(StatusTone.ok, '本机');
+      status.value = const HeaderStatus(StatusTone.ok, 'This phone');
       await tester.pump();
 
       final titleBoxDuring = tester.getSize(find.byType(TextScramble).first);
@@ -323,7 +323,7 @@ void main() {
       expect(tester.getSize(pillScramble), lockedSize);
 
       await tester.pump(const Duration(milliseconds: 280));
-      expect(find.text('V41 Flash 低'), findsOneWidget);
+      expect(find.text('V41 Flash Low'), findsOneWidget);
       expect(find.text('V41 Flash'), findsWidgets);
       expect(tester.takeException(), isNull);
     });
@@ -453,7 +453,7 @@ void main() {
         await tester.longPress(find.byIcon(AppIcons.send));
         await pumpFrames(tester, 4);
 
-        final steerSemantics = find.semantics.byLabel('插话');
+        final steerSemantics = find.semantics.byLabel('Steer');
         expect(steerSemantics, findsOneWidget);
         final steerNode = tester.getSemantics(find.byKey(const ValueKey('send-mode-steer')));
         expect(steerNode.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);

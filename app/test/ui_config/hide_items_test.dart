@@ -72,14 +72,14 @@ void main() {
   group('turnFooter & tokenCount', () {
     test('TurnFootnote.variants omits token count and speed when showTokens is false', () {
       final trace = runInfoState(finished: true).turns.single;
-      expect(TurnFootnote.variants(trace).first, '1 分 23 秒 · 5 步 · 80.1K tokens · 117 tokens/秒');
+      expect(TurnFootnote.variants(trace).first, '1 min 23 sec · 5 steps · 80.1K tokens · 117 tokens/sec');
       final withoutTokens = TurnFootnote.variants(trace, showTokens: false);
-      expect(withoutTokens.first, '1 分 23 秒 · 5 步');
+      expect(withoutTokens.first, '1 min 23 sec · 5 steps');
       for (final variant in withoutTokens) {
         expect(variant, isNot(contains('tokens')));
       }
       final noted = TurnFootnote.variants(trace, note: '自定义备注', showTokens: false);
-      expect(noted.first, '1 分 23 秒 · 5 步 · 自定义备注');
+      expect(noted.first, '1 min 23 sec · 5 steps · 自定义备注');
       expect(noted.skip(1).toList(), withoutTokens);
     });
 
@@ -192,7 +192,7 @@ void main() {
       await pumpStrip(hideTokens: false);
       await tester.longPress(find.byType(ActivityStrip));
       await pumpFrames(tester, 4);
-      expect(find.textContaining('42 tokens/sec'), findsOneWidget);
+      expect(find.textContaining('About 42 tokens/s'), findsOneWidget);
       // Let the 4s stats timer expire cleanly before replacing widget tree.
       await tester.pump(ActivityStrip.statsFor + const Duration(milliseconds: 50));
 

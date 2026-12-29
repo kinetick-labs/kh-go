@@ -93,7 +93,7 @@ void main() {
     final bridge = FakeBridge(contributions([plugin('empty-plugin', title: '空插件')]));
     await _pumpDrawer(tester, bridge);
 
-    await tester.longPress(find.widgetWithText(SessionTile, 'Current chat'));
+    await tester.longPress(find.widgetWithText(SessionTile, '当前对话'));
     await tester.pumpAndSettle();
 
     final groups = tester.widgetList<SheetGroup>(find.byType(SheetGroup)).toList();
@@ -124,7 +124,7 @@ void main() {
     );
     await _pumpDrawer(tester, bridge);
 
-    await tester.longPress(find.widgetWithText(SessionTile, 'Current chat'));
+    await tester.longPress(find.widgetWithText(SessionTile, '当前对话'));
     await tester.pumpAndSettle();
 
     final groups = tester.widgetList<SheetGroup>(find.byType(SheetGroup)).toList();
@@ -196,7 +196,7 @@ void main() {
     final harness = await _pumpDrawer(tester, bridge, activeSession: 's1');
 
     // Start in-flight invocation on s1.
-    await tester.longPress(find.widgetWithText(SessionTile, 'Current chat'));
+    await tester.longPress(find.widgetWithText(SessionTile, '当前对话'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('drawer-session-action|toolbox|export')));
     await tester.pumpAndSettle();
@@ -208,7 +208,7 @@ void main() {
     expect(harness.container.read(nativeWorkProvider.notifier).busy(keyS2), isFalse);
 
     // Re-open s1's sheet: tile is disabled while busy (spinner animates, so pump fixed frames).
-    await tester.longPress(find.widgetWithText(SessionTile, 'Current chat'));
+    await tester.longPress(find.widgetWithText(SessionTile, '当前对话'));
     await pumpFrames(tester);
     final busyTile = tester.widget<ListTile>(find.byKey(const ValueKey('drawer-session-action|toolbox|export')));
     expect(busyTile.enabled, isFalse);

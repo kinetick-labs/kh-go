@@ -74,10 +74,10 @@ void main() {
     testWidgets('header on the row grid; members line up with the folder name', (tester) async {
       await _pump(tester);
       final drawer = _rect(tester, find.byType(SessionsDrawer));
-      final header = find.widgetWithText(DrawerFolderHeader, 'Work');
+      final header = find.widgetWithText(DrawerFolderHeader, '工作');
       final headerRect = _rect(tester, header);
       final mark = _rect(tester, find.descendant(of: header, matching: find.byType(FolderMarkGlyph)));
-      final name = _rect(tester, find.descendant(of: header, matching: find.text('Work')));
+      final name = _rect(tester, find.descendant(of: header, matching: find.text('工作')));
       final member = find.widgetWithText(SessionTile, '解释 proot 的 link2symlink');
       final memberTitle = _rect(tester, find.descendant(of: member, matching: find.text('解释 proot 的 link2symlink')));
       final loose = find.widgetWithText(SessionTile, '修复登录按钮重复提交');

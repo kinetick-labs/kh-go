@@ -103,7 +103,7 @@ void main() {
     final container = await _pumpApp(tester);
     expect(_scheme(tester).primary, AppAccent.mist.seed);
 
-    await tester.tap(find.bySemanticsLabel('Color: 琥珀'));
+    await tester.tap(find.bySemanticsLabel('Color: Amber'));
     await tester.pumpAndSettle();
     expect(container.read(accentProvider), AppAccent.amber);
     expect(_scheme(tester).primary, AppAccent.amber.seed);
@@ -125,7 +125,7 @@ void main() {
     final container = await _pumpApp(tester);
     expect(find.byType(HueSlider), findsNothing);
 
-    await tester.tap(find.bySemanticsLabel('Color: 自定义'));
+    await tester.tap(find.bySemanticsLabel('Color: Custom'));
     await tester.pumpAndSettle();
     expect(find.byType(HueSlider), findsOneWidget);
     expect(container.read(appearanceProvider).source, AccentSource.custom);
@@ -146,7 +146,7 @@ void main() {
     expect(hue, closeTo(180, 2));
 
     // Back to a preset: the panel folds away, the custom colour is kept.
-    await tester.tap(find.bySemanticsLabel('Color: 雾蓝'));
+    await tester.tap(find.bySemanticsLabel('Color: Mist'));
     await tester.pumpAndSettle();
     expect(find.byType(HueSlider), findsNothing);
     expect(container.read(appearanceProvider).customColor, isNot(AppearanceSettings.defaultCustom));
@@ -159,7 +159,7 @@ void main() {
 
   testWidgets('wallpaper: the row follows the system colour and leaves to the last preset', (tester) async {
     final container = await _pumpApp(tester, wallpaper: _wallpaperBlue);
-    await tester.tap(find.bySemanticsLabel('Color: 松石'));
+    await tester.tap(find.bySemanticsLabel('Color: Aqua'));
     await tester.pumpAndSettle();
     expect(find.text('Use wallpaper colors'), findsOneWidget);
 
@@ -188,10 +188,10 @@ void main() {
   testWidgets('a screen reader can pick the mode and the colour (#157)', (tester) async {
     final container = await _pumpApp(tester);
     final semantics = tester.ensureSemantics();
-    tester.semantics.tap(find.semantics.byLabel('深色'));
+    tester.semantics.tap(find.semantics.byLabel('Dark'));
     await tester.pumpAndSettle();
     expect(container.read(settingsProvider).themeMode, ThemeMode.dark);
-    tester.semantics.tap(find.semantics.byLabel('配色：琥珀'));
+    tester.semantics.tap(find.semantics.byLabel('Color: Amber'));
     await tester.pumpAndSettle();
     expect(container.read(accentProvider), AppAccent.amber);
     semantics.dispose();
@@ -237,7 +237,7 @@ void main() {
     );
     final discs = [
       for (final p in [...AppAccent.presets.map((p) => p.label), 'Custom'])
-        tester.getRect(find.descendant(of: find.bySemanticsLabel('配色：$p'), matching: find.byType(CustomPaint)).first),
+        tester.getRect(find.descendant(of: find.bySemanticsLabel('Color: $p'), matching: find.byType(CustomPaint)).first),
     ];
     expect(discs.first.left - card.left, moreOrLessEquals(PickerGrid.inset, epsilon: 0.6));
     expect(card.right - discs.last.right, moreOrLessEquals(PickerGrid.inset, epsilon: 0.6));

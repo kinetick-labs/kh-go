@@ -1,5 +1,6 @@
 import 'dart:collection';
 
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_chat_page.dart';
@@ -186,7 +187,7 @@ Future<void> _open(WidgetTester tester, PreviewTavern tavern, {Size size = const
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: TavernChatPage(chatId: chat),
       ),
     ),
@@ -242,7 +243,7 @@ void main() {
     );
     await _openState(tester, _ObservedState(snapshot));
     final labels = [
-      for (final title in ['好感', '地点', 'Repeat'])
+      for (final title in ['好感', '地点', '重复'])
         tester.widget<Text>(find.byKey(ValueKey('tavern-state-change-$title'))).data,
     ];
     expect(labels, ['−0.5', 'changed', 'changed']);
@@ -274,7 +275,7 @@ void main() {
     expect(find.text('Variables'), findsOneWidget);
     expect(find.descendant(of: _row('affection'), matching: find.text('5')), findsOneWidget);
     expect(find.descendant(of: _row('location'), matching: find.text('旅店')), findsOneWidget);
-    expect(find.descendant(of: _row('stat_data'), matching: find.text('2 项')), findsOneWidget);
+    expect(find.descendant(of: _row('stat_data'), matching: find.text('2 items')), findsOneWidget);
     expect(tester.getTopLeft(_row('affection')).dy, lessThan(tester.getTopLeft(_row('location')).dy)); // sorted by name
 
     // An object opens in place; its values are rows of their own.
@@ -375,9 +376,9 @@ void main() {
     expect(tester.widget<Text>(find.byKey(const ValueKey('tavern-state-change-好感'))).data, '+3');
     expect(tester.widget<Text>(find.byKey(const ValueKey('tavern-state-change-地点'))).data, 'changed');
     expect(find.byKey(const ValueKey('tavern-state-change-秘密')), findsNothing);
-    expect(find.descendant(of: _row('Secret'), matching: find.text('她是逃犯')), findsNothing);
-    expect(find.descendant(of: _row('Secret'), matching: find.text('Spoiler · tap to see')), findsOneWidget);
-    await tester.tap(_row('Secret'));
+    expect(find.descendant(of: _row('秘密'), matching: find.text('她是逃犯')), findsNothing);
+    expect(find.descendant(of: _row('秘密'), matching: find.text('Spoiler · tap to see')), findsOneWidget);
+    await tester.tap(_row('秘密'));
     await tester.pumpAndSettle();
     expect(tester.widget<SelectableText>(find.byKey(const ValueKey('tavern-variable-whole'))).data, '她是逃犯');
   });
@@ -385,7 +386,7 @@ void main() {
   testWidgets("before anything is saved, the card's starting values say so", (tester) async {
     await _openState(tester, _Saved({'好感': 0}, legacy: false, preview: true));
     expect(find.descendant(of: _row('好感'), matching: find.text('0')), findsOneWidget);
-    expect(find.textContaining('下面是初始值'), findsOneWidget);
+    expect(find.textContaining('Nothing saved yet; these are the starting values'), findsOneWidget);
   });
 
   testWidgets('a value changed by hand goes to the engine at that message, and shows', (tester) async {

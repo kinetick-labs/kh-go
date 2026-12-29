@@ -12,12 +12,12 @@ import 'support/sample_chat.dart';
 void main() {
   test('bash shows its command; file tools show a workspace-relative path', () {
     final bash = ToolView.of(tool('a', 'bash', {'command': 'flutter  test\n  --x'}));
-    expect(bash.verb, '运行');
+    expect(bash.verb, 'Run');
     expect(bash.summary, 'flutter test --x');
     expect(bash.summaryIsCode, isTrue);
 
     final read = ToolView.of(tool('b', 'read', {'file_path': '/root/workspace/app/lib/main.dart'}));
-    expect(read.verb, '读取');
+    expect(read.verb, 'Read');
     expect(read.summary, 'app/lib/main.dart');
   });
 
@@ -144,7 +144,7 @@ void main() {
         'title': '登录重构',
         'with': ['codex'],
       }),
-      ('拉了一个群', '登录重构'),
+      ('Opened a room', '登录重构'),
     );
     expect(
       row({
@@ -153,7 +153,7 @@ void main() {
           {'title': '改超时'},
         ],
       }),
-      ('列出要做的事', '补测试 · 改超时'),
+      ('Listed tasks', '补测试 · 改超时'),
     );
     expect(row({'done': '**修好了**\n细节'}), ('Finished a task', '修好了'));
     expect(row({}), ('Looked at the room', ''));

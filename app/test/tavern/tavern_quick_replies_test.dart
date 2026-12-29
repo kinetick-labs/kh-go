@@ -1,3 +1,4 @@
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/tavern/tavern_quick_replies.dart';
@@ -20,7 +21,7 @@ Future<void> _open(WidgetTester tester, PreviewTavern tavern, Widget home) async
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: home,
       ),
     ),
@@ -43,7 +44,7 @@ void main() {
     await _open(tester, _tavern(), const TavernQuickRepliesPage());
     expect(find.text('No quick replies yet'), findsOneWidget);
 
-    await tester.tap(find.text('Add an entry'));
+    await tester.tap(find.text('Add one'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const ValueKey('tavern-qr-field')), '*环顾四周*');
     await tester.tap(find.byKey(const ValueKey('tavern-qr-save')));

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:kh_app/tavern/tavern_card_sites.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_character_page.dart';
@@ -60,7 +61,7 @@ Future<List<Uri>> _importLink(
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: const TavernHomePage(),
       ),
     ),
@@ -110,7 +111,7 @@ void main() {
       (_) => http.Response('<html></html>', 200, headers: {'content-type': 'text/html; charset=utf-8'}),
     );
     expect(tavern.imported, isEmpty);
-    expect(find.textContaining('这是网页不是卡文件'), findsOneWidget);
+    expect(find.textContaining('That’s a web page, not a card file'), findsOneWidget);
   });
 
   testWidgets('a failed download says the status', (tester) async {

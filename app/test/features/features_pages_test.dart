@@ -291,13 +291,18 @@ void main() {
       await _pump(tester, const AllFeaturesPage());
       await _reveal(tester, find.text('All settings'));
       Rect card(String title) =>
-          tester.getRect(find.ancestor(of: find.text(title), matching: find.byType(FeatureTileFor)).first);
+          tester.getRect(
+            find.ancestor(
+              of: find.text(title, skipOffstage: false),
+              matching: find.byType(FeatureTileFor),
+            ).first,
+          );
       final all = tester.getRect(find.ancestor(of: find.text('All settings'), matching: find.byType(GlassSurface)).first);
-      expect(all.left, card('Model').left);
-      expect(all.right, card('权限').right);
-      expect(all.left, card('手机操控').left);
-      expect(all.right, card('远程主机').right);
-      expect(all.top - card('远程主机').bottom, 12, reason: 'the grid\'s own gap');
+      expect(all.left, card('Models').left);
+      expect(all.right, card('Permissions').right);
+      expect(all.left, card('Phone control').left);
+      expect(all.right, card('Remote host').right);
+      expect(all.top - card('Remote host').bottom, 12, reason: 'the grid\'s own gap');
       final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
       expect(all.left, 16);
       expect(width - all.right, 16);
@@ -327,14 +332,14 @@ void main() {
           overrides: _fixed(),
         ),
       );
-      await tester.tap(find.text('Chat'));
+      await tester.tap(find.text('聊天'));
       await tester.pumpAndSettle();
       expect(find.byType(AllFeaturesPage), findsOneWidget);
       await _reveal(tester, find.text('Reference files and chats'));
       await tester.tap(find.text('Reference files and chats'));
       await tester.pumpAndSettle();
       expect(find.byType(AllFeaturesPage), findsNothing);
-      expect(find.text('Chat'), findsOneWidget);
+      expect(find.text('聊天'), findsOneWidget);
     });
 
     testWidgets('conversation items are disabled without a conversation', (tester) async {
@@ -355,8 +360,8 @@ void main() {
         await tester.tap(find.text(title));
       }
 
-      await tapItem('后台任务');
-      await tapItem('终端');
+      await tapItem('Background jobs');
+      await tapItem('Terminal');
       await pumpFrames(tester);
       expect(find.byType(JobsPage), findsNothing);
       expect(opened, isEmpty);
@@ -429,7 +434,7 @@ void main() {
       await tester.tap(find.text('日报提醒'));
       await tester.pumpAndSettle();
       expect(find.byType(ScheduleDetailPage), findsOneWidget);
-      expect(find.text('Every day 09:00'), findsOneWidget);
+      expect(find.text('Daily at 09:00'), findsOneWidget);
       expect(find.text('修复登录按钮重复提交'), findsOneWidget, reason: 'related conversation by title');
 
       await _reveal(tester, find.text('Delete automation'));
@@ -593,7 +598,7 @@ void main() {
           JobsPage(sessionId: 's1', now: _now),
           overrides: [...live(), jobsProvider.overrideWith((ref, id) => Stream.value(_jobs))],
         );
-        expect(find.text('working'), findsOneWidget);
+        expect(find.text('In progress'), findsOneWidget);
         expect(find.text('Ended · 2'), findsOneWidget);
         await tester.tap(find.text('npm run dev -- --host 0.0.0.0'));
         await tester.pumpAndSettle();

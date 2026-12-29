@@ -412,6 +412,7 @@ void main() {
       final scramble = find.byKey(const ValueKey('performance-text-scramble'));
       expect(scramble, findsOneWidget);
       await tester.ensureVisible(scramble);
+      await tester.pumpAndSettle();
       await tester.tap(scramble);
       await tester.pumpAndSettle();
 

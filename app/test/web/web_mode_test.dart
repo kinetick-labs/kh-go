@@ -531,7 +531,7 @@ void main() {
             builder: (context, ref, _) => Scaffold(
               body: TextButton(
                 onPressed: () => openDshWeb(context, ref, target: const DshWebTarget(panel: DshWebPanel.plugins)),
-                child: const Text('在网页版打开'),
+                child: const Text('Open in KH Go Web'),
               ),
             ),
           ),

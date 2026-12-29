@@ -244,8 +244,8 @@ void main() {
         expect(find.text(d), findsWidgets);
       }
       expect(find.bySemanticsLabel(RegExp('Verification code 0 0 1 2 3 4 5 6')), findsOneWidget);
-      expect(find.textContaining('仅一次机会'), findsOneWidget);
-      expect(find.textContaining('等电脑确认'), findsOneWidget);
+      expect(find.textContaining('One shot only'), findsOneWidget);
+      expect(find.textContaining('Waiting for the computer'), findsOneWidget);
 
       backend.phases.add(RelayPairingPhase.approved);
       await tester.pump();

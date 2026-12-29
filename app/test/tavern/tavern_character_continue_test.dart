@@ -1,3 +1,4 @@
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_character_page.dart';
@@ -23,7 +24,7 @@ Future<void> _openCharacter(WidgetTester tester, PreviewTavern tavern) async {
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: const TavernCharacterPage(characterId: 'sample-innkeeper'),
       ),
     ),
@@ -54,19 +55,19 @@ void main() {
     expect(find.byKey(const ValueKey('tavern-greetings')), findsNothing);
     expect(find.byKey(const ValueKey('tavern-continue-last')), findsOneWidget);
 
-    await tab('Configuration');
+    await tab('Setup');
     expect(find.byKey(const ValueKey('tavern-lorebook')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-character-report')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-character-card')), findsNothing);
 
-    await tab('Chat');
+    await tab('Chats');
     expect(find.byKey(const ValueKey('tavern-greetings')), findsOneWidget);
   });
 
   testWidgets('a first visit has 开始 as its one main button', (tester) async {
     await _openCharacter(tester, PreviewTavern(tick: Duration.zero));
     expect(find.byKey(const ValueKey('tavern-continue-last')), findsNothing);
-    expect(find.widgetWithText(FilledButton, 'Started '), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Start'), findsOneWidget);
   });
 
   testWidgets('the greetings, notes and definition come from the details, which the list leaves out', (tester) async {
@@ -105,7 +106,7 @@ void main() {
       lessThan(tester.getTopLeft(find.byKey(const ValueKey('tavern-greetings'))).dy),
     );
     expect(find.widgetWithText(OutlinedButton, 'New chat from this greeting'), findsOneWidget);
-    expect(find.widgetWithText(FilledButton, 'Started '), findsNothing);
+    expect(find.widgetWithText(FilledButton, 'Start'), findsNothing);
 
     await tester.tap(resume);
     await tester.pumpAndSettle();

@@ -147,7 +147,7 @@ void main() {
       SessionDetailPage.open(context, 's1', tab: SessionTab.progress);
       await pumpFrames(tester, 8);
       final tabs = tester.widget<GlassSegments>(find.byType(GlassSegments));
-      expect(tabs.labels[tabs.controller.index], '进度');
+      expect(tabs.labels[tabs.controller.index], 'Progress');
     });
 
     testWidgets('swiping the panel turns its tabs, never pulls the drawer', (tester) async {
@@ -156,10 +156,10 @@ void main() {
       await tester.fling(view, const Offset(-300, 0), 1200);
       await pumpFrames(tester, 8);
       GlassSegments tabs() => tester.widget<GlassSegments>(find.byType(GlassSegments));
-      expect(tabs().labels[tabs().controller.index], '改动');
+      expect(tabs().labels[tabs().controller.index], 'Changes');
       await tester.fling(view, const Offset(300, 0), 1200);
       await pumpFrames(tester, 8);
-      expect(tabs().labels[tabs().controller.index], '轨迹');
+      expect(tabs().labels[tabs().controller.index], 'Trajectory');
       expect(find.byType(SessionsDrawer), findsNothing);
     });
 
@@ -222,7 +222,7 @@ void main() {
       await pumpFrames(tester, 8);
       expect(find.byType(DetailSheetScope), findsNothing);
       final tabs = tester.widget<GlassSegments>(find.byType(GlassSegments));
-      expect(tabs.labels[tabs.controller.index], '改动');
+      expect(tabs.labels[tabs.controller.index], 'Changes');
       expect(tester.getRect(find.byType(SessionDetailPage)).right, _near(1280));
     });
   });

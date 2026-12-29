@@ -94,11 +94,13 @@ void main() {
   });
 
   test('CJK glyph locale and desktop fonts follow active locale', () {
-    expect(AppLocale.glyphLocaleFor(AppLocale.en), isNull);
+    expect(AppLocale.glyphLocaleFor(AppLocale.en), const Locale('zh', 'CN'));
     expect(AppLocale.glyphLocaleFor(AppLocale.ja), const Locale('ja', 'JP'));
     expect(AppLocale.glyphLocaleFor(AppLocale.ko), const Locale('ko', 'KR'));
     expect(AppLocale.glyphLocaleFor(AppLocale.ru), isNull);
     expect(AppLocale.glyphLocaleFor(AppLocale.es), isNull);
+    expect(AppLocale.glyphLocaleFor(const Locale('fr')), isNull);
+    expect(AppLocale.glyphLocaleFor(AppLocale.canonicalize(const Locale('fr'))), const Locale('zh', 'CN'));
 
     expect(AppType.desktopFamily('windows', locale: AppLocale.en), 'Noto Sans SC');
     expect(AppType.desktopFamily('windows', locale: AppLocale.ja), 'Yu Gothic UI');

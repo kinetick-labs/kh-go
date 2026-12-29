@@ -91,7 +91,7 @@ Future<ChatHarness> _openPanel(
               child: Center(
                 child: TextButton(
                   onPressed: () => showPlusPanel(context, files: files, generate: generate, sessionId: session),
-                  child: const Text('打开'),
+                  child: const Text('Open'),
                 ),
               ),
             ),
@@ -172,7 +172,7 @@ void main() {
             builder: (context) => Scaffold(
               body: TextButton(
                 onPressed: () async => picked = await showPlusPanel(context, generate: true),
-                child: const Text('打开'),
+                child: const Text('Open'),
               ),
             ),
           ),
@@ -180,7 +180,7 @@ void main() {
       );
       await tester.tap(find.text('Open'));
       await pumpFrames(tester);
-      await tester.tap(find.text('Generate'));
+      await tester.tap(find.text('Create'));
       await pumpFrames(tester);
       expect(picked, isA<GenerateChoice>());
     });
@@ -189,12 +189,12 @@ void main() {
   group('本对话', () {
     testWidgets('权限 shows the preset and opens its page; a pick runs /permission', (tester) async {
       final harness = await _openPanel(tester);
-      final row = find.ancestor(of: find.text('Permission'), matching: find.byType(ListPageRow));
+      final row = find.ancestor(of: find.text('Permissions'), matching: find.byType(ListPageRow));
       expect(find.descendant(of: row, matching: find.text('Workspace write')), findsOneWidget);
       await tester.tap(row);
       await pumpFrames(tester);
       expect(find.text('Permissions for this chat'), findsOneWidget);
-      expect(find.text('New chats: 工作区内修改'), findsOneWidget);
+      expect(find.text('New chats: Workspace write'), findsOneWidget);
       await tester.tap(find.text('Read only'));
       await pumpFrames(tester);
       expect(harness.controllers['s1']!.commandLines, ['/permission read-only']);
@@ -204,7 +204,7 @@ void main() {
 
     testWidgets('完全权限 asks first', (tester) async {
       final harness = await _openPanel(tester);
-      await tester.tap(find.text('Permission'));
+      await tester.tap(find.text('Permissions'));
       await pumpFrames(tester);
       await tester.tap(find.text('Full access'));
       await tester.pumpAndSettle();
@@ -389,7 +389,7 @@ void goldens() {
 
       testWidgets('本对话的权限 ($suffix)', (tester) async {
         await _openPanel(tester, brightness: brightness);
-        await tester.tap(find.text('Permission'));
+        await tester.tap(find.text('Permissions'));
         await tester.pumpAndSettle();
         await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/plus_panel_permission_$suffix.png'));
       });

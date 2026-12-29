@@ -413,7 +413,7 @@ void main() {
 
   group('TextShimmer', () {
     testWidgets('returns plain Text when inactive or gated off', (tester) async {
-      await tester.pumpWidget(_harness(textShimmer: false, child: const TextShimmer('正在思考', active: true)));
+      await tester.pumpWidget(_harness(textShimmer: false, child: const TextShimmer('Thinking', active: true)));
       await tester.pump(const Duration(seconds: 2));
       expect(find.text('Thinking'), findsOneWidget);
       expect(find.byType(ShaderMask), findsNothing);
@@ -489,7 +489,7 @@ void main() {
     });
 
     testWidgets('degrades to FluidTextSwap when disabled', (tester) async {
-      await tester.pumpWidget(_harness(textScramble: false, child: const TextScramble('新对话')));
+      await tester.pumpWidget(_harness(textScramble: false, child: const TextScramble('New chat')));
       expect(find.byType(FluidTextSwap), findsOneWidget);
       expect(find.text('New chat'), findsOneWidget);
     });
@@ -609,7 +609,7 @@ void main() {
           builder: (context) => glassSelectionToolbar(
             context,
             const TextSelectionToolbarAnchors(primaryAnchor: Offset(160, 120)),
-            [ContextMenuButtonItem(label: '复制', onPressed: () {})],
+            [ContextMenuButtonItem(label: 'Copy', onPressed: () {})],
           ),
         ),
       );

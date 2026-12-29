@@ -127,8 +127,8 @@ void main() {
     await _pump(tester, client, _Schedules([]));
     expect(_key, findsNothing);
     final pill = tester.getRect(find.byKey(const ValueKey('chat-title-pill')));
-    final title = tester.getRect(find.text('Every day的构建检查'));
-    final status = tester.getRect(find.text('This phone'));
+    final title = tester.getRect(find.text('每天的构建检查'));
+    final status = tester.getRect(find.text('本机'));
     expect(title.left - pill.left, 16);
     expect(pill.right - (title.right > status.right ? title.right : status.right), moreOrLessEquals(16, epsilon: 0.5));
   });
@@ -142,12 +142,12 @@ void main() {
     expect(titleTaps, 0);
     expect(find.byType(ScheduleTaskSheetPage), findsOneWidget);
     expect(find.text('日报提醒'), findsOneWidget);
-    expect(find.text('Every day 21:30'), findsOneWidget);
-    expect(find.text('Next runs'), findsOneWidget);
+    expect(find.text('Daily at 21:30'), findsOneWidget);
+    expect(find.text('Up next'), findsOneWidget);
     expect(find.text('Today 21:30'), findsOneWidget);
     expect(find.text('In 6 h'), findsOneWidget);
     expect(find.text('Tomorrow 21:30'), findsOneWidget);
-    expect(find.text('周一 21:30'), findsOneWidget);
+    expect(find.text('Mon 21:30'), findsOneWidget);
     expect(find.text('Run now'), findsOneWidget);
     expect(find.text('Manage'), findsOneWidget);
   });
@@ -214,8 +214,8 @@ void main() {
     expect(find.byType(ScheduleTaskSheetList), findsOneWidget);
     expect(find.text('Automations'), findsOneWidget);
     // The interval task is ten minutes overdue: it leads, in warning.
-    final overdue = find.text('每 2 h · 已逾期 10 min');
-    final upcoming = find.text('每天 21:30 · Next 今天 21:30');
+    final overdue = find.text('Every 2 hours · 10 min overdue');
+    final upcoming = find.text('Daily at 21:30 · Next Today 21:30');
     expect(overdue, findsOneWidget);
     expect(upcoming, findsOneWidget);
     expect(tester.getRect(overdue).top, lessThan(tester.getRect(upcoming).top));
@@ -273,12 +273,12 @@ void main() {
     await _pump(tester, client, _Schedules([_daily()]));
     final node = tester.getSemantics(find.byKey(const ValueKey('cap')));
     final data = node.getSemanticsData();
-    expect(data.label, '自动化任务：日报提醒，下次今天 21:30');
+    expect(data.label, 'Automation: 日报提醒, next Today 21:30');
     expect(data.flagsCollection.isButton, isTrue);
     expect(data.hasAction(SemanticsAction.tap), isTrue);
     // The pill keeps its own label; the key isn't merged into it.
-    expect(find.bySemanticsLabel(RegExp('Every day的构建检查')), findsWidgets);
-    expect(find.bySemanticsLabel(RegExp('Every day的构建检查.*自动化任务')), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('每天的构建检查')), findsWidgets);
+    expect(find.bySemanticsLabel(RegExp('每天的构建检查.*Automation')), findsNothing);
     semantics.dispose();
   });
 }

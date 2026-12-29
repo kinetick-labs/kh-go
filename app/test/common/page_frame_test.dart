@@ -13,7 +13,7 @@ void main() {
       goldenApp(
         brightness: Brightness.light,
         home: AppPage.list(
-          title: '设置',
+          title: 'Settings',
           children: [for (var i = 0; i < 30; i++) SizedBox(height: 60, child: Text('正文 $i'))],
         ),
       ),

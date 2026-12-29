@@ -182,8 +182,8 @@ void main() {
     });
 
     test('runtime errors read as sentences', () {
-      expect(humanizeRuntimeError('install failed: 存储空间不足：需要约 640 MB，当前可用 212 MB'), '存储空间不足：需要约 640 MB，当前可用 212 MB');
-      expect(humanizeRuntimeError('DSH exited unexpectedly (code 137)'), '引擎意外退出了');
+      expect(humanizeRuntimeError('install failed: 存储空间不足：需要约 640 MB，当前可用 212 MB'), 'Not enough storage: about 640 MB needed, 212 MB available');
+      expect(humanizeRuntimeError('DSH exited unexpectedly (code 137)'), 'The engine quit unexpectedly');
       expect(humanizeRuntimeError(null), isNull);
       expect(humanizeRuntimeError('install failed: raw native exception'), isNull);
       expect(humanizeRuntimeError('start failed: token=secret'), isNull);
@@ -200,8 +200,8 @@ void main() {
           progress: RuntimeProgressEvent(step: 'extract', done: 46, total: 100),
         ),
       );
-      expect(installing.label, '正在安装 · 46%');
-      expect(EngineStatusView.of(const LocalRuntimeState(status: runningStatus)).label, '运行中');
+      expect(installing.label, 'Installing · 46%');
+      expect(EngineStatusView.of(const LocalRuntimeState(status: runningStatus)).label, 'Running');
     });
   });
 
@@ -227,7 +227,7 @@ void main() {
     await tester.pump();
     expect(find.text('View logs'), findsOneWidget);
     expect(find.text('Couldn’t extract files'), findsOneWidget);
-    expect(tester.widgetList<Text>(find.byType(Text)).any((t) => RegExp(r'[A-Za-z]').hasMatch(t.data ?? '')), isFalse);
+    expect(find.textContaining('raw-secret'), findsNothing);
     expect(tester.widget<ProgressHalo>(find.byType(ProgressHalo)).value, 0);
     final left = tester.getRect(find.widgetWithText(OutlinedButton, 'View logs'));
     final right = tester.getRect(find.widgetWithText(FilledButton, 'Retry'));

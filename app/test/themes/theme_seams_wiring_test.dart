@@ -216,7 +216,7 @@ void main() {
 
   testWidgets('user bubble: corners, padding, border token and label', (tester) async {
     await _pump(tester, _pack, const UserBubble(text: '你好'));
-    expect(find.text('旅人'), findsOneWidget);
+    expect(find.text('Traveller'), findsOneWidget);
     final decoration = _decorationOf<ShapeDecoration>(tester, find.byType(UserBubble));
     final shape = decoration.shape as BeveledRectangleBorder;
     expect(shape.side.color, const Color(_red));
@@ -227,7 +227,7 @@ void main() {
     expect(text.left - bubble.left, 20);
     expect(text.top - bubble.top, 12);
     // The label sits 4 above the bubble, its right end on the bubble's.
-    final label = tester.getRect(find.text('旅人'));
+    final label = tester.getRect(find.text('Traveller'));
     expect(bubble.top - label.bottom, 4);
     expect(label.right, bubble.right);
   });
@@ -368,7 +368,7 @@ void main() {
   });
 
   testWidgets('reply Markdown: link, heading and bullet styles, only in a reply', (tester) async {
-    const source = '## 标题\n\n- 一\n- 二\n\n看 [这里](https://example.com) 和 `code`。\n\n```dart\nvoid a() {}\n```';
+    const source = '## Title\n\n- 一\n- 二\n\n看 [这里](https://example.com) 和 `code`。\n\n```dart\nvoid a() {}\n```';
     await _pump(tester, _pack, const MarkdownBody(text: source, selectable: false, replyTypography: true));
     final context = tester.element(find.byType(GptMarkdown).first);
     final markdownTheme = GptMarkdownTheme.of(context);
@@ -439,15 +439,15 @@ void main() {
     );
     expect(find.text('见字如面'), findsOneWidget);
     expect(find.text('落笔吧'), findsOneWidget);
-    expect(find.text('Ink'), findsOneWidget);
+    expect(find.text('墨'), findsOneWidget);
     expect(find.byType(WhaleTail), findsNothing);
     final theme = Theme.of(tester.element(find.byType(ChatEmptyState)));
-    final seal = find.ancestor(of: find.text('Ink'), matching: find.byType(DecoratedBox)).first;
+    final seal = find.ancestor(of: find.text('墨'), matching: find.byType(DecoratedBox)).first;
     final sealDecoration = tester.widget<DecoratedBox>(seal).decoration as ShapeDecoration;
     expect(sealDecoration.color, theme.colorScheme.primary);
     expect(sealDecoration.shape, isA<BeveledRectangleBorder>());
-    expect(tester.getSize(find.ancestor(of: find.text('Ink'), matching: find.byType(SizedBox)).first).width, 56 * 1.5);
-    expect(find.ancestor(of: find.text('Ink'), matching: find.byType(Transform)), findsWidgets);
+    expect(tester.getSize(find.ancestor(of: find.text('墨'), matching: find.byType(SizedBox)).first).width, 56 * 1.5);
+    expect(find.ancestor(of: find.text('墨'), matching: find.byType(Transform)), findsWidgets);
 
     // Greeting, subtitle, the chip's fill and the first card's badge share the line.
     final line = tester.getRect(find.text('见字如面')).left;

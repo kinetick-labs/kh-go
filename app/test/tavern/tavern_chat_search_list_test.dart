@@ -1,3 +1,4 @@
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_home_page.dart';
@@ -30,13 +31,13 @@ Future<(String, String)> _open(WidgetTester tester) async {
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: const TavernHomePage(),
       ),
     ),
   );
   await tester.pumpAndSettle();
-  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-sections')), matching: find.text('Chat')));
+  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-sections')), matching: find.text('Chats')));
   await tester.pumpAndSettle();
   return (inn, nav);
 }

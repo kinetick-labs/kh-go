@@ -1,5 +1,6 @@
 import 'package:kh_app/state/settings_state.dart';
 import 'package:kh_app/tavern/deferred_tavern.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_chat_page.dart';
@@ -120,7 +121,7 @@ Widget _page(_GroupTools tavern) => ProviderScope(
     theme: withTestFonts(buildLightTheme()),
     locale: const Locale('en'),
     supportedLocales: const [Locale('en')],
-    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
     home: TavernChatPage(chatId: tavern.chat),
   ),
 );
@@ -158,9 +159,9 @@ void main() {
     await tester.pumpAndSettle();
     final a = 'tavern-tools-${tavern.replies['lt-a']}';
     final b = 'tavern-tools-${tavern.replies['lt-b']}';
-    expect(_in(a, find.text('潜行：🎲 1d6 掷出 4')), findsOneWidget);
+    expect(_in(a, find.text('潜行：🎲 1d6 rolled 4')), findsOneWidget);
     expect(_in(a, find.textContaining('说服')), findsNothing);
-    expect(_in(b, find.text('说服：🎲 1d20 掷出 17')), findsOneWidget);
+    expect(_in(b, find.text('说服：🎲 1d20 rolled 17')), findsOneWidget);
     expect(_in(b, find.textContaining('潜行')), findsNothing);
   });
 
@@ -178,6 +179,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(tavern.known, contains('lt-b'));
     await tester.ensureVisible(find.byKey(ValueKey(b)));
-    expect(_in(b, find.text('说服：🎲 1d20 掷出 17')), findsOneWidget);
+    expect(_in(b, find.text('说服：🎲 1d20 rolled 17')), findsOneWidget);
   });
 }

@@ -87,7 +87,7 @@ class _ArchiveLauncher extends ConsumerWidget {
           onPicked(id);
           ref.read(currentSessionProvider.notifier).select(id);
         },
-        child: const Text('打开归档'),
+        child: const Text('Open 归档'),
       ),
     ),
   );

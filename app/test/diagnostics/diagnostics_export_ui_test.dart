@@ -72,7 +72,7 @@ class _Host extends StatelessWidget {
           Center(
             child: TextButton(
               onPressed: () => unawaited(showDiagnosticsExportSheet(context)),
-              child: const Text('打开导出'),
+              child: const Text('Open export'),
             ),
           ),
           const SizedBox(height: 120),
@@ -142,11 +142,11 @@ void main() {
     const picked = 'file://docs/storage/Users/currentUser/Download/d.zip';
 
     test('the words, by OS and by what came back', () {
-      expect(diagnosticsStepText(DiagnosticsStep.saving, harmony: true), '正在保存…');
-      expect(diagnosticsStepText(DiagnosticsStep.saving, harmony: false), '正在存到「下载」…');
-      expect(diagnosticsStepText(DiagnosticsStep.packing, harmony: true), '正在打包…');
-      expect(diagnosticsSavedText(picked), '已保存');
-      expect(diagnosticsSavedText('Download/KH-Go/d.zip'), '已存到 下载/KH-Go/d.zip');
+      expect(diagnosticsStepText(DiagnosticsStep.saving, harmony: true), 'Saving…');
+      expect(diagnosticsStepText(DiagnosticsStep.saving, harmony: false), 'Saving to Downloads…');
+      expect(diagnosticsStepText(DiagnosticsStep.packing, harmony: true), 'Packing…');
+      expect(diagnosticsSavedText(picked), 'Saved');
+      expect(diagnosticsSavedText('Download/KH-Go/d.zip'), 'Saved to Downloads/KH-Go/d.zip');
     });
 
     testWidgets('asks where, and says 已保存 instead of the URI', (tester) async {
@@ -188,7 +188,7 @@ void main() {
         failWith: PlatformException(code: 'cancelled'),
         os: 'ohos',
       );
-      await tester.tap(find.text('Open 导出'));
+      await tester.tap(find.text('Open export'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
       await tester.tap(find.text('Save to file').last);
@@ -219,7 +219,7 @@ void main() {
 
   testWidgets('the sheet closes before it confirms a save', (tester) async {
     final exporter = await _pump(tester);
-    await tester.tap(find.text('Open 导出'));
+    await tester.tap(find.text('Open export'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('Export diagnostics bundle'), findsOneWidget);
@@ -236,7 +236,7 @@ void main() {
 
   testWidgets('sharing from the sheet closes it once sent', (tester) async {
     final exporter = await _pump(tester);
-    await tester.tap(find.text('Open 导出'));
+    await tester.tap(find.text('Open export'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     await tester.tap(find.text('Share diagnostics bundle').last);
@@ -251,7 +251,7 @@ void main() {
 
   testWidgets('sheet geometry: the card on the 20 gutter, the note on its content column', (tester) async {
     await _pump(tester);
-    await tester.tap(find.text('Open 导出'));
+    await tester.tap(find.text('Open export'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     final sheet = find.byType(BottomSheet);
@@ -305,7 +305,7 @@ void main() {
     () => const _Host(),
     overrides: () => [diagnosticsExporterProvider.overrideWithValue(_ScriptedExporter())],
     before: (tester) async {
-      await tester.tap(find.text('Open 导出'));
+      await tester.tap(find.text('Open export'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
     },

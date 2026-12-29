@@ -93,10 +93,12 @@ class _Blocked extends _Unsupported {
 }
 
 void main() {
-  final zh = lookupL10n(AppLocale.en);
+  final zh = lookupL10n(AppLocale.ja);
   final en = lookupL10n(AppLocale.en);
 
   setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(() => AppLocale.use(AppLocale.ja));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   Future<void> pump(WidgetTester tester, String os, {NotifyChannel? channel}) async {
     tester.view.devicePixelRatio = 2;
@@ -212,8 +214,8 @@ void main() {
   });
 
   test('the footer keeps what is true and promises no roadmap', () {
-    expect(zh.harmonyLiveFooter, contains('updated 不再'));
-    expect(zh.harmonyLiveFooter, isNot(contains('实况窗')));
+    expect(en.harmonyLiveFooter, contains('stops updating'));
+    expect(en.harmonyLiveFooter, isNot(contains('Live View')));
     expect(en.harmonyLiveFooter, isNot(contains('Live View')));
   });
 

@@ -5,7 +5,7 @@
     {
       "pointer": "",
       "kind": "fatal",
-      "message": "第 1 行第 53 列：嵌套太深"
+      "message": "Line 1, column 53: Nesting is too deep"
     }
   ]
 }

@@ -173,7 +173,7 @@ void main() {
     final capsule = tester.getRect(find.byType(Composer));
     final field = tester.getRect(find.byType(TextField));
     near(field.left - capsule.left, 18, 'text starts without an empty key');
-    expect(tester.widget<TextField>(find.byType(TextField)).decoration!.hintText, '给 Writer 发消息…');
+    expect(tester.widget<TextField>(find.byType(TextField)).decoration!.hintText, 'Message Writer…');
     final send = tester.getRect(
       find.ancestor(of: find.byIcon(AppIcons.send), matching: find.byType(AnimatedContainer)).first,
     );
@@ -191,7 +191,7 @@ void main() {
       final row = find.widgetWithText(ListPageRow, title);
       final icon = tester.getRect(find.descendant(of: addRow, matching: find.byType(Icon)).first);
       final avatar = tester.getRect(
-        find.descendant(of: row, matching: find.byType(add == '新建 Bot' ? BotAvatar : RoomAvatar)).first,
+        find.descendant(of: row, matching: find.byType(add == 'New bot' ? BotAvatar : RoomAvatar)).first,
       );
       near(icon.center.dx, avatar.center.dx, 'leading centres');
     }

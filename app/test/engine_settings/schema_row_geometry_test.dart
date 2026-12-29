@@ -121,7 +121,7 @@ void main() {
       'the local fallback row: the web line in full under the title, glyph on the chevrons\' column, $scale×',
       (tester) async {
         await pumpCatalogFields(tester, {'text': 'Voice input', 'callable': null}, scale: scale);
-        const web = '在网页版编辑此项';
+        const web = 'Edit this item on the web';
         final fallback = rowOf('Callable');
         final line = find.descendant(of: fallback, matching: find.text(web));
         expect(line, findsOneWidget);

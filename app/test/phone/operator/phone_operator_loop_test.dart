@@ -95,7 +95,7 @@ void main() {
       if (ending == 'complete') expect(result.evidence, ['  [1] Saved']);
       if (ending == 'error') expect(result.reason, contains('模型请求中断'));
       if (ending == 'trailing') expect(result.reason, contains('计划格式错误'));
-      if (ending == 'cancel') expect(result.reason, contains('Stopped'));
+      if (ending == 'cancel') expect(result.reason, contains('任务已停止'));
     }
   });
 
@@ -335,7 +335,7 @@ void main() {
     final end = await result;
     await chunks.close();
     expect(end.completed, isFalse);
-    expect(end.message, contains('Save'));
+    expect(end.message, contains('保存'));
     expect(end.screen.text, contains('拒绝页面'));
     expect(end.steps.single, contains('denied'));
     expect(run.actions, hasLength(1));
@@ -601,7 +601,7 @@ void main() {
     cancellation.cancel();
     final end = await result;
     expect(end.completed, isFalse);
-    expect(end.reason, contains('Stopped'));
+    expect(end.reason, contains('任务已停止'));
     expect(aborted, isTrue);
   });
 

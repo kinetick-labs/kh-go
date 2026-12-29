@@ -8,7 +8,7 @@ import 'package:kh_app/ui/tavern/tavern_draft_page.dart';
 import 'package:kh_app/ui/tavern/tavern_draft_trial_page.dart';
 import 'package:kh_app/ui/tavern/tavern_drafts_page.dart';
 import 'package:kh_app/ui/theme/theme.dart';
-import 'package:kh_tavern/dsh_tavern.dart';
+import 'package:kh_tavern/kh_tavern.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -265,10 +265,13 @@ void main() {
   final l10n = lookupL10n(AppLocale.en);
 
   test('a change is placed in the words the card pages use; elsewhere it stays a pointer', () {
-    expect(tavernDraftPlace(l10n, '/data/first_mes'), '开场白');
-    expect(tavernDraftPlace(l10n, '/data/alternate_greetings/0'), '开场白 2');
-    expect(tavernDraftPlace(l10n, '/data/character_book/entries/2/content'), '世界书 › 第 3 条 › 内容');
-    expect(tavernDraftPlace(l10n, '/entries/0/keys'), '第 1 条 › 关键词');
+    expect(tavernDraftPlace(l10n, '/data/first_mes'), l10n.tavernGreeting);
+    expect(tavernDraftPlace(l10n, '/data/alternate_greetings/0'), l10n.tavernGreetingNumber(2));
+    expect(
+      tavernDraftPlace(l10n, '/data/character_book/entries/2/content'),
+      '${l10n.tavernLorebook} › ${l10n.tavernDraftEntry(3)} › ${l10n.tavernLorebookFieldContent}',
+    );
+    expect(tavernDraftPlace(l10n, '/entries/0/keys'), '${l10n.tavernDraftEntry(1)} › ${l10n.tavernLorebookFieldKeys}');
     expect(tavernDraftPlace(l10n, '/data/extensions/x~1y'), '/data/extensions/x~1y');
   });
 
@@ -292,12 +295,12 @@ void main() {
     expect(tavernDraftWithDependents(['c1'], changes), {'c1'});
   });
 
-  testWidgets('apply sends the ticked changes with the saved authority; after it, 按现在的版本继续 keeps the rest', (
+  testWidgets('apply sends the ticked changes with the saved authority; after it, Continue from now keeps the rest', (
     tester,
   ) async {
     final tavern = _Drafts();
     await _open(tester, tavern);
-    expect(find.descendant(of: _change('c1'), matching: find.text('Greeting')), findsOneWidget);
+    expect(find.descendant(of: _change('c1'), matching: find.text(l10n.tavernGreeting)), findsOneWidget);
     expect(find.descendant(of: _change('c1'), matching: find.text('你又来了。')), findsOneWidget);
 
     // c3's keys go with c2's content: unticking c2 unticks c3 too.
@@ -305,14 +308,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(_box(tester, 'c2').value, isFalse);
     expect(_box(tester, 'c3').value, isFalse);
-    expect(find.text('Apply 1'), findsOneWidget);
+    expect(find.text(l10n.tavernDraftApply(1)), findsOneWidget);
 
     await tester.tap(find.byKey(ValueKey('tavern-draft-apply-${_card.physicalResourceId}')));
     await tester.pumpAndSettle();
     expect(tavern.applied.single.ids, ['c1']);
     expect(tavern.applied.single.expected, _authority);
-    expect(find.text('Applied to 林晚'), findsOneWidget);
-    expect(find.descendant(of: _change('c1'), matching: find.text('Applied')), findsOneWidget);
+    expect(find.text(l10n.tavernDraftApplied('林晚')), findsOneWidget);
+    expect(find.descendant(of: _change('c1'), matching: find.text(l10n.tavernDraftAppliedChange)), findsOneWidget);
 
     await tester.tap(find.byKey(ValueKey('tavern-draft-catch-up-${_card.physicalResourceId}')));
     await tester.pumpAndSettle();
@@ -320,13 +323,13 @@ void main() {
     expect(_change('c1'), findsNothing);
   });
 
-  testWidgets('a card changed since the draft began: it says so, and 按现在的版本继续 keeps every change', (tester) async {
+  testWidgets('a card changed since the draft began: it says so, and Continue from now keeps every change', (tester) async {
     final tavern = _Drafts()..applyError = const TavernAuthoringException('authority_conflict', 'moved');
     await _open(tester, tavern);
     await tester.tap(find.byKey(ValueKey('tavern-draft-apply-${_card.physicalResourceId}')));
     await tester.pumpAndSettle();
     expect(tavern.applied.single.ids, ['c1', 'c2', 'c3']);
-    expect(find.textContaining('起草后又被改过了'), findsOneWidget);
+    expect(find.textContaining(l10n.tavernDraftBehind('林晚')), findsOneWidget);
 
     await tester.tap(find.byKey(ValueKey('tavern-draft-catch-up-${_card.physicalResourceId}')));
     await tester.pumpAndSettle();
@@ -371,18 +374,18 @@ void main() {
     expect(find.text(l10n.tavernDraftAiDone), findsOneWidget);
   });
 
-  testWidgets('a card with no drafts: 新草稿 starts one on it and opens it', (tester) async {
+  testWidgets('a card with no drafts: New draft starts one on it and opens it', (tester) async {
     final tavern = _Drafts();
     await _open(tester, tavern, home: const TavernDraftsPage(characterId: 'lin'));
     expect(find.byKey(const ValueKey('tavern-drafts-empty')), findsOneWidget);
-    await tester.tap(find.text('New draft').last);
+    await tester.tap(find.text(l10n.tavernDraftNew).last);
     await tester.pumpAndSettle();
     expect(tavern.created!.single.physicalResourceId, _card.physicalResourceId);
     expect(find.byType(TavernDraftPage), findsOneWidget);
     expect(_change('c1'), findsOneWidget);
   });
 
-  testWidgets('试玩 plays the ticked changes for the lines typed, then shows the reply and what it used', (tester) async {
+  testWidgets('Try it plays the ticked changes for the lines typed, then shows the reply and what it used', (tester) async {
     final tavern = _Drafts();
     await _open(
       tester,
@@ -431,7 +434,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('你又来了。'), findsOneWidget);
-    expect(find.textContaining('In 120 (cached 0) · out 8'), findsOneWidget);
+    expect(find.textContaining(l10n.tavernInspectUsageTotals('120', '0', '8')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-draft-trial-play')), findsOneWidget);
   });
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_quick_replies.dart';
 import 'package:kh_app/tavern/tavern_settings.dart';
 import 'package:kh_app/ui/chat/render/markdown_body.dart';
@@ -25,7 +26,7 @@ Future<void> _open(WidgetTester tester, PreviewTavern tavern, Widget home) async
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: home,
       ),
     ),
@@ -74,8 +75,8 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await pick('tavern-text-size', '小');
-    await pick('tavern-line-height', '宽松');
+    await pick('tavern-text-size', 'S');
+    await pick('tavern-line-height', 'Loose');
     expect(_story(tester, preview).fontSize, 14);
     expect(_story(tester, preview).height, 1.8);
     final prefs = await SharedPreferences.getInstance();

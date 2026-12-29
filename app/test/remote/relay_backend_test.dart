@@ -38,7 +38,7 @@ void main() {
       final e = map('HOST_OFFLINE');
       expect(e.kind, HostLinkErrorKind.hostOffline);
       expect(e.retryable, isTrue);
-      expect(e.message, '主机现在不在线');
+      expect(e.message, 'Host is offline');
     });
 
     test('changed identity fails closed', () {
@@ -63,11 +63,11 @@ void main() {
       for (final code in ['PROTOCOL_MISMATCH', 'UNSUPPORTED_VERSION', 'CAPABILITY_NOT_SUPPORTED']) {
         final e = map(code, retryable: true);
         expect(e.retryable, isFalse, reason: code);
-        expect(e.message, '版本不匹配，请更新 KH Go 和主机上的远程插件');
+        expect(e.message, 'Version mismatch. Update KH Go and the host’s remote plugin');
       }
       final host = map('HARNESS_VERSION_INCOMPATIBLE', retryable: true);
       expect(host.retryable, isFalse);
-      expect(host.message, '主机上的 KH Go 或远程插件需要更新');
+      expect(host.message, 'Update KH Go or the remote plugin on the host');
     });
 
     test('a retryable malformed frame (a reconnect race) reads as a connection problem', () {
@@ -80,7 +80,7 @@ void main() {
     test('a reply that was not JSON (a captive portal) is not blamed on versions', () {
       final e = map('INVALID_MESSAGE');
       expect(e.retryable, isFalse);
-      expect(e.message, '远程连接失败');
+      expect(e.message, 'Couldn’t connect remotely');
     });
 
     test('a dropped connection is a network problem; sign-in and a removed host are not', () {
@@ -226,7 +226,7 @@ void main() {
       relay.connectErrors.add(mismatch);
       await expectLater(link.open(), throwsA(isA<HostLinkError>()));
       expect(link.status.phase, HostLinkPhase.failed);
-      expect(link.status.error?.message, '版本不匹配，请更新 KH Go 和主机上的远程插件');
+      expect(link.status.error?.message, 'Version mismatch. Update KH Go and the host’s remote plugin');
       expect(relay.connects, 1, reason: 'no backoff loop');
       link.kick();
       await Future<void>.delayed(const Duration(milliseconds: 30));

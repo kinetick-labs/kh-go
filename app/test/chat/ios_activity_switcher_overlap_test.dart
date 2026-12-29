@@ -15,7 +15,7 @@ void main() {
       runClock = clock;
     });
     usePhoneView(tester);
-    final writing = RunActivity(kind: ActivityKind.writing, title: '写回复中', since: now, turnStart: now);
+    final writing = RunActivity(kind: ActivityKind.writing, title: 'Writing reply', since: now, turnStart: now);
     final activity = ValueNotifier(writing);
     addTearDown(activity.dispose);
     await tester.pumpWidget(
@@ -32,9 +32,9 @@ void main() {
     // The real queue/withdraw/interrupt chain first exposed this overlap.
     // This focused test advances Flutter's animation clock, without a model or network gate.
     for (final next in [
-      RunActivity(kind: ActivityKind.stopping, title: '正在停止', since: now, turnStart: now),
+      RunActivity(kind: ActivityKind.stopping, title: 'Stopping', since: now, turnStart: now),
       writing,
-      RunActivity(kind: ActivityKind.waiting, title: '思考中', since: now, turnStart: now),
+      RunActivity(kind: ActivityKind.waiting, title: 'Thinking', since: now, turnStart: now),
     ]) {
       activity.value = next;
       await tester.pump();

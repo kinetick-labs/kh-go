@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_character_edit_page.dart';
@@ -46,7 +47,7 @@ Future<void> _home(WidgetTester tester, PreviewTavern tavern) async {
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: const TavernHomePage(),
       ),
     ),
@@ -71,7 +72,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final data = _card(tavern);
-    expect(data['name'], '新角色');
+    expect(data['name'], 'New character');
     expect(data['first_mes'], '');
     expect(data['description'], '');
     expect(tavern.imported.single.fileName, 'new_character.json');
@@ -92,7 +93,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('tavern-write-own')));
     await tester.pumpAndSettle();
-    expect(_card(tavern)['name'], '新角色');
+    expect(_card(tavern)['name'], 'New character');
     expect(find.byType(TavernCharacterEditPage), findsOneWidget);
   });
 }

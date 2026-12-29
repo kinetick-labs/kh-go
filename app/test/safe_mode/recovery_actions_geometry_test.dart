@@ -26,7 +26,7 @@ void main() {
                 children: [
                   const Text('故障原因', key: ValueKey('body')),
                   RecoveryActions(
-                    primaryLabel: '帮我修复',
+                    primaryLabel: 'Help me fix it',
                     onPrimary: () {},
                     secondary: [for (final label in secondary) (label: label, onPressed: () {})],
                     onLog: () {},
@@ -90,8 +90,8 @@ void main() {
 
   for (final (width, scale) in [(390.0, 1.0), (360.0, 1.3), (304.0, 1.0)]) {
     for (final secondary in [
-      ['进入安全模式', '重试'],
-      ['正常启动', '恢复配置', '移开补丁'],
+      ['Enter Safe mode', 'Retry'],
+      ['Start normally', 'Restore configuration', 'Move patch aside'],
     ]) {
       testWidgets('recovery actions align at $width / $scale with ${secondary.length}', (tester) async {
         await pump(tester, width: width, scale: scale, secondary: secondary);
@@ -101,10 +101,10 @@ void main() {
   }
 
   testWidgets('three short secondaries: a pair, then one full width', (tester) async {
-    const secondary = ['正常启动', '恢复配置', '移开补丁'];
+    const secondary = ['Start normally', 'Restore config', 'Move patch aside'];
     await pump(tester, width: 390, scale: 1, secondary: secondary);
     final a = tester.getRect(find.widgetWithText(OutlinedButton, 'Start normally'));
-    final b = tester.getRect(find.widgetWithText(OutlinedButton, 'Restore configuration'));
+    final b = tester.getRect(find.widgetWithText(OutlinedButton, 'Restore config'));
     final c = tester.getRect(find.widgetWithText(OutlinedButton, 'Move patch aside'));
     expect(a.top, closeTo(b.top, .5));
     expect(c.top, greaterThan(a.bottom));

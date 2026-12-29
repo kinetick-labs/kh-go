@@ -234,8 +234,8 @@ void main() {
   group('controls', () {
     testWidgets('landscape phone: back and menu clear the cutout, in the header row', (tester) async {
       await _pump(tester, _phoneLandscape);
-      final back = tester.getRect(_button('返回'));
-      final menu = tester.getRect(_button('对话与工作区'));
+      final back = tester.getRect(_button('Back'));
+      final menu = tester.getRect(_button('Chats and workspaces'));
       expect(back.left, _side + WebChromeMetrics.edge);
       expect(back.top, 28 + WebChromeMetrics.inlineTop);
       expect(back.size, const Size.square(WebChromeMetrics.button));
@@ -256,8 +256,8 @@ void main() {
       // key, as the page's way back — not an arrow.
       final mark = find.byType(WebMarkButton);
       expect(mark, findsOneWidget);
-      expect(tester.widget<WebMarkButton>(mark).tooltip, '返回');
-      expect(_button('返回'), findsNothing);
+      expect(tester.widget<WebMarkButton>(mark).tooltip, 'Back');
+      expect(_button('Back'), findsNothing);
       // The marker is the size of the page's own controls in that row (28)
       // and keeps its measured seat.
       final back = tester.getRect(mark);
@@ -314,8 +314,8 @@ void main() {
 
     testWidgets('tablet: back sits in the band above the sidebar, on the rail column', (tester) async {
       await _pump(tester, _tablet1280);
-      expect(_button('对话与工作区'), findsNothing);
-      final back = tester.getRect(_button('返回'));
+      expect(_button('Chats and workspaces'), findsNothing);
+      final back = tester.getRect(_button('Back'));
       expect(back.center.dx, WebChromeMetrics.rail / 2);
       expect(back.center.dy, 24 + WebChromeMetrics.band / 2);
       expect(back.size, const Size.square(WebChromeMetrics.button));
@@ -324,9 +324,9 @@ void main() {
 
     testWidgets('other sites in landscape: the bar mirrors inside the safe area', (tester) async {
       await _pump(tester, _phoneLandscape, dshWeb: false);
-      final back = tester.getRect(_button('返回'));
-      final open = tester.getRect(_button('在浏览器打开'));
-      final reload = tester.getRect(_button('刷新'));
+      final back = tester.getRect(_button('Back'));
+      final open = tester.getRect(_button('Open in browser'));
+      final reload = tester.getRect(_button('Refresh'));
       const safeLeft = _side;
       final safeRight = _phoneLandscape.size.width - _side;
       // Back and the last action sit the same distance from the safe edges.
@@ -512,7 +512,7 @@ void main() {
                       builder: (_) => WebViewPage(url: _url, title: '网页', dshWeb: dshWeb),
                     ),
                   ),
-                  child: const Text('打开'),
+                  child: const Text('Open'),
                 ),
               ),
             ),
@@ -531,8 +531,8 @@ void main() {
         expect(graphic.top, greaterThan(back.bottom));
         // Centred on the glass (the side insets are mirrored).
         expect(graphic.center.dx, moreOrLessEquals(window.size.width / 2, epsilon: 0.5));
-        expect(_button('对话与工作区').evaluate().every((e) => (e.widget as GlassIconButton).onPressed == null), isTrue);
-        await tester.tap(_button('返回'));
+        expect(_button('Chats and workspaces').evaluate().every((e) => (e.widget as GlassIconButton).onPressed == null), isTrue);
+        await tester.tap(_button('Back'));
         await tester.pumpAndSettle();
         expect(find.text('Open'), findsOneWidget);
       });
@@ -542,8 +542,8 @@ void main() {
   testWidgets('chart preview keeps its header and chart out of a side cutout', (tester) async {
     _useWindow(tester, _phoneLandscape);
     await tester.pumpWidget(testApp(const MermaidPreviewPage(source: 'graph LR; A-->B')));
-    final back = tester.getRect(_button('返回'));
-    final copy = tester.getRect(_button('复制代码'));
+    final back = tester.getRect(_button('Back'));
+    final copy = tester.getRect(_button('Copy code'));
     expect(back.left, _side + 12);
     expect(_phoneLandscape.size.width - copy.right, _side + 12);
     expect(back.center.dy, copy.center.dy);

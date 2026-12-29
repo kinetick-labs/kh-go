@@ -87,7 +87,7 @@ void main() {
     await tester.tap(find.text('Confirmation'));
     await tester.pumpAndSettle();
     final yours = find.byKey(const ValueKey('confirm-yours'));
-    final line = tester.getRect(find.descendant(of: yours, matching: find.text('Passwords and codes')));
+    final line = tester.getRect(find.descendant(of: yours, matching: find.text('Passwords and verification codes')));
     final row = tester.getRect(find.descendant(of: yours, matching: find.text('App rules')));
     final mode = tester.getRect(find.descendant(of: find.byType(BottomSheet), matching: find.text('Always ask')));
     expect(line.left, closeTo(row.left, 0.5));

@@ -46,7 +46,7 @@ void main() {
     final layout = pluginConfigLayout(form);
     expect(layout.fieldCount, 20);
     expect(_keys(layout.sections), ['language', 'precision', 'punctuation', 'threads', 'vad.threshold']);
-    expect([for (final s in layout.sections) s.title], [null, '语音检测']);
+    expect([for (final s in layout.sections) s.title], [null, 'Voice detection']);
     expect(_keys(layout.advanced), [
       'modelOrigins',
       'dataRoot',
@@ -64,7 +64,7 @@ void main() {
       'limits.maxResponseBytes',
       'limits.maxLogBytes',
     ]);
-    expect([for (final s in layout.advanced) s.title], [null, '语音检测', '分段', '限制']);
+    expect([for (final s in layout.advanced) s.title], [null, 'Voice detection', 'Segments', 'Limits']);
     expect(layout.advancedCount, 15);
   });
 

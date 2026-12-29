@@ -54,7 +54,7 @@ void main() {
       final harness = await mount(tester);
       await enter(tester, '/comp');
       expectIntent('compact', 'Command · Run');
-      final node = tester.getSemantics(find.bySemanticsLabel('压缩, /compact'));
+      final node = tester.getSemantics(find.bySemanticsLabel('Compact, /compact'));
       expect(node.getSemanticsData().hint, startsWith('Command · Run'));
       await tester.tap(row('compact'));
       await pumpFrames(tester, 3);

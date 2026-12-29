@@ -111,9 +111,9 @@ void main() {
       };
     };
     await pump(tester, sessionId: 's1');
-    expect(find.text('Reset'), findsOneWidget);
+    expect(find.text('Restore default'), findsOneWidget);
     expect(carrier.argsOf('settings/mutate'), isEmpty, reason: 'opening the page never changes permissions');
-    await tester.tap(find.text('Reset'));
+    await tester.tap(find.text('Restore default'));
     await tester.pumpAndSettle();
     expect(carrier.argsOf('settings/mutate').single, {
       'ns': 'permission',
@@ -126,7 +126,7 @@ void main() {
       'expectedRevision': 7,
     });
     expect(carrier.argsOf('commands/execute'), isEmpty);
-    expect(find.text('Reset'), findsNothing);
+    expect(find.text('Restore default'), findsNothing);
     expect(find.text('Auto review'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

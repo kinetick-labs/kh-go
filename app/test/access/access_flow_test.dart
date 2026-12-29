@@ -7,6 +7,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/runtime/runtime_bridge.dart';
 import 'package:kh_app/runtime/runtime_state.dart';
 import 'package:kh_app/state/access_state.dart';
@@ -25,6 +26,7 @@ import '../shell/golden_harness.dart';
 import 'support.dart';
 
 const _primary = ValueKey('access-primary');
+final _ja = lookupL10n(AppLocale.ja);
 
 Future<void> _frames(WidgetTester tester, [int n = 8]) async {
   for (var i = 0; i < n; i++) {
@@ -37,10 +39,18 @@ Future<ProviderContainer> _pump(
   Widget home,
   FakeAccessDriver driver, {
   List<Override> overrides = const [],
+  bool english = false,
 }) async {
+  AppLocale.use(english ? AppLocale.en : AppLocale.ja);
+  addTearDown(() => AppLocale.use(AppLocale.en));
   usePhoneSurface(tester);
   await tester.pumpWidget(
-    goldenApp(home: home, brightness: Brightness.light, overrides: [...accessOverrides(driver), ...overrides]),
+    goldenApp(
+      home: home,
+      brightness: Brightness.light,
+      locale: english ? AppLocale.en : AppLocale.ja,
+      overrides: [...accessOverrides(driver), ...overrides],
+    ),
   );
   await _frames(tester);
   return ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
@@ -68,14 +78,20 @@ void main() {
     testWidgets('nothing picked to begin with; 跳过 goes on and writes nothing', (tester) async {
       var done = 0;
       await _pump(tester, AccessStepPage(onDone: () => done++), FakeAccessDriver(offPhone));
-      expect(find.text('What should KH Go help with?'), findsOneWidget);
-      for (final name in ['Read and write phone files', 'Pet over other apps', 'Phone control', 'Keep running in background', 'Voice input']) {
+      expect(find.text(_ja.accessPickTitle), findsOneWidget);
+      for (final name in [
+        _ja.accessFeatureFiles,
+        _ja.accessFeaturePet,
+        _ja.accessFeaturePhone,
+        _ja.accessFeatureBackground,
+        _ja.accessFeatureVoice,
+      ]) {
         expect(find.text(name), findsOneWidget);
         expect(tester.getSemantics(find.text(name)), isSemantics(isChecked: false, hasCheckedState: true));
       }
       expect(tester.widget<FilledButton>(find.byKey(_primary)).onPressed, isNull);
 
-      await _tapText(tester, 'Skip');
+      await _tapText(tester, _ja.accessSkip);
       expect(done, 1);
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.containsKey(onboardingWantsVoiceKey), isFalse);
@@ -84,46 +100,46 @@ void main() {
 
     testWidgets('voice says its download before it is picked', (tester) async {
       await _pump(tester, AccessStepPage(onDone: () {}), FakeAccessDriver(offPhone));
-      expect(find.text('Needs the microphone'), findsOneWidget);
-      expect(find.text('Works offline; downloads a voice model of about 241 MB'), findsOneWidget);
-      expect(find.text('You\'re on mobile data; the download will use it'), findsNothing);
+      expect(find.text(_ja.accessFeatureVoiceNeeds), findsOneWidget);
+      expect(find.text(_ja.accessVoiceModel(voiceModelApproxMb)), findsOneWidget);
+      expect(find.text(_ja.accessVoiceMetered), findsNothing);
     });
 
     testWidgets('…and that it would use mobile data, when on it', (tester) async {
       await _pump(tester, AccessStepPage(onDone: () {}), FakeAccessDriver(readingsWith(offPhone, metered: true)));
-      expect(find.text('Works offline; downloads a voice model of about 241 MB'), findsOneWidget);
-      expect(find.text('You\'re on mobile data; the download will use it'), findsOneWidget);
+      expect(find.text(_ja.accessVoiceModel(voiceModelApproxMb)), findsOneWidget);
+      expect(find.text(_ja.accessVoiceMetered), findsOneWidget);
     });
 
     testWidgets('手机操控 shows its disclosure first; not now leaves it unpicked', (tester) async {
       final c = await _pump(tester, AccessStepPage(onDone: () {}), FakeAccessDriver(offPhone));
-      await _tapText(tester, 'Phone control');
-      expect(find.text('Before turning on Phone control'), findsOneWidget);
-      await _tapText(tester, 'Not now');
-      expect(tester.getSemantics(find.text('Phone control')), isSemantics(isChecked: false, hasCheckedState: true));
+      await _tapText(tester, _ja.accessFeaturePhone);
+      expect(find.text(_ja.phoneDisclosureTitle), findsOneWidget);
+      await _tapText(tester, _ja.phoneDisclosureNotNow);
+      expect(tester.getSemantics(find.text(_ja.accessFeaturePhone)), isSemantics(isChecked: false, hasCheckedState: true));
       expect(c.read(phoneProvider).disclosureAccepted, isFalse);
 
-      await _tapText(tester, 'Phone control');
-      await _tapText(tester, 'Agree');
+      await _tapText(tester, _ja.accessFeaturePhone);
+      await _tapText(tester, _ja.phoneDisclosureAgreeEnable);
       // Then how it confirms (test/access/phone_mode_test.dart).
-      await _tapText(tester, 'Ask me at key steps');
-      await _tapText(tester, 'Continue');
-      expect(tester.getSemantics(find.text('Phone control')), isSemantics(isChecked: true, hasCheckedState: true));
+      await _tapText(tester, _ja.phoneModeAsk);
+      await _tapText(tester, _ja.commonContinue);
+      expect(tester.getSemantics(find.text(_ja.accessFeaturePhone)), isSemantics(isChecked: true, hasCheckedState: true));
       expect(c.read(phoneProvider).disclosureAccepted, isTrue);
       // Accepted once: unpicking and picking again doesn't show it again.
-      await _tapText(tester, 'Phone control');
-      await _tapText(tester, 'Phone control');
-      expect(find.text('Before turning on Phone control'), findsNothing);
+      await _tapText(tester, _ja.accessFeaturePhone);
+      await _tapText(tester, _ja.accessFeaturePhone);
+      expect(find.text(_ja.phoneDisclosureTitle), findsNothing);
     });
 
     testWidgets('files says what AI may then do, without an engine restart to mention', (tester) async {
       await _pump(tester, AccessStepPage(onDone: () {}), FakeAccessDriver(offPhone));
-      await _tapText(tester, 'Read and write phone files');
-      expect(find.text('Let AI access phone files?'), findsOneWidget);
-      expect(find.text('AI can read and change your photos, downloads and documents.'), findsOneWidget);
+      await _tapText(tester, _ja.accessFeatureFiles);
+      expect(find.text(_ja.hubSettingsStorageTitle), findsOneWidget);
+      expect(find.text(_ja.accessFilesRiskBody), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('risk-confirm')));
       await _frames(tester);
-      expect(tester.getSemantics(find.text('Read and write phone files')), isSemantics(isChecked: true, hasCheckedState: true));
+      expect(tester.getSemantics(find.text(_ja.accessFeatureFiles)), isSemantics(isChecked: true, hasCheckedState: true));
     });
   });
 
@@ -144,62 +160,62 @@ void main() {
       );
       var done = 0;
       final c = await _pump(tester, AccessStepPage(onDone: () => done++), driver);
-      await _tapText(tester, 'Voice input');
-      await _tapText(tester, 'Keep running in background');
+      await _tapText(tester, _ja.accessFeatureVoice);
+      await _tapText(tester, _ja.accessFeatureBackground);
       await _tapPrimary(tester);
 
       // 1 / 5: the microphone's dialog answers when the call returns.
-      expect(find.text('Allow the microphone'), findsOneWidget);
+      expect(find.text(_ja.accessMicTitle), findsOneWidget);
       expect(find.text('1 / 5'), findsOneWidget);
-      expect(find.text('For voice input'), findsOneWidget);
-      expect(_primaryLabel(tester), 'Turn on');
+      expect(find.text(_ja.accessMicWhy), findsOneWidget);
+      expect(_primaryLabel(tester), _ja.accessTurnOn);
       await _tapPrimary(tester);
       expect(driver.opened, ['mic']);
 
       // 2 / 5: notifications' page; on when the person comes back with it on.
-      expect(find.text('Allow notifications'), findsOneWidget);
+      expect(find.text(_ja.accessNotifyTitle), findsOneWidget);
       expect(find.text('2 / 5'), findsOneWidget);
       await _tapPrimary(tester);
-      expect(find.text('Allow notifications'), findsOneWidget);
+      expect(find.text(_ja.accessNotifyTitle), findsOneWidget);
       await awayAndBack(tester);
       expect(driver.opened, ['mic', 'notifications']);
 
       // 3 / 5: dismissed: 还没开启, 重试 asks again.
-      expect(find.text('Allow background running'), findsOneWidget);
+      expect(find.text(_ja.accessBatteryTitle), findsOneWidget);
       await _tapPrimary(tester);
-      expect(find.text('Not on yet'), findsOneWidget);
-      expect(_primaryLabel(tester), 'Retry');
+      expect(find.text(_ja.accessNotOnYet), findsOneWidget);
+      expect(_primaryLabel(tester), _ja.commonRetry);
       await _tapPrimary(tester);
       expect(driver.opened.last, 'battery+');
 
       // 4 / 5: vivo's own switch, with where it lives; the person's word for it.
-      expect(find.text('Allow high background power usage'), findsOneWidget);
-      expect(find.text('Where: 电池 › 后台耗电管理 › KH Go'), findsOneWidget);
-      expect(_primaryLabel(tester), 'Open settings');
+      expect(find.text(_ja.pluginsAllowHighPower), findsOneWidget);
+      expect(find.text(_ja.accessWhere(_ja.pluginsVivoBatteryPath('KH Go'))), findsOneWidget);
+      expect(_primaryLabel(tester), _ja.accessOpenSettings);
       await _tapPrimary(tester);
       await awayAndBack(tester);
       expect(driver.opened.last, 'vendorBackground');
-      expect(find.text('Did you turn it on there?'), findsOneWidget);
-      expect(_primaryLabel(tester), 'It\'s set');
-      expect(find.text('Open again'), findsOneWidget);
+      expect(find.text(_ja.accessDidYouSet), findsOneWidget);
+      expect(_primaryLabel(tester), _ja.accessItsSet);
+      expect(find.text(_ja.accessOpenAgain), findsOneWidget);
       await _tapPrimary(tester);
       expect(c.read(accessVisitedProvider), {AccessItem.vendorBackground});
 
       // 5 / 5: skipped.
-      expect(find.text('Allow auto-start'), findsOneWidget);
+      expect(find.text(_ja.accessAutostartTitle), findsOneWidget);
       expect(find.text('5 / 5'), findsOneWidget);
-      await _tapText(tester, 'Skip');
+      await _tapText(tester, _ja.accessSkip);
       expect(c.read(accessSetupProvider).skipped, {AccessItem.autostart});
 
       // Where everything ended up, and what voice does next.
-      expect(find.text('1 still off'), findsOneWidget);
-      expect(find.text('Turn on the rest anytime in Settings › General › System permissions'), findsOneWidget);
+      expect(find.text(_ja.accessSummaryLeft(1)), findsOneWidget);
+      expect(find.text(_ja.accessSummaryMessage), findsOneWidget);
       for (final (title, state) in [
-        ('允许使用麦克风', '已开启'),
-        ('允许通知', '已开启'),
-        ('允许在后台运行', '已开启'),
-        ('允许后台高耗电', '已去设置'),
-        ('允许自启动', '去设置'),
+        (_ja.accessMicTitle, _ja.accessStateOn),
+        (_ja.accessNotifyTitle, _ja.accessStateOn),
+        (_ja.accessBatteryTitle, _ja.accessStateOn),
+        (_ja.pluginsAllowHighPower, _ja.accessStateVisited),
+        (_ja.accessAutostartTitle, _ja.accessStateUnknown),
       ]) {
         expect(
           find.descendant(of: find.ancestor(of: find.text(title), matching: find.byType(InkWell)), matching: find.text(state)),
@@ -207,7 +223,7 @@ void main() {
           reason: title,
         );
       }
-      expect(find.text('The voice model (about 241 MB) starts downloading once the engine is ready. Follow it in Settings › General › Voice input.'), findsOneWidget);
+      expect(find.text(_ja.accessVoiceDownload(voiceModelApproxMb)), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('access-summary-done')));
       await _frames(tester);
@@ -235,27 +251,27 @@ void main() {
       await c.read(accessSetupProvider.notifier).choose({AccessFeature.phone});
       await _frames(tester);
 
-      expect(find.text('Turn on accessibility'), findsOneWidget);
-      expect(find.text('Allow restricted settings first'), findsOneWidget);
-      expect(find.text('In Accessibility, tap “KH Go Phone Control”; when “Restricted setting” appears, tap OK'), findsOneWidget);
-      expect(find.text('In App info, tap the three dots at the top right and choose “Allow restricted settings”'), findsOneWidget);
-      expect(find.text('See how'), findsOneWidget);
-      expect(_primaryLabel(tester), 'Open accessibility');
+      expect(find.text(_ja.accessA11yTitle), findsOneWidget);
+      expect(find.text(_ja.accessRestrictedTitle), findsOneWidget);
+      expect(find.text(_ja.accessRestrictedTap), findsOneWidget);
+      expect(find.text(_ja.accessRestrictedMenu), findsOneWidget);
+      expect(find.text(_ja.accessRestrictedHelp), findsOneWidget);
+      expect(_primaryLabel(tester), _ja.accessOpenA11y);
 
       await _tapPrimary(tester);
       await awayAndBack(tester);
-      expect(_primaryLabel(tester), '去应用信息');
+      expect(_primaryLabel(tester), _ja.accessOpenAppInfo);
 
       await _tapPrimary(tester);
       await awayAndBack(tester);
       expect(driver.opened, ['accessibility', 'appInfo']);
-      expect(_primaryLabel(tester), 'Open accessibility');
-      expect(find.text('Allow restricted settings first'), findsOneWidget);
+      expect(_primaryLabel(tester), _ja.accessOpenA11y);
+      expect(find.text(_ja.accessRestrictedTitle), findsOneWidget);
 
       await _tapPrimary(tester);
       await awayAndBack(tester);
       expect(driver.opened, ['accessibility', 'appInfo', 'accessibility+']);
-      expect(find.text('All set'), findsOneWidget);
+      expect(find.text(_ja.accessSummaryAllSet), findsOneWidget);
     });
 
     testWidgets('restriction unknown: the switch first; back without it, the way through App info', (tester) async {
@@ -267,12 +283,12 @@ void main() {
       await c.read(accessSetupProvider.notifier).choose({AccessFeature.phone});
       await _frames(tester);
 
-      expect(find.text('Allow restricted settings first'), findsNothing);
-      expect(_primaryLabel(tester), 'Turn on');
+      expect(find.text(_ja.accessRestrictedTitle), findsNothing);
+      expect(_primaryLabel(tester), _ja.accessTurnOn);
       await _tapPrimary(tester);
       await awayAndBack(tester);
-      expect(find.text('Allow restricted settings first'), findsOneWidget);
-      expect(_primaryLabel(tester), 'Open app info');
+      expect(find.text(_ja.accessRestrictedTitle), findsOneWidget);
+      expect(_primaryLabel(tester), _ja.accessOpenAppInfo);
     });
 
     testWidgets('Xiaomi keeps the option under 高级设置', (tester) async {
@@ -289,8 +305,8 @@ void main() {
       await c.read(phoneProvider.notifier).acceptDisclosure();
       await c.read(accessSetupProvider.notifier).choose({AccessFeature.phone});
       await _frames(tester);
-      expect(find.text('In App info, open “Advanced settings” and turn on “Allow restricted settings”'), findsOneWidget);
-      expect(_primaryLabel(tester), 'Open app info');
+      expect(find.text(_ja.accessRestrictedAdvanced), findsOneWidget);
+      expect(_primaryLabel(tester), _ja.accessOpenAppInfo);
     });
 
     testWidgets('killed in system settings: back on the same walk, past what was done and skipped', (tester) async {
@@ -302,23 +318,23 @@ void main() {
       });
       await _pump(tester, AccessStepPage(onDone: () {}), FakeAccessDriver(offPhone));
       expect(find.byType(AccessWalk), findsOneWidget);
-      expect(find.text('Allow file access'), findsOneWidget);
+      expect(find.text(_ja.accessStorageTitle), findsOneWidget);
       expect(find.text('2 / 2'), findsOneWidget);
     });
 
     testWidgets('everything already on: straight to the summary', (tester) async {
       final on = readingsWith(offPhone, mic: true, storage: true);
       await _pump(tester, AccessStepPage(onDone: () {}), FakeAccessDriver(on));
-      await _tapText(tester, 'Voice input');
+      await _tapText(tester, _ja.accessFeatureVoice);
       await _tapPrimary(tester);
-      expect(find.text('All set'), findsOneWidget);
+      expect(find.text(_ja.accessSummaryAllSet), findsOneWidget);
     });
   });
 
   group('继续 on the summary', () {
     /// Picks 读写手机里的文件 (through its risk notice) and starts the walk.
     Future<void> pickFiles(WidgetTester tester) async {
-      await _tapText(tester, 'Read and write phone files');
+      await _tapText(tester, _ja.accessFeatureFiles);
       await tester.tap(find.byKey(const ValueKey('risk-confirm')));
       await _frames(tester);
       await _tapPrimary(tester);
@@ -344,17 +360,17 @@ void main() {
         ],
       );
       await pickFiles(tester);
-      expect(find.text('Allow file access'), findsOneWidget);
-      await _tapText(tester, 'Skip');
-      expect(find.text('1 still off'), findsOneWidget);
+      expect(find.text(_ja.accessStorageTitle), findsOneWidget);
+      await _tapText(tester, _ja.accessSkip);
+      expect(find.text(_ja.accessSummaryLeft(1)), findsOneWidget);
 
       // Its row: the same step, allowed this time, back on the summary.
-      await _tapText(tester, 'Allow file access');
+      await _tapText(tester, _ja.accessStorageTitle);
       expect(find.byType(AccessWalk), findsOneWidget);
       await _tapPrimary(tester);
       await _frames(tester);
       expect(find.byType(AccessWalk), findsNothing);
-      expect(find.text('All set'), findsOneWidget);
+      expect(find.text(_ja.accessSummaryAllSet), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('access-summary-done')));
       await _frames(tester);
@@ -379,7 +395,7 @@ void main() {
         ],
       );
       await pickFiles(tester);
-      expect(find.text('All set'), findsOneWidget);
+      expect(find.text(_ja.accessSummaryAllSet), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('access-summary-done')));
       await _frames(tester);
@@ -405,8 +421,8 @@ void main() {
         readingsWith(offPhone, notifications: true),
         answer: (item, r) => item == AccessItem.mic ? readingsWith(r, mic: true) : r,
       );
-      await _pump(tester, const SystemAccessPage(), driver);
-      expect(find.text('System permissions'), findsWidgets);
+      await _pump(tester, const SystemAccessPage(), driver, english: false);
+      expect(find.text(_ja.accessPageTitle), findsWidgets);
       final list = find.byType(Scrollable).first;
       for (final feature in accessFeaturesFor('android')) {
         final section = find.byKey(ValueKey('access-section-${feature.name}'));
@@ -414,11 +430,11 @@ void main() {
         expect(section, findsOneWidget, reason: feature.name);
       }
       for (final (feature, title) in [
-        (AccessFeature.files, '读写手机里的文件'),
-        (AccessFeature.pet, '桌宠与悬浮窗'),
-        (AccessFeature.phone, '手机操控'),
-        (AccessFeature.background, '后台持续运行'),
-        (AccessFeature.voice, '语音输入'),
+        (AccessFeature.files, _ja.accessFeatureFiles),
+        (AccessFeature.pet, _ja.accessFeaturePet),
+        (AccessFeature.phone, _ja.accessFeaturePhone),
+        (AccessFeature.background, _ja.accessFeatureBackground),
+        (AccessFeature.voice, _ja.accessFeatureVoice),
       ]) {
         await tester.scrollUntilVisible(find.byKey(ValueKey('access-section-${feature.name}')), -120, scrollable: list);
         expect(
@@ -434,7 +450,7 @@ void main() {
         expect(
           find.descendant(
             of: find.descendant(of: section, matching: find.byKey(const ValueKey('access-item-notifications'))),
-            matching: find.text('Active'),
+            matching: find.text(_ja.accessStateOn),
           ),
           findsOneWidget,
         );
@@ -442,22 +458,22 @@ void main() {
       await tester.scrollUntilVisible(find.byKey(const ValueKey('access-item-autostart')), -120, scrollable: list);
       expect(find.byKey(const ValueKey('access-item-autostart')), findsOneWidget);
       expect(
-        find.descendant(of: find.byKey(const ValueKey('access-item-autostart')), matching: find.text('Visited')),
+        find.descendant(of: find.byKey(const ValueKey('access-item-autostart')), matching: find.text(_ja.accessStateVisited)),
         findsOneWidget,
       );
       expect(
-        find.descendant(of: find.byKey(const ValueKey('access-item-popup')), matching: find.text('Open settings')),
+        find.descendant(of: find.byKey(const ValueKey('access-item-popup')), matching: find.text(_ja.accessStateUnknown)),
         findsOneWidget,
       );
 
       await tester.scrollUntilVisible(find.byKey(const ValueKey('access-item-mic')), 120, scrollable: list);
-      await _tapText(tester, 'Allow the microphone');
+      await _tapText(tester, _ja.accessMicTitle);
       expect(find.byType(AccessWalk), findsOneWidget);
       await _tapPrimary(tester);
       await _frames(tester);
       expect(find.byType(AccessWalk), findsNothing);
       expect(
-        find.descendant(of: find.byKey(const ValueKey('access-item-mic')), matching: find.text('Active')),
+        find.descendant(of: find.byKey(const ValueKey('access-item-mic')), matching: find.text(_ja.accessStateOn)),
         findsOneWidget,
       );
 
@@ -466,7 +482,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('access-item-autostart')));
       await _frames(tester);
       expect(find.byType(AccessWalk), findsOneWidget);
-      expect(_primaryLabel(tester), '去设置');
+      expect(_primaryLabel(tester), _ja.accessOpenSettings);
     });
   });
 }

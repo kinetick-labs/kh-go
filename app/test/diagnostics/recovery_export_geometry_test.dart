@@ -22,7 +22,7 @@ void main() {
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: RecoveryActions(
-                  primaryLabel: '安全模式',
+                  primaryLabel: 'Safe mode',
                   onPrimary: () {},
                   secondary: [(label: '重试', onPressed: () {})],
                   onLog: () {},
@@ -70,7 +70,7 @@ void main() {
         home: Scaffold(
           body: Padding(
             padding: const EdgeInsets.all(16),
-            child: RecoveryActions(primaryLabel: '重试', onPrimary: () {}, onLog: () {}),
+            child: RecoveryActions(primaryLabel: 'Retry', onPrimary: () {}, onLog: () {}),
           ),
         ),
       ),

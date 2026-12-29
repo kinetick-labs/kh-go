@@ -1,3 +1,4 @@
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_sprites.dart';
 import 'package:kh_app/ui/tavern/tavern_vn_log.dart';
 import 'package:kh_app/ui/tavern/tavern_vn_view.dart';
@@ -40,7 +41,7 @@ Future<void> _show(
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: Scaffold(
           body: TavernVisualNovelView(
             pages: pages,
@@ -168,12 +169,12 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tavern-vn-log')));
     await tester.pumpAndSettle();
     final log = tester.widget<TavernVnLog>(find.byType(TavernVnLog));
-    expect([for (final e in log.entries) e.who], ['林晚', '星图', null, '旁白']);
+    expect([for (final e in log.entries) e.who], ['林晚', '星图', null, 'Narrator']);
     Finder inLog(String text) => find.descendant(of: find.byType(TavernVnLog), matching: find.text(text));
     expect(inLog('林晚、星图'), findsNothing);
     expect(inLog('林晚'), findsOneWidget);
     expect(inLog('星图'), findsOneWidget);
-    expect(inLog('旁白'), findsOneWidget);
+    expect(inLog('Narrator'), findsOneWidget);
     // Each in the colour the chat gives them, not all in the one accent.
     final tones = {
       for (final e in log.entries)

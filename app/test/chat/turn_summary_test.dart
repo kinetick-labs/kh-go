@@ -104,6 +104,8 @@ void main() {
       expect(fileChangesOf(turns[t]), same(firstPass[t]), reason: 'turn $t');
     }
     // Switching language invalidates the per-item cache cleanly.
+    AppLocale.use(AppLocale.ja);
+    expect(fileChangesOf(turns.first), isNot(same(firstPass.first)));
     AppLocale.use(AppLocale.en);
     expect(fileChangesOf(turns.first), isNot(same(firstPass.first)));
     forgetToolSummaries({for (final turn in turns) for (final item in turn) item.callId});
@@ -117,7 +119,7 @@ void main() {
       final summary = summarizeTools(tools);
       expect(summary.commands, 1);
       expect(summary.failed, 0);
-      expect(summary.label, '执行 1 条命令');
+      expect(summary.label, 'Ran 1 command');
       expect(fileChangesOf(tools), isEmpty);
       expect(turnChanges(t.items), isEmpty);
     });
@@ -126,7 +128,7 @@ void main() {
       final t = _load('$_clientFixtures/follow_reply_ok.jsonl');
       expect(_tools(t), isEmpty);
       expect(turnChanges(t.items), isEmpty);
-      expect(summarizeTools(const []).label, '使用了 0 个工具');
+      expect(summarizeTools(const []).label, 'Used 0 tools');
     });
   });
 
@@ -142,7 +144,7 @@ void main() {
       expect(summary.editedFiles, 2, reason: 'two edits of one file + README');
       expect(summary.readFiles, 1);
       expect(summary.searches, 1);
-      expect(summary.label, '执行 1 条命令 · 改了 2 个文件 · 读了 1 个文件 · 搜索 1 次');
+      expect(summary.label, 'Ran 1 command · Edited 2 files · Read 1 file · Searched 1 time');
     });
 
     test('changes per turn: create, merged edits, update; failures skipped', () {
@@ -274,7 +276,7 @@ void main() {
       final summary = summarizeTools(tools);
       expect(summary.editedFiles, 1, reason: 'only the one still streaming');
       expect(summary.failed, 1);
-      expect(summary.label, '改了 1 个文件');
+      expect(summary.label, 'Edited 1 file');
     });
 
     test('str_replace_editor: view reads, create and insert change', () {
@@ -311,7 +313,7 @@ void main() {
       final summary = summarizeTools(tools);
       expect(summary.commands, 1);
       expect(summary.failed, 0);
-      expect(summary.label, '执行 1 条命令 · 搜索 1 次 · 联网 1 次 · 更新了待办 · 其他工具 1 次');
+      expect(summary.label, 'Ran 1 command · Searched 1 time · Used the web 1 time · Updated to-dos · Other tools: 1 call');
     });
   });
 }

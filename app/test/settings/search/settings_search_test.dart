@@ -1,10 +1,10 @@
-// Settings search: what a query finds and in what order, in Chinese and
+// Settings search: what a query finds and in what order, in Spanish and
 // English alike; the page around it (common words, recent searches, a result
-// opening its page at the row, a row that isn't there right now, 问 AI when
-// nothing matched and not in 网页模式, what only Android has on HarmonyOS); and
+// opening its page at the row, a row that isn't there right now, Ask AI when
+// nothing matched and not in web mode, what only Android has on HarmonyOS); and
 // the two ways in (the hub's capsule, ⚙ held down in the drawer).
 
-import 'package:kh_app/l10n/gen/app_localizations_en.dart';
+import 'package:kh_app/l10n/gen/app_localizations_es.dart';
 import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/runtime/runtime_state.dart';
 import 'package:kh_app/state/android_features.dart';
@@ -19,6 +19,8 @@ import 'package:kh_app/ui/settings/search/settings_search.dart';
 import 'package:kh_app/ui/settings/search/settings_search_page.dart';
 import 'package:kh_app/ui/settings/settings_screen.dart';
 import 'package:kh_app/ui/shell/sessions_drawer.dart' show IdentityBar;
+import 'package:kh_app/ui/common/list_page_row.dart';
+import 'package:kh_app/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -28,11 +30,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../phone/support.dart' show FixedActiveHost, FixedHosts;
 import '../../shell/golden_harness.dart';
 
-final _zh = lookupL10n(AppLocale.en);
+final _es = lookupL10n(AppLocale.es);
 final _en = lookupL10n(AppLocale.en);
 
 List<SearchHit> _search(String q) =>
-    searchSettings(q, spots: SettingsIndex.spots, features: featureSections, en: _en);
+    searchSettings(q, spots: SettingsIndex.spots, features: featureSections, active: _es, en: _en);
 
 List<String> _ids(String q) => [for (final h in _search(q)) h.spot?.id ?? 'feature:${h.feature!.id}'];
 
@@ -76,12 +78,12 @@ void main() {
         },
         keywords: (_) {
           keywords++;
-          return 'First, 首个';
+          return 'First, primero';
         },
       );
-      final index = SettingsSearchIndex(spots: [spot], features: const [], en: _en);
+      final index = SettingsSearchIndex(spots: [spot], features: const [], active: _es, en: _en);
       expect((titles, keywords), (2, 2));
-      for (final query in ['a', 'al', 'alpha', 'first', '首个']) {
+      for (final query in ['a', 'al', 'alpha', 'first', 'primero']) {
         expect(index.search(query).single.spot, same(spot));
       }
       expect(index.search('missing'), isEmpty);
@@ -101,24 +103,29 @@ void main() {
         ))
           hit.spot?.id,
       ];
-      expect(ids('桌面宠物'), contains(Spots.petOutsideApp.id));
-      expect(ids('Show in the floating window'), isNot(contains(Spots.petOverlayShows.id)));
+      expect(ids('floating pet'), contains(Spots.petOutsideApp.id));
+      expect(ids('when to show'), contains(Spots.petDisplayWhen.id));
+      expect(ids('fade'), isNot(contains(Spots.petOverlayFade.id)));
     });
 
     test('Android system commands find the phone page, not the engine shell', () {
       final androidShell = SettingsIndex.entry(SettingsPageId.phoneAndroidShell);
-      for (final query in ['Android Shell', '系统命令', 'system-command']) {
+      for (final query in ['Android Shell', 'system-command', 'Separate system-command channel']) {
         expect(_search(query).first.spot, androidShell, reason: query);
       }
       expect(_search('bash').first.spot, SettingsIndex.entry(SettingsPageId.shell));
     });
 
-    test('「始终允许」 finds the always-allow page', () {
+    test('always allow finds the always-allow page', () {
       final alwaysAllow = SettingsIndex.entry(SettingsPageId.phoneAlwaysAllow);
-      for (final query in ['始终允许', 'always allow']) {
+      for (final query in ['Permitir siempre', 'Send content to the apps you pick without asking']) {
         expect(_ids(query).first, alwaysAllow.id, reason: query);
       }
-      expect(_ids('不再询问'), contains(alwaysAllow.id));
+      final synonymHit = _search('sin preguntar').singleWhere((hit) => hit.spot == alwaysAllow);
+      expect(synonymHit.match.bySynonym, isTrue);
+      expect(synonymHit.synonym, _es.phoneAlwaysAllowSwitchHint);
+      expect(_ids('sin preguntar'), isNot(contains(SettingsIndex.entry(SettingsPageId.permission).id)));
+      expect(_ids('no preguntar'), contains(SettingsIndex.entry(SettingsPageId.permission).id));
     });
 
     test('lower case, full width folded, diacritics folded, spaces dropped', () {
@@ -148,50 +155,51 @@ void main() {
       expect(index.search('settings').single.spot, same(spot));
     });
 
-    test('「深色」 and 「dark」 both find 外观 first, whatever the app language', () {
-      expect(_ids('深色').first, Spots.darkMode.id);
+    test('Spanish and English dark-mode queries both find Appearance first', () {
+      expect(_ids('oscuro').first, Spots.darkMode.id);
       expect(_ids('dark').first, Spots.darkMode.id);
       expect(_ids('Dark mode').first, Spots.darkMode.id);
     });
 
     test('usage-stats and analytics no longer lead to a settings row', () {
       expect(SettingsIndex.spots.map((s) => s.id), isNot(contains('usage-stats')));
-      for (final q in ['统计', '使用统计', 'analytics', 'usage stats', 'telemetry']) {
+      for (final q in ['estadísticas', 'datos de uso', 'analytics', 'usage stats', 'telemetry']) {
         expect(_ids(q), isNot(contains('usage-stats')), reason: q);
       }
-      for (final q in ['隐私', 'privacy']) {
+      for (final q in ['privacidad', 'privacy']) {
         expect(_ids(q), contains('page:privacy'), reason: q);
       }
     });
 
-    test('「保活」 and 「后台保活」 find 后台运行 by the old names, and say so', () {
-      final hit = _search('保活').first;
+    test('Spanish and English background queries find Background running', () {
+      final hit = _search('mantener activo').first;
       expect(hit.spot, SettingsIndex.entry(SettingsPageId.background));
-      expect(hit.synonym, '保活');
-      expect(_search('后台保活').first.spot, SettingsIndex.entry(SettingsPageId.background));
-      final title = _search('后台运行').first;
+      expect(hit.synonym, 'mantener activo');
+      expect(_search('segundo plano').first.spot, SettingsIndex.entry(SettingsPageId.background));
+      final title = _search('Ejecución en segundo plano').first;
       expect(title.spot, SettingsIndex.entry(SettingsPageId.background));
       expect(title.synonym, isNull);
     });
 
     test('renamed pages answer to their old names', () {
       for (final (old, page) in [
-        ('模型渠道', SettingsPageId.models),
-        ('引擎设置', SettingsPageId.engineParams),
-        ('语音识别', SettingsPageId.voice),
-        ('通用设置', SettingsPageId.interface),
+        ('proveedores de modelos', SettingsPageId.models),
+        ('ajustes del motor', SettingsPageId.engineParams),
+        ('dictado', SettingsPageId.voice),
+        ('modo web', SettingsPageId.interface),
       ]) {
-        expect(_ids(old), contains(SettingsIndex.entry(page).id), reason: old);
+        final hit = _search(old).singleWhere((hit) => hit.spot == SettingsIndex.entry(page));
+        expect(hit.match.bySynonym, isTrue, reason: old);
+        expect(hit.synonym, isNotNull, reason: old);
       }
       expect(_ids('engine'), contains(SettingsIndex.entry(SettingsPageId.engine).id));
     });
 
-    test('「别问我」 and 「自动执行命令」 both find 权限', () {
+    test('Spanish and English permission queries find Permissions', () {
       final permission = SettingsIndex.entry(SettingsPageId.permission).id;
-      expect(_ids('别问我'), contains(permission));
+      expect(_ids('no preguntar'), contains(permission));
       expect(_ids('Auto-run commands'), contains(permission));
-      // Gone from the hub: it is 权限's 完全权限 now.
-      expect(_ids('自动执行命令').first, permission);
+      expect(_ids('ejecutar comandos automáticamente').first, permission);
     });
 
     test('「api key」 finds the account and web search', () {
@@ -200,13 +208,13 @@ void main() {
       expect(ids, contains(Spots.webSearchKey.id));
     });
 
-    test('「宠物」: the pets page first', () {
-      expect(_ids('宠物').first, SettingsIndex.entry(SettingsPageId.pets).id);
+    test('Spanish and English pet queries find the pets page first', () {
+      expect(_ids('mascota').first, SettingsIndex.entry(SettingsPageId.pets).id);
       expect(_ids('pets').first, SettingsIndex.entry(SettingsPageId.pets).id);
     });
 
     test('a title beats a synonym, a synonym the path; frequent wins a tie', () {
-      final hits = _search('通知');
+      final hits = _search('notificaciones');
       expect(hits.first.match, SearchMatch.titleExact);
       for (final (a, b) in [for (var i = 1; i < hits.length; i++) (hits[i - 1], hits[i])]) {
         expect(a.score, greaterThanOrEqualTo(b.score));
@@ -220,27 +228,54 @@ void main() {
     });
 
     test('at most twenty, none for an empty query', () {
-      expect(_search('设置').length, lessThanOrEqualTo(searchLimit));
+      expect(_search('Ajustes').length, lessThanOrEqualTo(searchLimit));
       expect(_search('  '), isEmpty);
     });
   });
 
   group('the page', () {
+    testWidgets('feature rows use the context locale for feature and section titles', (tester) async {
+      AppLocale.use(AppLocale.en);
+      addTearDown(() => AppLocale.use(AppLocale.en));
+      usePhoneSurface(tester);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [..._overrides(), featureSectionsProvider.overrideWithValue(featureSections)],
+          child: MaterialApp(
+            locale: AppLocale.ja,
+            supportedLocales: AppLocale.supported,
+            localizationsDelegates: L10n.localizationsDelegates,
+            theme: buildLightTheme(),
+            home: const SettingsSearchPage(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _type(tester, 'チャットの詳細');
+
+      expect(appL10n.localeName, 'en');
+      final row = find.descendant(of: find.byType(ListPageRow), matching: find.text('チャットの詳細'));
+      expect(row, findsOneWidget);
+      expect(find.text('すべての機能 › 現在のチャット'), findsOneWidget);
+      expect(find.text('Chat details'), findsNothing);
+      expect(find.text('All features › Current chat'), findsNothing);
+    });
+
     testWidgets('before typing: common words fill the field', (tester) async {
       await _pumpSearch(tester);
-      for (final word in SettingsSearchPage.suggestions(_zh)) {
+      for (final word in SettingsSearchPage.suggestions(_en)) {
         expect(find.text(word), findsOneWidget);
       }
       await tester.tap(find.text('Dark mode'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Appearance'), findsWidgets);
-      expect(find.text('设置 › 外观 › 主题'), findsOneWidget);
+      expect(find.text('Settings › Appearance › Theme'), findsOneWidget);
     });
 
     testWidgets('a synonym hit names the synonym after the title', (tester) async {
       await _pumpSearch(tester);
-      await _type(tester, '别问我');
-      expect(find.textContaining(' · 别问我'), findsWidgets);
+      await _type(tester, 'don\'t ask');
+      expect(find.textContaining(' · don\'t ask'), findsWidgets);
     });
 
     testWidgets('a result opens its page at the row, back comes here, and the search is remembered', (tester) async {
@@ -260,20 +295,20 @@ void main() {
       tester.state<NavigatorState>(find.byType(Navigator)).pop();
       await tester.pumpAndSettle();
       expect(find.byType(SettingsSearchPage), findsOneWidget);
-      expect(_container(tester).read(recentSearchesProvider), ['字号']);
+      expect(_container(tester).read(recentSearchesProvider), ['Text size']);
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getStringList(RecentSearches.key), ['字号']);
+      expect(prefs.getStringList(RecentSearches.key), ['Text size']);
     });
 
     testWidgets('recent searches show before typing and fill the field', (tester) async {
       SharedPreferences.setMockInitialValues({
-        RecentSearches.key: ['保活', 'api key'],
+        RecentSearches.key: ['keep alive', 'api key'],
       });
       await _pumpSearch(tester);
       expect(find.text('Recent'), findsOneWidget);
-      await tester.tap(find.text('保活'));
+      await tester.tap(find.text('keep alive'));
       await tester.pumpAndSettle();
-      expect(find.text('后台运行 · 保活'), findsOneWidget);
+      expect(find.text('Background running · keep alive'), findsOneWidget);
     });
 
     testWidgets('a row that isn\'t there right now says why', (tester) async {
@@ -284,67 +319,67 @@ void main() {
 
     testWidgets('nothing found: 问 AI with the question as typed, into a new chat', (tester) async {
       await _pumpSearch(tester);
-      await _type(tester, '怎么把对话导出成 PDF');
+      await _type(tester, 'export conversation to PDF');
       expect(find.text('No matching settings'), findsOneWidget);
-      await tester.tap(find.text('Ask AI: “怎么把对话导出成 PDF”'));
+      await tester.tap(find.text('Ask AI: “export conversation to PDF”'));
       await tester.pumpAndSettle();
-      expect(_container(tester).read(composeInboxProvider).single.text, '/dsh-go-guide 怎么把对话导出成 PDF');
+      expect(_container(tester).read(composeInboxProvider).single.text, '/dsh-go-guide export conversation to PDF');
     });
 
     testWidgets('no 问 AI in 网页模式', (tester) async {
       await _pumpSearch(tester, overrides: [..._overrides(), askAiAvailableProvider.overrideWithValue(false)]);
-      await _type(tester, '怎么把对话导出成 PDF');
+      await _type(tester, 'export conversation to PDF');
       expect(find.text('No matching settings'), findsOneWidget);
       expect(find.textContaining('Ask AI'), findsNothing);
     });
 
     testWidgets('on HarmonyOS: the launcher icon, launch screen and picture shortcut are all there', (tester) async {
       await _pumpSearch(tester, overrides: [..._overrides(), operatingSystemProvider.overrideWithValue('ohos')]);
-      for (final q in [_zh.pluginsAppIcon, _zh.launchScreenTitle, _zh.iconShortcutRow]) {
+      for (final q in [_en.pluginsAppIcon, _en.launchScreenTitle, _en.iconShortcutRow]) {
         await _type(tester, q);
         expect(find.text(q), findsWidgets, reason: q);
-        expect(find.text(_zh.harmonySearchUnavailable), findsNothing, reason: q);
+        expect(find.text(_en.harmonySearchUnavailable), findsNothing, reason: q);
       }
     });
 
     testWidgets('on HarmonyOS: what only Android has says so, a typo stays a typo', (tester) async {
       await _pumpSearch(tester, overrides: [..._overrides(), operatingSystemProvider.overrideWithValue('ohos')]);
-      for (final q in ['悬浮窗', '无障碍', '电池优化']) {
+      for (final q in ['storage', 'accessibility', 'battery optimization']) {
         await _type(tester, q);
-        expect(find.text(_zh.harmonySearchUnavailable), findsOneWidget, reason: q);
+        expect(find.text(_en.harmonySearchUnavailable), findsOneWidget, reason: q);
         expect(find.text('No matching settings'), findsNothing, reason: q);
       }
       // 手机操控 by its old name finds what stands in for it there.
-      for (final q in ['手机操控', 'phone control']) {
+      for (final q in ['phone control', 'control phone']) {
         await _type(tester, q);
-        expect(find.text(_zh.harmonySearchUnavailable), findsNothing, reason: q);
-        expect(find.textContaining(_zh.systemActionsTitle, findRichText: true), findsWidgets, reason: q);
+        expect(find.text(_en.harmonySearchUnavailable), findsNothing, reason: q);
+        expect(find.textContaining(_en.systemActionsTitle, findRichText: true), findsWidgets, reason: q);
       }
-      await _type(tester, '怎么把对话导出成 PDF');
+      await _type(tester, 'export conversation to PDF');
       expect(find.text('No matching settings'), findsOneWidget);
-      expect(find.text(_zh.harmonySearchUnavailable), findsNothing);
+      expect(find.text(_en.harmonySearchUnavailable), findsNothing);
       await _type(tester, 'Background');
       expect(find.text('No matching settings'), findsNothing);
-      expect(find.text(_zh.harmonySearchUnavailable), findsNothing);
+      expect(find.text(_en.harmonySearchUnavailable), findsNothing);
     });
 
     testWidgets('on HarmonyOS: the progress notification is listed by its own name', (tester) async {
       await _pumpSearch(tester, overrides: [..._overrides(), operatingSystemProvider.overrideWithValue('ohos')]);
       await _type(tester, 'Progress notification');
-      expect(find.text(_zh.harmonyLiveSwitch), findsOneWidget);
-      expect(find.text(_zh.liveSettingsSwitch), findsNothing);
+      expect(find.text(_en.harmonyLiveSwitch), findsOneWidget);
+      expect(find.text(_en.liveSettingsSwitch), findsNothing);
     });
 
     testWidgets('on Android: those words find their pages, and it never says so', (tester) async {
       await _pumpSearch(tester, overrides: [..._overrides(), operatingSystemProvider.overrideWithValue('android')]);
-      for (final q in ['悬浮窗', '手机操控', '无障碍', 'phone control', '电池优化']) {
+      for (final q in ['storage', 'phone control', 'accessibility', 'battery optimization']) {
         await _type(tester, q);
         expect(find.text('No matching settings'), findsNothing, reason: q);
-        expect(find.text(_zh.harmonySearchUnavailable), findsNothing, reason: q);
+        expect(find.text(_en.harmonySearchUnavailable), findsNothing, reason: q);
       }
-      await _type(tester, '怎么把对话导出成 PDF');
+      await _type(tester, 'export conversation to PDF');
       expect(find.text('No matching settings'), findsOneWidget);
-      expect(find.text(_zh.harmonySearchUnavailable), findsNothing);
+      expect(find.text(_en.harmonySearchUnavailable), findsNothing);
     });
   });
 
@@ -392,6 +427,6 @@ void main() {
   });
 }
 
-class _FakeEsL10n extends L10nEn {
+class _FakeEsL10n extends L10nEs {
   _FakeEsL10n() : super('es');
 }

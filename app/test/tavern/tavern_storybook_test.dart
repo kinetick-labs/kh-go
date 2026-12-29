@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/tavern/tavern_storybook.dart';
@@ -157,7 +158,7 @@ void main() {
             theme: withTestFonts(buildLightTheme()),
             locale: const Locale('en'),
             supportedLocales: const [Locale('en')],
-            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
             home: home,
           ),
         ),
@@ -215,8 +216,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(handed.single.fileName, '雨夜.txt');
       final text = utf8.decode(handed.single.bytes);
-      expect(text, startsWith('雨夜\n\n林晚 和 你'));
-      expect(text, contains('你：\n第 1 问'));
+      expect(text, startsWith('雨夜\n\n林晚 and You'));
+      expect(text, contains('You：\n第 1 问'));
     });
 
     testWidgets('export waits for the initial persona selection', (tester) async {
@@ -233,25 +234,25 @@ void main() {
 
       pending.complete(await tavern.personaSelection(chatId: chat));
       await tester.pumpAndSettle();
-      expect(tester.widget<TavernStoryCard>(find.byType(TavernStoryCard)).story.byline, '林晚 和 阿青');
+      expect(tester.widget<TavernStoryCard>(find.byType(TavernStoryCard)).story.byline, '林晚 and 阿青');
     });
 
     testWidgets('the card and text follow a new chat persona without editing the title', (tester) async {
       await tester.runAsync(() => converse(1));
       await open(tester, TavernStorybookPage(chatId: chat, character: '林晚'));
       TavernStory card() => tester.widget<TavernStoryCard>(find.byType(TavernStoryCard)).story;
-      expect(card().byline, '林晚 和 你');
+      expect(card().byline, '林晚 and You');
 
       final persona = await tavern.createPersona(name: '阿青');
       await tavern.bindPersona(chat, persona.id);
       await tester.pumpAndSettle();
-      expect(card().byline, '林晚 和 阿青');
+      expect(card().byline, '林晚 and 阿青');
       expect(card().lines.singleWhere((line) => line.you).speaker, '阿青');
 
       await tester.tap(find.byKey(const ValueKey('tavern-book-text')));
       await tester.pumpAndSettle();
       final text = utf8.decode(handed.single.bytes);
-      expect(text, contains('林晚 和 阿青'));
+      expect(text, contains('林晚 and 阿青'));
       expect(text, contains('阿青：\n第 0 问'));
     });
 
@@ -261,7 +262,7 @@ void main() {
       await tester.ensureVisible(find.byKey(const ValueKey('tavern-book-excerpt')));
       await tester.pumpAndSettle();
       await tester.tap(
-        find.descendant(of: find.byKey(const ValueKey('tavern-book-excerpt')), matching: find.text('10 句')),
+        find.descendant(of: find.byKey(const ValueKey('tavern-book-excerpt')), matching: find.text('10 lines')),
       );
       await tester.pumpAndSettle();
       expect(find.text('3 earlier lines are left out of the image; export the e-book for all of it.'), findsOneWidget);
@@ -271,7 +272,7 @@ void main() {
       expect(card.lines.last.text, isNot(isEmpty));
 
       await tester.tap(
-        find.descendant(of: find.byKey(const ValueKey('tavern-book-excerpt')), matching: find.text('20 句')),
+        find.descendant(of: find.byKey(const ValueKey('tavern-book-excerpt')), matching: find.text('20 lines')),
       );
       await tester.pumpAndSettle();
       expect(tester.widget<TavernStoryCard>(find.byType(TavernStoryCard)).lines, hasLength(13));

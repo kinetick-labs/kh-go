@@ -3,6 +3,7 @@
 // staying pressed for good.
 
 import 'package:kh_app/state/access_state.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/ui/onboarding/access_step.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,6 +24,8 @@ const _done = ValueKey('access-summary-done');
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(() => AppLocale.use(AppLocale.ja));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   testWidgets('a failed 继续 can be pressed again, and says so', (tester) async {
     final driver = FlakyAccessDriver(offPhone, answer: (item, r) => item == AccessItem.mic ? readingsWith(r, mic: true) : r);
@@ -32,6 +35,7 @@ void main() {
       goldenApp(
         home: AccessStepPage(onDone: () => done++),
         brightness: Brightness.light,
+        locale: AppLocale.ja,
         overrides: accessOverrides(driver),
       ),
     );
@@ -48,11 +52,11 @@ void main() {
     await tester.tap(find.byKey(_done));
     await _frames(tester);
     expect(done, 0);
-    expect(find.text('Couldn’t finish setup'), findsOneWidget);
+    expect(find.text(lookupL10n(AppLocale.ja).accessFinishFailed), findsOneWidget);
     expect(c.read(accessSetupProvider).features, {AccessFeature.voice}, reason: 'the step is not over');
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.widgetWithText(SnackBarAction, 'Retry'));
+    await tester.tap(find.widgetWithText(SnackBarAction, lookupL10n(AppLocale.ja).commonRetry));
     await _frames(tester);
     expect(done, 1, reason: '重试 goes on');
     expect(c.read(accessSetupProvider).features, isNull);

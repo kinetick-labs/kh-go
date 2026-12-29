@@ -175,7 +175,7 @@ void main() {
       expect(mimeTypeOf('a.weird'), 'application/octet-stream');
       Artifact a(String path) => Artifact(path: path, origin: ArtifactOrigin.written, turn: 1);
       expect(a('/w/r.pdf').typeLabel, 'PDF');
-      expect(a('/w/s.xlsx').typeLabel, '表格 · XLSX');
+      expect(a('/w/s.xlsx').typeLabel, 'Spreadsheet · XLSX');
       expect(a('/w/x.bin').typeLabel, 'BIN');
       expect(a('$phoneOutputDir/r.pdf').inPhoneDownloads, isTrue);
       expect(a('/sdcard/Download/DSH/r.pdf').inPhoneDownloads, isTrue);

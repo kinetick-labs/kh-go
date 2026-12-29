@@ -1,3 +1,4 @@
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_chat_page.dart';
@@ -24,7 +25,7 @@ Future<void> _openHome(WidgetTester tester, PreviewTavern tavern) async {
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: const TavernHomePage(),
       ),
     ),
@@ -51,13 +52,13 @@ void main() {
     final second = (await tester.runAsync(() => tavern.createChat('sample-innkeeper', greeting: 1)))!;
     await _openHome(tester, tavern);
 
-    await _section(tester, 'Chat');
+    await _section(tester, 'Chats');
     final rows = [first, second].map((id) => find.byKey(ValueKey('tavern-chat-row-$id')));
     expect(rows.first, findsOneWidget);
     expect(rows.last, findsOneWidget);
     // The newer one above.
     expect(tester.getTopLeft(rows.last).dy, lessThan(tester.getTopLeft(rows.first).dy));
-    expect(find.textContaining('条消息'), findsWidgets);
+    expect(find.textContaining('message'), findsWidgets);
 
     await tester.tap(rows.first);
     await tester.pumpAndSettle();
@@ -66,7 +67,7 @@ void main() {
 
   testWidgets('对话 with none yet says where to start', (tester) async {
     await _openHome(tester, PreviewTavern(tick: Duration.zero));
-    await _section(tester, 'Chat');
+    await _section(tester, 'Chats');
     expect(find.byKey(const ValueKey('tavern-no-chats')), findsOneWidget);
   });
 

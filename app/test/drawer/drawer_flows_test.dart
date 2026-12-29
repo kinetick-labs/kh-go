@@ -73,7 +73,7 @@ void main() {
         ),
       ),
     );
-    await tester.longPress(find.widgetWithText(DrawerFolderHeader, 'Work'));
+    await tester.longPress(find.widgetWithText(DrawerFolderHeader, '工作'));
     await _settle(tester);
     await tester.tap(find.text('New chat').last);
     await _settle(tester);
@@ -95,22 +95,22 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Create'));
     await _settle(tester);
-    expect(find.widgetWithText(DrawerFolderHeader, 'Work'), findsOneWidget);
+    expect(find.widgetWithText(DrawerFolderHeader, '工作'), findsOneWidget);
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString('drawer.view.local.local'), contains('Work'));
+    expect(prefs.getString('drawer.view.local.local'), contains('工作'));
 
-    await tester.longPress(_tile('Dark mode'));
+    await tester.longPress(_tile('深色模式'));
     await _settle(tester);
     await tester.tap(find.text('Move to folder'));
     await _settle(tester);
-    await tester.tap(find.text('Work').last);
+    await tester.tap(find.text('工作').last);
     await _settle(tester);
     final folderId = container.read(drawerViewProvider).folders.single.id;
     expect(container.read(drawerViewProvider).folderOf, {'s2': folderId});
     expect(find.text('Moved to “工作”'), findsOneWidget);
     // Inside the folder: one indent in.
-    final header = tester.getRect(find.widgetWithText(DrawerFolderHeader, 'Work'));
-    final title = tester.getRect(find.descendant(of: _tile('Dark mode'), matching: find.text('Dark mode')));
+    final header = tester.getRect(find.widgetWithText(DrawerFolderHeader, '工作'));
+    final title = tester.getRect(find.descendant(of: _tile('深色模式'), matching: find.text('深色模式')));
     expect(title.top, greaterThan(header.top));
 
     await tester.tap(find.text('Undo'));
@@ -130,7 +130,7 @@ void main() {
         ),
       ),
     );
-    await tester.longPress(find.widgetWithText(DrawerFolderHeader, 'Work'));
+    await tester.longPress(find.widgetWithText(DrawerFolderHeader, '工作'));
     await _settle(tester);
     await tester.tap(find.text('Delete folder'));
     await _settle(tester);
@@ -138,18 +138,18 @@ void main() {
     expect(_tile('修复登录按钮'), findsOneWidget);
     await tester.tap(find.text('Undo'));
     await _settle(tester);
-    expect(find.widgetWithText(DrawerFolderHeader, 'Work'), findsOneWidget);
+    expect(find.widgetWithText(DrawerFolderHeader, '工作'), findsOneWidget);
     expect(container.read(drawerViewProvider).folderOf, {'s1': 'f1'});
   });
 
   testWidgets('filters: 运行中 and 待确认 show only their matches, or say there are none', (tester) async {
     await _start(tester, pending: {'s3': PendingKind.approval});
-    expect(find.descendant(of: _tile('proot 入门'), matching: find.text('To review')), findsOneWidget);
+    expect(find.descendant(of: _tile('proot 入门'), matching: find.text('Pending')), findsOneWidget);
     await tester.tap(find.widgetWithText(CapsuleChoiceChip, 'Running'));
     await _settle(tester);
     expect(_tile('修复登录按钮'), findsOneWidget);
-    expect(_tile('Dark mode'), findsNothing);
-    await tester.tap(find.widgetWithText(CapsuleChoiceChip, 'To review 1'));
+    expect(_tile('深色模式'), findsNothing);
+    await tester.tap(find.widgetWithText(CapsuleChoiceChip, 'Pending 1'));
     await _settle(tester);
     expect(_tile('proot 入门'), findsOneWidget);
     expect(_tile('修复登录按钮'), findsNothing);
@@ -177,7 +177,7 @@ void main() {
     await tester.tap(find.text('Select'));
     await _settle(tester);
     expect(find.byType(SelectionActionBar), findsOneWidget);
-    await tester.tap(_tile('Dark mode'));
+    await tester.tap(_tile('深色模式'));
     await tester.tap(_tile('proot 入门'));
     await tester.pump();
     expect(find.text('2 selected'), findsOneWidget);
@@ -190,7 +190,7 @@ void main() {
     expect(container.read(drawerViewProvider).folderOf, {'s2': 'f1', 's3': 'f1'});
     expect(container.read(drawerSelectionProvider), isNull);
     expect(container.read(currentSessionProvider), isNull);
-    expect(_tile('Dark mode'), findsNothing);
+    expect(_tile('深色模式'), findsNothing);
 
     await tester.tap(find.text('Undo'));
     await _settle(tester);
@@ -201,14 +201,14 @@ void main() {
     expect(host.archived, isEmpty);
     expect(host.pinned, ['s3']);
     expect(container.read(drawerViewProvider).folderOf, {'s2': 'f1', 's3': 'f1'});
-    expect(find.widgetWithText(DrawerFolderHeader, 'Work'), findsOneWidget);
+    expect(find.widgetWithText(DrawerFolderHeader, '工作'), findsOneWidget);
     expect(container.read(currentSessionProvider), 's2');
-    expect(_tile('Dark mode'), findsOneWidget);
+    expect(_tile('深色模式'), findsOneWidget);
   });
 
   testWidgets('long press 多选 starts with that row; 完成 ends it', (tester) async {
     final (_, container) = await _start(tester);
-    await tester.longPress(_tile('Dark mode'));
+    await tester.longPress(_tile('深色模式'));
     await _settle(tester);
     await tester.tap(find.text('Select'));
     await _settle(tester);

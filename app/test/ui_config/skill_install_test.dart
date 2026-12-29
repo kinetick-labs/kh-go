@@ -138,7 +138,7 @@ void main() {
       final prompt = uiSkillInstallPrompt(bundle);
       expect(prompt, contains(r'$KH_HOME/skills/dsh-go-ui/'));
       for (final path in ['SKILL.md', 'schema.json', 'scripts/check.mjs']) {
-        expect(prompt, contains('文件 `$path`：'));
+        expect(prompt, contains('File `$path`:'));
         expect(prompt, contains(bundle.files[path]!.trimRight()));
       }
       expect(prompt, isNot(contains('examples/full.json')));

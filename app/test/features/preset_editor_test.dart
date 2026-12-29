@@ -190,7 +190,7 @@ void main() {
     expect(sessions.creates, 1);
     expect(carrier.argsOf('agentPresets/select').single, {'agentId': 'new-1', 'agentPreset': 'cordis'});
     final text = sentText();
-    expect(text, startsWith('新建 Agent 预设「Code Review」 (code-review）：在工作区写下这两个文件（内容原样)'));
+    expect(text, startsWith('Create agent preset “Code Review” (code-review):'));
     expect(text, contains('"name": "@local/dsh-preset-code-review"'));
     expect(text, contains('    - id: preset-code-review\n'));
     expect(text, contains('        description: "只读审查改动"\n        order: 11\n'));
@@ -213,7 +213,7 @@ void main() {
     await tester.tap(find.text('Duplicate preset'));
     await tester.pumpAndSettle();
     expect(find.text('Duplicate agent preset'), findsWidgets);
-    expect(find.widgetWithText(TextField, 'PTC 模式 copy'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'PTC mode copy'), findsOneWidget);
     expect(find.widgetWithText(TextField, 'ptc-copy'), findsOneWidget);
     expect(find.text('Based on'), findsNothing);
     expect((carrier.argsOf('agentPresets/read').last)['agentPreset'], 'ptc');
@@ -246,8 +246,8 @@ void main() {
     await tester.tap(find.text('Start updating'));
     await tester.pumpAndSettle();
     final text = sentText();
-    expect(text, startsWith('更新 Agent 预设「代码审查」 (review)'));
-    expect(text, contains('先移除组合包 `@local/dsh-preset-review`，再用 install_bundle 安装 `dsh-preset-review` 目录'));
+    expect(text, startsWith('Update agent preset “代码审查” (review):'));
+    expect(text, contains('Use plugin_manager to remove bundle `@local/dsh-preset-review`'));
     expect(text, contains('        order: 10\n'));
   });
 
@@ -258,7 +258,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
-    expect(find.text('Remove “代码审查”?'), findsOneWidget);
+    expect(find.text('Delete “代码审查”?'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();
     expect(carrier.argsOf('pluginManager/removeBundle').single, {'name': '@local/dsh-preset-review'});

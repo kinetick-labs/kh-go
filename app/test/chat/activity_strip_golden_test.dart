@@ -118,7 +118,7 @@ void main() {
         ActivityStrip(activity: states[4].$1, speedLevel: 1),
         ActivityStrip(activity: states[3].$1, speedLevel: 4),
       ]);
-      expect(find.text('Run'), findsOneWidget);
+      expect(find.text('跑'), findsOneWidget);
       expect(find.text('flutter test test/auth'), findsOneWidget);
       expect(find.text('Progress 3/5'), findsOneWidget);
       // The clock is the turn's, not the step's.
@@ -191,10 +191,10 @@ void main() {
       ]);
       await tester.longPress(find.byType(ActivityStrip));
       await pumpFrames(tester, 3);
-      expect(find.text('这一步 0:09 · 约 86 tokens/sec'), findsOneWidget);
+      expect(find.text('This step 0:09 · About 86 tokens/s'), findsOneWidget);
       await tester.pump(ActivityStrip.statsFor);
       await pumpFrames(tester, 3);
-      expect(find.textContaining('tokens/sec'), findsNothing);
+      expect(find.textContaining('tokens/s'), findsNothing);
       expect(find.text('修复登录按钮的重复提交'), findsOneWidget);
       await tester.tap(find.byType(ActivityStrip));
       expect(taps, 1);
@@ -295,7 +295,7 @@ void main() {
 
       pulse.observe(UnknownEvent(70, runInfoTestDispatched, 'compaction/start', const {}));
       await pumpFrames(tester, 3);
-      expect(find.text('Compact context'), findsOneWidget);
+      expect(find.text('Compacting context'), findsOneWidget);
       pulse.observe(UnknownEvent(71, runInfoTestDispatched, 'compaction/end', const {}));
       await pumpFrames(tester, 3);
       expect(find.text('Run'), findsOneWidget);

@@ -220,8 +220,8 @@ void main() {
     await tester.ensureVisible(deleteBtn);
     await tester.tap(deleteBtn);
     await tester.pumpAndSettle();
-    expect(find.textContaining('删除后无法恢复'), findsOneWidget);
-    expect(find.textContaining('各 Agent 各自的独立对话与工作区文件都会保留'), findsOneWidget);
+    expect(find.textContaining('This cannot be undone'), findsOneWidget);
+    expect(find.textContaining('Each agent\'s own chat history and workspace files are kept'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('room-delete-confirm')));
     await tester.pumpAndSettle();
@@ -252,7 +252,7 @@ void main() {
 
     await tester.tap(find.text('open-room'));
     await tester.pumpAndSettle();
-    expect(find.text('Signed in 重构'), findsWidgets);
+    expect(find.textContaining('2 agents and you'), findsWidgets);
 
     // Open members sheet from the recipient dial button in the room header.
     await tester.tap(find.byType(HiveDial));

@@ -1,3 +1,4 @@
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_chat_page.dart';
@@ -52,7 +53,7 @@ void main() {
           theme: withTestFonts(buildLightTheme()),
           locale: const Locale('en'),
           supportedLocales: const [Locale('en')],
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
           home: TavernChatPage(chatId: chat),
         ),
       ),
@@ -73,18 +74,18 @@ void main() {
     for (var i = 0; i < 16; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.descendant(of: _clock, matching: find.text('2 秒')), findsOneWidget);
+    expect(find.descendant(of: _clock, matching: find.text('2s')), findsOneWidget);
 
     // The reply has started at about 3.6 s: the count stays at what it was.
     for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(find.textContaining('这个问题', findRichText: true), findsOneWidget);
-    expect(find.descendant(of: _clock, matching: find.text('3 秒')), findsOneWidget);
+    expect(find.descendant(of: _clock, matching: find.text('3s')), findsOneWidget);
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.descendant(of: _clock, matching: find.text('3 秒')), findsOneWidget);
+    expect(find.descendant(of: _clock, matching: find.text('3s')), findsOneWidget);
 
     // In and stored: the count went with the reply being written.
     for (var i = 0; i < 300; i++) {

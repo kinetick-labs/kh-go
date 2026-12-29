@@ -235,7 +235,7 @@ void main() {
   testWidgets('2-column grid cards show title, author, category/install pills', (tester) async {
     final cat = entry(category: 'animal');
     final fox = entry(id: 'fox', zh: '小狐狸', en: 'Fox', version: '2.0.0', category: 'animal');
-    final whale = entry(kind: 'companion', id: 'whale', zh: '鲸娘', en: 'Whale girl', category: 'dsh');
+    final whale = entry(kind: 'theme', id: 'whale', zh: '鲸娘', en: 'Whale girl', category: 'other');
     await pump(
       tester,
       catalog([
@@ -245,9 +245,9 @@ void main() {
       ]),
     );
     expect(find.byType(WorkshopGridCard), findsNWidgets(3));
-    expect(find.text('小猫'), findsOneWidget);
+    expect(find.text('Cat'), findsOneWidget);
     expect(find.textContaining('阿青'), findsNWidgets(3));
-    expect(find.text('updated '), findsOneWidget);
+    expect(find.text('Update'), findsOneWidget);
     expect(find.text('Installed'), findsWidgets);
     expectNoCodes(tester);
   });
@@ -257,12 +257,12 @@ void main() {
       tester,
       catalog([
         WorkshopItemState(entry: entry()),
-        WorkshopItemState(entry: entry(kind: 'companion', id: 'whale', zh: '鲸娘', en: 'Whale girl')),
+        WorkshopItemState(entry: entry(kind: 'theme', id: 'whale', zh: '鲸娘', en: 'Whale girl', category: 'other')),
       ]),
     );
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Companion'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Themes'));
     await tester.pumpAndSettle();
-    expect(find.text('小猫'), findsNothing);
+    expect(find.text('Cat'), findsNothing);
     expect(find.text('Whale girl'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), '不存在的名字');
@@ -272,7 +272,7 @@ void main() {
     expect(controller.state.query, '不存在的名字');
     await tester.tap(find.text('Reset filters'));
     await tester.pumpAndSettle();
-    expect(find.text('小猫'), findsOneWidget);
+    expect(find.text('Cat'), findsOneWidget);
     expect(find.text('Whale girl'), findsOneWidget);
   });
 
@@ -281,9 +281,9 @@ void main() {
       tester,
       catalog([WorkshopItemState(entry: entry())], refreshError: 'workshop_network', localStateKnown: false),
     );
-    expect(find.text('小猫'), findsOneWidget);
+    expect(find.text('Cat'), findsOneWidget);
     expect(find.textContaining('Couldn’t refresh'), findsOneWidget);
-    expect(find.textContaining('读不出本机已装了哪些'), findsOneWidget);
+    expect(find.textContaining('No connection. Try again later.'), findsOneWidget);
     await tester.tap(find.widgetWithText(TextButton, 'Retry'));
     await tester.pump();
     expect(controller.refreshes, 1);
@@ -338,14 +338,14 @@ void main() {
   testWidgets('the sheet installs through the controller and says when it is refused', (tester) async {
     final cat = entry();
     final (_, install) = await pump(tester, catalog([WorkshopItemState(entry: cat)]), accepts: false);
-    await tester.tap(find.text('小猫'));
+    await tester.tap(find.text('Cat').first);
     await tester.pumpAndSettle();
     expect(find.text('By 阿青'), findsOneWidget);
     expect(find.text('一只会打哈欠的猫。'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Get').last);
     await tester.pumpAndSettle();
     expect(install.installs.single.metadata.identity, 'pet/cat');
-    expect(find.textContaining('上一个安装或卸载还没结束'), findsOneWidget);
+    expect(find.textContaining('Another install or removal is still running. Try again when it finishes.'), findsOneWidget);
   });
 
   testWidgets('while installing the sheet shows real bytes and cancels through the controller', (tester) async {
@@ -357,7 +357,7 @@ void main() {
       settle: false,
     );
     expect(find.text('Installing'), findsOneWidget);
-    await tester.tap(find.text('小猫'));
+    await tester.tap(find.text('Cat').first);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('Downloading'), findsOneWidget);
@@ -370,7 +370,7 @@ void main() {
   testWidgets('a conflict asks once and answers with the same request', (tester) async {
     final cat = entry();
     final (_, install) = await pump(tester, catalog([WorkshopItemState(entry: cat)]));
-    await tester.tap(find.text('小猫'));
+    await tester.tap(find.text('Cat').first);
     await tester.pumpAndSettle();
 
     final request = FakeRequest(cat);
@@ -398,7 +398,7 @@ void main() {
       catalog([WorkshopItemState(entry: cat)]),
       install: WorkshopInstallState(phase: WorkshopInstallPhase.awaitingReplacement, entry: cat, replacement: request),
     );
-    await tester.tap(find.text('小猫'));
+    await tester.tap(find.text('Cat').first);
     await tester.pumpAndSettle();
 
     expect(find.text('Replace what\'s on this phone?'), findsOneWidget);
@@ -411,23 +411,23 @@ void main() {
   testWidgets('a failure is said in words under the button, never as a code', (tester) async {
     final cat = entry();
     final (_, install) = await pump(tester, catalog([WorkshopItemState(entry: cat)]));
-    await tester.tap(find.text('小猫'));
+    await tester.tap(find.text('Cat').first);
     await tester.pumpAndSettle();
     install.show(WorkshopInstallState(phase: WorkshopInstallPhase.failed, entry: cat, error: 'workshop_no_space'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('手机空间不够'), findsOneWidget);
+    expect(find.textContaining('Not enough storage on this phone'), findsOneWidget);
     install.show(WorkshopInstallState(phase: WorkshopInstallPhase.failed, entry: cat, error: 'workshop_some_future_code'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('没有成功'), findsOneWidget);
+    expect(find.textContaining('That didn\'t work'), findsOneWidget);
     expectNoCodes(tester);
   });
 
   testWidgets('withdrawn and too-old items explain themselves and cannot be installed', (tester) async {
     final cat = entry();
     await pump(tester, catalog([WorkshopItemState(entry: cat, unavailable: 'workshop_min_app')]));
-    await tester.tap(find.text('小猫'));
+    await tester.tap(find.text('Cat').first);
     await tester.pumpAndSettle();
-    expect(find.textContaining('Requires KH Go'), findsOneWidget);
+    expect(find.textContaining('Needs KH Go 1.0.0 or later.'), findsOneWidget);
     expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Get').last).onPressed, isNull);
   });
 
@@ -440,7 +440,7 @@ void main() {
       scale: 1.3,
     );
     expect(tester.takeException(), isNull);
-    await tester.tap(find.textContaining('一个名字非常'));
+    await tester.tap(find.textContaining('A pet with a very long name'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
@@ -453,14 +453,14 @@ void main() {
       tester,
       catalog([WorkshopItemState(entry: cat), WorkshopItemState(entry: fox)]),
     );
-    await tester.tap(find.text('小猫'));
+    await tester.tap(find.text('Cat').first);
     await tester.pumpAndSettle();
     expect(find.byType(WorkshopItemSheet), findsOneWidget);
     await tester.tap(find.text('治愈').last);
     await tester.pumpAndSettle();
     expect(controller.state.tag, '治愈');
-    expect(find.text('小猫'), findsOneWidget);
-    expect(find.text('小狐狸'), findsNothing);
+    expect(find.text('Cat'), findsOneWidget);
+    expect(find.text('Fox'), findsNothing);
     expectNoCodes(tester);
   });
 
@@ -499,7 +499,7 @@ void main() {
     final container = ProviderScope.containerOf(tester.element(find.byType(WorkshopScreen)));
     expect(container.read(themePreviewOverrideProvider), isNull);
 
-    await tester.tap(find.text('钴蓝手稿'));
+    await tester.tap(find.text('Cobalt Codex'));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('workshop-theme-preview-button')), findsOneWidget);
 
@@ -590,7 +590,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('钴蓝手稿'));
+    await tester.tap(find.text('Cobalt Codex'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('workshop-theme-preview-button')));
     await tester.pumpAndSettle();

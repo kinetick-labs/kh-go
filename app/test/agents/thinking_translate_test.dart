@@ -74,51 +74,69 @@ Widget _app(
   ],
 );
 
+Widget _japaneseApp(
+  String reasoning, {
+  bool streaming = false,
+  CotTranslationLimits? limits = _limits,
+  _Translator? translator,
+  Brightness brightness = Brightness.light,
+}) {
+  AppLocale.use(AppLocale.ja);
+  return _app(
+    reasoning,
+    streaming: streaming,
+    limits: limits,
+    translator: translator,
+    brightness: brightness,
+  );
+}
+
 Future<void> _expand(WidgetTester tester) async {
-  await tester.tap(find.text('Thinking'));
+  await tester.tap(find.byType(ThinkingLabel));
   await pumpFrames(tester, 6);
 }
 
 Future<void> _translateAndFoldWhileStreaming(WidgetTester tester, _Translator translator) async {
-  await tester.pumpWidget(_app(_english, streaming: true, translator: translator));
+  await tester.pumpWidget(_japaneseApp(_english, streaming: true, translator: translator));
   await pumpFrames(tester, 2);
   await tester.tap(find.byType(ThinkingLabel));
   await pumpFrames(tester);
   expect(translator.asked, isEmpty);
-  await tester.tap(find.text('Translate'));
+  await tester.tap(find.text('翻訳'));
   await pumpFrames(tester);
   expect(translator.asked, hasLength(1));
   await tester.tap(find.byType(ThinkingLabel));
   await pumpFrames(tester);
-  expect(find.text('View original'), findsNothing);
+  expect(find.text('原文を見る'), findsNothing);
 }
 
 void main() {
   setUpAll(loadTestFonts);
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   testWidgets('translate, show the original, back to the translation', (tester) async {
     final translator = _Translator();
-    await tester.pumpWidget(_app(_english, translator: translator));
+    await tester.pumpWidget(_japaneseApp(_english, translator: translator));
     await pumpFrames(tester, 2);
-    expect(find.text('Translate'), findsNothing);
+    expect(find.text('翻訳'), findsNothing);
     await _expand(tester);
-    expect(find.text('Translate'), findsOneWidget);
-    await tester.tap(find.text('Translate'));
+    expect(find.text('翻訳'), findsOneWidget);
+    await tester.tap(find.text('翻訳'));
     await pumpFrames(tester, 4);
     expect(translator.asked.map((a) => a.$2), ['s1', 's1']);
-    expect(translator.asked.map((a) => a.$3).toSet(), {'zh'});
+    expect(translator.asked.map((a) => a.$3).toSet(), {'ja'});
     expect(find.textContaining('只发出一次请求'), findsOneWidget);
-    expect(find.text('View original'), findsOneWidget);
-    await tester.tap(find.text('View original'));
+    expect(find.text('原文を見る'), findsOneWidget);
+    await tester.tap(find.text('原文を見る'));
     await pumpFrames(tester, 2);
     expect(find.textContaining('double taps'), findsOneWidget);
-    expect(find.text('View translation'), findsOneWidget);
-    await tester.tap(find.text('View translation'));
+    expect(find.text('訳文を見る'), findsOneWidget);
+    await tester.tap(find.text('訳文を見る'));
     await pumpFrames(tester, 2);
     expect(find.textContaining('只发出一次请求'), findsOneWidget);
 
     // Collapse and reopen: the translation is still there, nothing re-sent.
-    await tester.tap(find.text('Thinking'));
+    await tester.tap(find.byType(ThinkingLabel));
     await pumpFrames(tester, 6);
     await _expand(tester);
     expect(find.textContaining('只发出一次请求'), findsOneWidget);
@@ -131,14 +149,14 @@ void main() {
     ) async {
       final translator = _Translator();
       await _translateAndFoldWhileStreaming(tester, translator);
-      await tester.pumpWidget(_app(_complete, streaming: stillStreaming, translator: translator));
+      await tester.pumpWidget(_japaneseApp(_complete, streaming: stillStreaming, translator: translator));
       await pumpFrames(tester);
       await tester.tap(find.byType(ThinkingLabel));
       await pumpFrames(tester);
       if (stillStreaming) {
         expect(find.textContaining(_lastParagraph), findsOneWidget);
         expect(translator.asked, hasLength(2));
-        await tester.pumpWidget(_app(_complete, translator: translator));
+        await tester.pumpWidget(_japaneseApp(_complete, translator: translator));
         await pumpFrames(tester);
         await _expand(tester);
       }
@@ -166,13 +184,24 @@ void main() {
   });
 
   testWidgets('not offered without the bundle or for Chinese reasoning', (tester) async {
+    AppLocale.use(AppLocale.en);
     await tester.pumpWidget(_app(_english, limits: null));
     await pumpFrames(tester, 2);
     await _expand(tester);
     expect(find.textContaining('double taps'), findsOneWidget);
     expect(find.text('Translate'), findsNothing);
 
-    await tester.pumpWidget(_app('先确认按钮在请求期间是否禁用。\n\n再补一个连点测试。'));
+    await tester.pumpWidget(
+      _app(
+        '先确认按钮在请求期间是否禁用。\n\n再补一个连点测试。',
+        limits: const CotTranslationLimits(
+          maxTextChars: 4000,
+          provider: 'bing',
+          targetLanguage: 'zh',
+          availableProviders: ['bing', 'google'],
+        ),
+      ),
+    );
     await pumpFrames(tester, 2);
     await _expand(tester);
     expect(find.text('Translate'), findsNothing);
@@ -194,10 +223,10 @@ void main() {
   testWidgets('switching the interface language drops the translation until asked again', (tester) async {
     addTearDown(() => AppLocale.use(AppLocale.en));
     final translator = _Translator();
-    await tester.pumpWidget(_app(_english, translator: translator));
+    await tester.pumpWidget(_japaneseApp(_english, translator: translator));
     await pumpFrames(tester, 2);
     await _expand(tester);
-    await tester.tap(find.text('Translate'));
+    await tester.tap(find.text('翻訳'));
     await pumpFrames(tester, 4);
     expect(find.textContaining('只发出一次请求'), findsOneWidget);
     expect(translator.asked, hasLength(2));
@@ -211,11 +240,11 @@ void main() {
     expect(find.text('Translate'), findsNothing);
     expect(translator.asked, hasLength(2));
 
-    AppLocale.use(AppLocale.en);
+    AppLocale.use(AppLocale.ja);
     await tester.pumpWidget(_app(_english, translator: translator));
     await pumpFrames(tester, 2);
     expect(find.textContaining('只发出一次请求'), findsNothing);
-    await tester.tap(find.text('Translate'));
+    await tester.tap(find.text('翻訳'));
     await pumpFrames(tester, 4);
     expect(find.textContaining('只发出一次请求'), findsOneWidget);
     expect(translator.asked, hasLength(4));
@@ -223,27 +252,27 @@ void main() {
 
   testWidgets('a failure keeps the original and offers a retry', (tester) async {
     final translator = _Translator()..fail = true;
-    await tester.pumpWidget(_app(_english, translator: translator));
+    await tester.pumpWidget(_japaneseApp(_english, translator: translator));
     await pumpFrames(tester, 2);
     await _expand(tester);
-    await tester.tap(find.text('Translate'));
+    await tester.tap(find.text('翻訳'));
     await pumpFrames(tester, 4);
-    expect(find.text('Translation unavailable'), findsOneWidget);
+    expect(find.text('翻訳は現在利用できません'), findsOneWidget);
     expect(find.textContaining('double taps'), findsOneWidget);
     translator.fail = false;
-    await tester.tap(find.text('Retry'));
+    await tester.tap(find.text('再試行'));
     await pumpFrames(tester, 4);
-    expect(find.text('Translation unavailable'), findsNothing);
+    expect(find.text('翻訳は現在利用できません'), findsNothing);
     expect(find.textContaining('只发出一次请求'), findsOneWidget);
   });
 
   testWidgets('the chip: equal insets, icon and label centred', (tester) async {
-    await tester.pumpWidget(_app(_english));
+    await tester.pumpWidget(_japaneseApp(_english));
     await pumpFrames(tester, 2);
     await _expand(tester);
-    final chip = tester.getRect(find.ancestor(of: find.text('Translate'), matching: find.byType(Container)).first);
+    final chip = tester.getRect(find.ancestor(of: find.text('翻訳'), matching: find.byType(Container)).first);
     final icon = tester.getRect(find.byIcon(AppIcons.translate));
-    final label = tester.getRect(find.text('Translate'));
+    final label = tester.getRect(find.text('翻訳'));
     expect(icon.left - chip.left, closeTo(10, 0.01));
     expect(chip.right - label.right, closeTo(10, 0.01));
     expect(icon.center.dy, closeTo(chip.center.dy, 0.5));
@@ -257,10 +286,10 @@ void main() {
       tester.view.devicePixelRatio = 2;
       tester.view.physicalSize = const Size(780, 560);
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(_app(_english, brightness: brightness));
+      await tester.pumpWidget(_japaneseApp(_english, brightness: brightness));
       await pumpFrames(tester, 2);
       await _expand(tester);
-      await tester.tap(find.text('Translate'));
+      await tester.tap(find.text('翻訳'));
       await pumpFrames(tester, 4);
       await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/thinking_translated_$mode.png'));
     });
@@ -269,7 +298,7 @@ void main() {
       tester.view.devicePixelRatio = 2;
       tester.view.physicalSize = const Size(780, 560);
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(_app(_english, brightness: brightness));
+      await tester.pumpWidget(_japaneseApp(_english, brightness: brightness));
       await pumpFrames(tester, 2);
       await _expand(tester);
       await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/thinking_offer_$mode.png'));

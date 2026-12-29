@@ -1,3 +1,4 @@
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_chat_page.dart';
@@ -36,7 +37,7 @@ Future<void> _pump(WidgetTester tester, PreviewTavern tavern, Widget home) async
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: home,
       ),
     ),
@@ -89,7 +90,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.byIcon(AppIcons.send));
     await _settle(tester);
-    expect(find.textContaining('这一轮没人接话'), findsOneWidget);
+    expect(find.textContaining('No one took this turn'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('tavern-speak-$_star')));
     await _settle(tester);
@@ -100,7 +101,7 @@ void main() {
   testWidgets('新建群聊 from 对话: pick two, name it or not, and its chat opens', (tester) async {
     final tavern = PreviewTavern(tick: Duration.zero);
     await _pump(tester, tavern, const TavernHomePage());
-    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-sections')), matching: find.text('Chat')));
+    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-sections')), matching: find.text('Chats')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('tavern-group-new')));
     await tester.pumpAndSettle();

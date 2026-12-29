@@ -323,7 +323,7 @@ void main() {
           .push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('设置'))));
       await tester.pumpAndSettle();
       expect(find.byType(BackgroundLinePill), findsNothing);
-      Navigator.of(tester.element(find.text('Settings'))).pop();
+      Navigator.of(tester.element(find.text('设置'))).pop();
       await tester.pumpAndSettle();
       expect(find.byType(BackgroundLinePill), findsOneWidget);
     });

@@ -28,7 +28,7 @@ void main() {
 
   test('文件标题一致，搜索使用返回结果的 action', () {
     final files = item('files');
-    expect(files.title, '文件');
+    expect(files.title, 'Files');
     expect(files.native!('s1'), isA<WorkspaceFilesPage>());
     expect(item('search').action, isNotNull);
     expect(item('search').native, isNull);

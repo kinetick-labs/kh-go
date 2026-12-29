@@ -24,12 +24,13 @@ void main() {
     // Where the facts are, for both launch modes.
     expect(skill, contains('dsh-app/diagnostics.md'));
     // Symptoms the person actually reports.
-    for (final topic in ['卡顿', '发热', 'Couldn\'t connect', 'Safe mode', '更新装不上', 'Plugins', 'Phone control']) {
+    for (final topic in ['Lag', 'Heat', 'Cannot connect to remote', 'safe mode', 'Update', 'Plugins', 'Phone control']) {
       expect(skill, contains(topic), reason: topic);
     }
     // It must produce an issue draft and respect privacy.
-    expect(skill, contains('## 环境'));
-    expect(skill, contains('复现步骤'));
-    expect(skill, contains('隐私'));
+    expect(skill, contains('## Environment'));
+    expect(skill, contains('## Steps to reproduce'));
+    expect(skill, contains('## 4. Privacy red lines'));
+    expect(skill, isNot(contains(RegExp(r'[\u3400-\u4dbf\u4e00-\u9fff]'))));
   });
 }

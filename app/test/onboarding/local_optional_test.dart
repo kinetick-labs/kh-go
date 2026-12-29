@@ -124,9 +124,11 @@ void main() {
       bool choose = true,
       bool available = true,
       OnboardingPrefs prefs = const OnboardingPrefs(loaded: true, welcomeSeen: true, officialChannelsSeen: true),
+      Size size = const Size(390, 844),
     }) async {
       final runtime = RecordingLocalRuntime(LocalRuntimeState(loaded: true, status: status, available: available));
       usePhoneSurface(tester);
+      tester.view.physicalSize = size * tester.view.devicePixelRatio;
       await tester.pumpWidget(
         goldenApp(
           home: RuntimeSetupPage(onDone: () {}, choose: choose, onRemote: onRemote),
@@ -160,7 +162,7 @@ void main() {
     });
 
     testWidgets('the two cards are the same size, glyph and mark equally inset', (tester) async {
-      await pump(tester, onRemote: () {});
+      await pump(tester, onRemote: () {}, size: const Size(600, 844));
       final local = tester.getRect(find.byKey(_local));
       final remote = tester.getRect(find.byKey(_remote));
       expect(local.width, remote.width);
@@ -337,7 +339,7 @@ void main() {
       await chooseRemote(tester);
       expect(find.byType(RemoteScreen), findsOneWidget);
 
-      final host = find.text('Computer').last;
+      final host = find.text(sampleSsh.name).last;
       await tester.scrollUntilVisible(host, 200, scrollable: find.byType(Scrollable).first);
       await tester.tap(host);
       await _frames(tester);
@@ -717,7 +719,7 @@ void main() {
             body: ChatEmptyState(
               connected: false,
               onSuggestion: (_) {},
-              idle: ChatIdleAction(message: '引擎未运行', label: '启动引擎', onTap: () => taps++),
+              idle: ChatIdleAction(message: 'Engine isn’t running', label: 'Start engine', onTap: () => taps++),
             ),
           ),
           brightness: Brightness.light,
@@ -750,7 +752,7 @@ void main() {
       final result = await container.read(accountProvider.notifier).signIn().timeout(const Duration(seconds: 2));
       expect(result, SignInResult.failed);
       expect(container.read(accountProvider).failure?.kind, SignInFailureKind.noRuntime);
-      expect(container.read(accountProvider).failure?.title, '需要本机运行环境');
+      expect(container.read(accountProvider).failure?.title, 'Needs KH Go on this phone');
     });
   });
 }

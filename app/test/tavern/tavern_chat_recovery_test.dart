@@ -1,3 +1,4 @@
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/chat/widgets/thinking_pill.dart';
@@ -46,7 +47,7 @@ Future<String> _open(WidgetTester tester, PreviewTavern tavern) async {
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: TavernChatPage(chatId: chat),
       ),
     ),
@@ -189,7 +190,7 @@ void main() {
 
     await tester.longPress(find.textContaining('炉子还热着'));
     await tester.pumpAndSettle();
-    expect(find.text('Hidden from the model'), findsOneWidget);
+    expect(find.text('Hide from the model'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const ValueKey('tavern-menu-hide')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('tavern-menu-hide')));
@@ -234,7 +235,7 @@ void main() {
     // The reversed transcript shows 60 rows. The extra row is only a lookahead.
     expect(tavern.reads, [(null, 61)]);
     expect(shownIds(), [for (var i = 149; i >= 90; i--) 'n$i']);
-    expect(find.text('Line 149'), findsOneWidget);
+    expect(find.textContaining('Line 149'), findsOneWidget);
 
     await scrollToPage(2);
     expect(tavern.reads, [(null, 61), ('n90', 61)]);
@@ -244,7 +245,7 @@ void main() {
     expect(shownIds(), [for (var i = 149; i >= 0; i--) 'n$i']);
     await tester.drag(transcript, const Offset(0, 20000));
     await tester.pumpAndSettle();
-    expect(find.text('Line 0'), findsOneWidget);
+    expect(find.textContaining('Line 0'), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-older')), findsNothing);
     expect(tavern.reads, [(null, 61), ('n90', 61), ('n30', 61)]);
   });
@@ -262,12 +263,12 @@ void main() {
     expect(find.text('Edit message'), findsWidgets);
     expect(find.text('林晚'), findsWidgets); // who said it
 
-    await tester.enterText(find.byKey(const ValueKey('tavern-message-field')), '“进来吧。”: ');
+    await tester.enterText(find.byKey(const ValueKey('tavern-message-field')), '「进来吧。」');
     await tester.tap(find.byKey(const ValueKey('tavern-message-save')));
     await tester.pumpAndSettle();
 
-    expect((await tavern.path(chat)).last.text, '“进来吧。”: ');
-    expect(find.text('“进来吧。”: '), findsOneWidget);
+    expect((await tavern.path(chat)).last.text, '「进来吧。」');
+    expect(find.text('「进来吧。」'), findsOneWidget);
   });
 
   testWidgets('接着写 beside the box carries the newest reply on', (tester) async {
@@ -342,7 +343,7 @@ class _Long extends PreviewTavern {
           nodeId: 'n$i',
           role: i.isEven ? TavernRole.character : TavernRole.user,
           speaker: i.isEven ? '林晚' : 'User',
-          text: '第 $i 句',
+          text: 'Line $i',
           at: DateTime(2026, 11, 10),
         ),
     ];

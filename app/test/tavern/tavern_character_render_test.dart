@@ -1,3 +1,4 @@
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/tavern/tavern_settings.dart';
@@ -26,7 +27,7 @@ Widget _app(PreviewTavern tavern, Widget home) => ProviderScope(
     theme: withTestFonts(buildLightTheme()),
     locale: const Locale('en'),
     supportedLocales: const [Locale('en')],
-    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
     home: home,
   ),
 );
@@ -52,7 +53,7 @@ final _island = find.byKey(const ValueKey('island:$_status'));
 final _asText = find.byWidgetPredicate((w) => w is MarkdownBody && w.text.contains('好感'));
 
 Future<void> _setup(WidgetTester tester) async {
-  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Configuration')));
+  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Setup')));
   await tester.pumpAndSettle();
   await tester.scrollUntilVisible(
     find.byKey(const ValueKey('tavern-character-render')),

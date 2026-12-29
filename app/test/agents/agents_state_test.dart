@@ -72,7 +72,7 @@ void main() {
             origin: 'subagent',
           ),
         }).single.label,
-        '子代理',
+        'Subagent',
       );
     });
 
@@ -178,7 +178,7 @@ void main() {
       final members = teamMembers(sampleTeam(), sampleAgentSessions(withTeam: true));
       expect(members.map((m) => m.member.name), ['lead', 'reviewer', 'tester']);
       expect(members[2].running, isTrue);
-      expect(members[2].stateLabel, '运行中');
+      expect(members[2].stateLabel, 'Running');
       expect(members[1].state, AgentRunState.idle);
       expect(members[1].model!.model, 'deepseek-flash');
       const failed = TeamMemberView(
@@ -186,12 +186,12 @@ void main() {
         running: false,
       );
       expect(failed.state, AgentRunState.failed);
-      expect(failed.stateLabel, '失败');
+      expect(failed.stateLabel, 'Failed');
       const provisioning = TeamMemberView(
         member: TeamMember(id: 'p', name: 'p', lead: false, phase: 'provisioning'),
         running: false,
       );
-      expect(provisioning.stateLabel, '准备中');
+      expect(provisioning.stateLabel, 'Provisioning');
     });
 
     test('tasks parse with readiness and owners', () {

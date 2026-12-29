@@ -156,7 +156,7 @@ void main() {
     expect(harness.controllers['s1']!.sentNow, ['r4']);
   });
 
-  testWidgets('sent elsewhere with attachments: no 立即发送', (tester) async {
+  testWidgets('sent elsewhere with attachments: no Send now', (tester) async {
     final harness = ChatHarness(
       session: 's1',
       states: {
@@ -166,7 +166,7 @@ void main() {
       },
     );
     await pumpScreen(tester, harness);
-    expect(pendingActions(tester), ['改为插话', '撤回']);
+    expect(pendingActions(tester), ['Steer instead', 'Undo']);
   });
 
   testWidgets('before the Host reports it, a bubble has no actions', (tester) async {

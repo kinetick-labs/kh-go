@@ -653,8 +653,8 @@ void main() {
       );
 
       testWidgets('the old text fades out under the new, then is gone', (tester) async {
-        await tester.pumpWidget(swap('本机', fluid: true));
-        await tester.pumpWidget(swap('生成中', fluid: true));
+        await tester.pumpWidget(swap('This phone', fluid: true));
+        await tester.pumpWidget(swap('Generating', fluid: true));
         await tester.pump(const Duration(milliseconds: 60));
         expect(find.text('This phone'), findsOneWidget);
         expect(find.text('Generating'), findsOneWidget);
@@ -672,7 +672,7 @@ void main() {
     });
 
     group('FluidFadeIn', () {
-      Widget fade({required bool fluid}) => shell(const FluidFadeIn(child: Text('对话')), fluid: fluid);
+      Widget fade({required bool fluid}) => shell(const FluidFadeIn(child: Text('Chat')), fluid: fluid);
 
       testWidgets('fades in once and leaves no layer behind', (tester) async {
         await tester.pumpWidget(fade(fluid: true));

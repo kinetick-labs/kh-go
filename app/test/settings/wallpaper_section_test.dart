@@ -178,9 +178,9 @@ void main() {
     testWidgets('a refused file says why; nothing changes', (tester) async {
       await pump(tester);
       for (final (problem, text) in [
-        (LaunchImportProblem.tooLarge, '图片超过 15 MB'),
-        (LaunchImportProblem.unsupported, '支持 PNG、JPEG、WebP、GIF 和 MP4'),
-        (LaunchImportProblem.unreadable, '无法读取这张图片'),
+        (LaunchImportProblem.tooLarge, 'The picture is over 15 MB'),
+        (LaunchImportProblem.unsupported, 'Use a PNG, JPEG, WebP, GIF or MP4'),
+        (LaunchImportProblem.unreadable, 'Couldn’t read this picture'),
       ]) {
         import.next = (null, problem);
         await tester.tap(find.byKey(const ValueKey('wallpaper-custom')));
@@ -247,7 +247,7 @@ void main() {
     testWidgets('an animation: 播放动图 is stored when switched; the guard\'s note on it only while guarded', (
       tester,
     ) async {
-      const note = '播放动图时只调文字颜色，画面不加遮罩';
+      const note = 'While an animation plays, only text colours are adjusted; nothing is laid over the picture';
       const gif = CustomWallpaper(path: gifFixture, width: 120, height: 200, animated: true);
       await pump(tester, stored: gif, animations: true);
       await scrollToWallpaper(tester);

@@ -268,8 +268,8 @@ void main() {
       final initArgs = initCall.arguments! as Map;
       expect(initArgs['toolTip'], 'KH Go');
       expect((initArgs['iconPath'] as String).endsWith(r'data\flutter_assets\desktop\app_icon.ico'), isTrue);
-      final zhItems = (initArgs['items'] as List).cast<Map>();
-      expect(zhItems.map((e) => e['label']).whereType<String>().toList(), ['打开', '配对手机', '检查更新', '使用软件渲染重启', '退出']);
+      final initialItems = (initArgs['items'] as List).cast<Map>();
+      expect(initialItems.map((e) => e['label']).whereType<String>().toList(), ['Open', 'Pair a phone', 'Check for updates', 'Restart with software rendering', 'Quit']);
 
       // DesktopChannels handles `dsh/notify` `updateChannels` by refreshing the tray menu,
       // while leaving `status` unimplemented so NotifyChannel reports unavailable on desktop.
@@ -289,12 +289,12 @@ void main() {
       // channels.dart must resolve the system locale directly instead of keeping the previous `en` labels.
       AppLocale.use(AppLocale.en);
       final binding = TestWidgetsFlutterBinding.instance;
-      binding.platformDispatcher.localesTestValue = const [AppLocale.en];
+      binding.platformDispatcher.localesTestValue = const [AppLocale.ja];
       addTearDown(binding.platformDispatcher.clearLocalesTestValue);
 
       await DesktopChannels.handlers['dsh/notify']!('updateChannels', const <String, Object?>{});
       final sysItems = ((winCalls.last.arguments! as Map)['items'] as List).cast<Map>();
-      expect(sysItems.map((e) => e['label']).whereType<String>().toList(), ['打开', '配对手机', '检查更新', '使用软件渲染重启', '退出']);
+      expect(sysItems.map((e) => e['label']).whereType<String>().toList(), ['開く', 'スマホをペアリング', 'アップデートを確認', 'ソフトウェア描画で再起動', '終了']);
     });
 
     test('native tray render-mode toggle persists mode and restarts cleanly (#3893)', () async {
@@ -332,7 +332,7 @@ void main() {
       expect(DesktopWindow.instance.isSoftwareRender, isTrue);
       final swItems = ((winCalls.firstWhere((c) => c.method == 'trayInit').arguments! as Map)['items'] as List)
           .cast<Map>();
-      expect(swItems.map((e) => e['label']).whereType<String>().toList(), ['打开', '配对手机', '检查更新', '恢复硬件渲染并重启', '退出']);
+      expect(swItems.map((e) => e['label']).whereType<String>().toList(), ['Open', 'Pair a phone', 'Check for updates', 'Restore hardware rendering & restart', 'Quit']);
 
       await messenger.handlePlatformMessage(
         'dsh/windows',

@@ -356,7 +356,7 @@ void main() {
     await tester.pump();
     expect(rig.bridge.calls.last, 'stop');
     expect(rig.voice.phase, VoicePhase.transcribing);
-    expect(find.text('Tomorrow'), findsOneWidget);
+    expect(find.text('明天'), findsOneWidget);
     rig.bridge.emit(const VoiceFinal('明天下午三点'));
     rig.bridge.emit(const VoiceEnd());
     await _settle(tester);

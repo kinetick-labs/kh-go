@@ -309,12 +309,12 @@ void perfReportTests(List<String> report) {
     open.stop();
     report.add('open: ${open.summary}');
 
-    final held = await measure(tester, () => tester.tap(find.text('流式输出')));
+    final held = await measure(tester, () => tester.tap(find.text('Streaming')));
     report.add('held toggle: ${held.summary}');
-    final heldAgain = await measure(tester, () => tester.tap(find.text('流式输出')));
+    final heldAgain = await measure(tester, () => tester.tap(find.text('Streaming')));
     report.add('held toggle (again): ${heldAgain.summary}');
 
-    final live = await measure(tester, () => tester.tap(find.text('Enable')), async: true);
+    final live = await measure(tester, () => tester.tap(find.text('Enabled')), async: true);
     report.add('live toggle (write + refresh): ${live.summary}');
 
     final keyboard = await measure(tester, () => slideKeyboardIn(tester));
@@ -328,9 +328,9 @@ void perfReportTests(List<String> report) {
     final expand = await measure(tester, () => tester.tap(find.text('Audio')));
     report.add('open group 音频: ${expand.summary}');
 
-    await tester.scrollUntilVisible(find.text('降噪'), 200, scrollable: scrollable);
+    await tester.scrollUntilVisible(find.text('Denoise'), 200, scrollable: scrollable);
     await settle(tester);
-    final inGroup = await measure(tester, () => tester.tap(find.text('降噪')));
+    final inGroup = await measure(tester, () => tester.tap(find.text('Denoise')));
     report.add('held toggle in the open group: ${inGroup.summary}');
 
     await tester.scrollUntilVisible(find.byType(TextField), -200, scrollable: scrollable);
@@ -359,9 +359,9 @@ void perfReportTests(List<String> report) {
     await flush(tester);
     final push = await measure(tester, () => tester.tap(find.text('Settings')), async: true);
     report.add('sheet → page: ${push.summary}');
-    final held = await measure(tester, () => tester.tap(find.text('流式输出')));
+    final held = await measure(tester, () => tester.tap(find.text('Streaming')));
     report.add('sheet below, held toggle: ${held.summary}');
-    final live = await measure(tester, () => tester.tap(find.text('Enable')), async: true);
+    final live = await measure(tester, () => tester.tap(find.text('Enabled')), async: true);
     report.add('sheet below, live toggle: ${live.summary}');
   });
 

@@ -5,7 +5,7 @@
     {
       "pointer": "/version",
       "kind": "fatal",
-      "message": "version 必须是整数"
+      "message": "version must be an integer"
     }
   ]
 }

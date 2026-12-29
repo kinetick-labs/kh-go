@@ -114,7 +114,7 @@ void main() {
       final rig = await pumpGate(tester, prefs: const OnboardingPrefs(loaded: true));
       expect(find.byType(WelcomePage), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Started '));
+      await tester.tap(find.widgetWithText(FilledButton, 'Start'));
       await frames(tester);
       expect(find.byType(OfficialChannelsPage), findsOneWidget);
       expect(find.byType(OnboardingStepBar), findsNothing);
@@ -253,7 +253,7 @@ void main() {
 
       expect(find.text('Download only from official channels'), findsOneWidget);
       expect(find.text('Official download channels'), findsOneWidget);
-      expect(find.textContaining('盗版网站'), findsOneWidget);
+      expect(find.textContaining('Unofficial websites'), findsOneWidget);
       expect(find.text('github.com/kinetick-labs/kh-go'), findsOneWidget);
       expect(find.textContaining('ccch1mneyyy'), findsNothing);
       expect(find.textContaining('ccchimneyyy'), findsNothing);

@@ -127,7 +127,7 @@ void main() {
       _display,
       _preview['description']! as String,
       _preview['whenToUse']! as String,
-      '用在 com.example.reader，com.example.library',
+      'For com.example.reader, com.example.library',
       ..._sections.values,
     ]) {
       expect(find.text(text), findsOneWidget);
@@ -151,7 +151,7 @@ void main() {
     ]);
     expect(native.learn, isFalse);
     expect(find.byKey(const ValueKey('phone-skill-phone-reading-list')), findsOneWidget);
-    expect(find.textContaining('Add manually'), findsOneWidget);
+    expect(find.textContaining('Added manually'), findsOneWidget);
   });
 
   for (final back in [false, true]) {
@@ -189,7 +189,7 @@ void main() {
     expect(native.callsOf('skills.importMarkdown'), hasLength(1));
     expect(native.skills[_name], existing);
     expect(find.text('原有阅读技能'), findsOneWidget);
-    expect(find.textContaining('已有同名技能，不会覆盖'), findsOneWidget);
+    expect(find.textContaining('A skill with this name already exists and was not overwritten'), findsOneWidget);
     expect(find.text('Phone skill imported'), findsNothing);
   });
 
@@ -206,7 +206,7 @@ void main() {
     expect(native.callsOf('skills.importMarkdown'), hasLength(1));
     expect(native.callsOf('skills.list'), hasLength(before + 1));
     expect(find.text(_display), findsOneWidget);
-    expect(find.textContaining('请先查看列表'), findsOneWidget);
+    expect(find.textContaining('Check the list first to see if the skill was imported'), findsOneWidget);
     expect(find.text('Phone skill imported'), findsNothing);
   });
 
@@ -216,7 +216,7 @@ void main() {
     await _openImport(tester, _PickedMarkdown.text(), native: native);
     expect(native.callsOf('skills.previewImport'), hasLength(1));
     expect(native.callsOf('skills.importMarkdown'), isEmpty);
-    expect(find.textContaining('文件不是有效的手机技能'), findsOneWidget);
+    expect(find.textContaining('This is not a valid phone skill'), findsOneWidget);
     expect(find.byType(AlertDialog), findsNothing);
   });
 
@@ -236,15 +236,15 @@ void main() {
   });
 
   for (final (file, notice, opens) in [
-    (_PickedMarkdown([Uint8List(1)], name: 'reading.txt'), '请选择 .md 文件。', 0),
+    (_PickedMarkdown([Uint8List(1)], name: 'reading.txt'), 'Choose a .md file.', 0),
     (
       _PickedMarkdown([
         Uint8List.fromList([0xff]),
       ]),
-      '文件不是有效的 UTF-8 文本。',
+      'The file is not valid UTF-8 text.',
       1,
     ),
-    (_PickedMarkdown.text('😀' * (16 * 1024 + 1)), '技能文本太长，最多 32,768 个 UTF-16 代码单元。', 1),
+    (_PickedMarkdown.text('😀' * (16 * 1024 + 1)), 'The skill text is too long. The limit is 32,768 UTF-16 code units.', 1),
   ]) {
     testWidgets('rejects invalid local input: $notice', (tester) async {
       final native = await _openImport(tester, file);

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/ui/tavern/tavern_character_page.dart';
 import 'package:kh_app/ui/tavern/tavern_lorebook_page.dart';
 import 'package:kh_app/ui/theme/theme.dart';
@@ -25,14 +26,14 @@ Future<PreviewTavern> _open(WidgetTester tester, String characterId) async {
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: TavernCharacterPage(characterId: characterId),
       ),
     ),
   );
   await tester.pumpAndSettle();
-  // On the 配置 tab.
-  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Configuration')));
+  // On the Setup tab.
+  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Setup')));
   await tester.pumpAndSettle();
   final row = find.byKey(const ValueKey('tavern-lorebook'));
   await tester.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).first);
@@ -68,7 +69,7 @@ void main() {
   testWidgets('the book lists its entries highest order first, each with its keys and a switch', (tester) async {
     await _open(tester, 'sample-innkeeper');
     expect(find.text('雨镇'), findsWidgets); // the book's own name is the title
-    expect(find.text('2 条'), findsOneWidget);
+    expect(find.text('2 entries'), findsOneWidget);
     // insertion_order 100 before 90.
     expect(
       find.descendant(of: find.byKey(const ValueKey('tavern-lore-0')), matching: find.text('地下室')),
@@ -194,7 +195,7 @@ void main() {
     expect(entries, hasLength(3));
     expect(entries.last['keys'], ['码头', '船']);
     expect(entries.last['enabled'], isTrue);
-    expect(find.text('3 条'), findsOneWidget);
+    expect(find.text('3 entries'), findsOneWidget);
 
     await tester.tap(find.text('码头').first);
     await tester.pumpAndSettle();
@@ -206,7 +207,7 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Delete'));
     await tester.pumpAndSettle();
     expect(await _entries(tavern, 'sample-innkeeper'), hasLength(2));
-    expect(find.text('2 条'), findsOneWidget);
+    expect(find.text('2 entries'), findsOneWidget);
   });
 
   testWidgets('a card without a book starts one here', (tester) async {
@@ -219,6 +220,6 @@ void main() {
     await _save(tester);
     expect(await _entries(tavern, 'sample-navigator'), hasLength(1));
     expect(find.byKey(const ValueKey('tavern-lore-empty')), findsNothing);
-    expect(find.text('1 条'), findsOneWidget);
+    expect(find.text('1 entry'), findsOneWidget);
   });
 }

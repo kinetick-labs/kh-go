@@ -24,7 +24,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Before turning on Phone control'), findsNothing);
     expect(find.byKey(const Key('phone-background-guide')), findsOneWidget);
-    expect(find.textContaining('后台弹出界面'), findsOneWidget);
+    expect(find.textContaining('When your approval is needed, a KH Go card pops up'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Open system settings'));
     await tester.pumpAndSettle();
     expect(h.native!.callsOf('openAppDetails'), hasLength(1));

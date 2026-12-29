@@ -312,14 +312,14 @@ void main() {
       expect(find.text('Restart sessions now'), findsOneWidget);
       await tester.tap(find.text('New chats only'));
       await _settle(tester);
-      expect(find.text('Switched to 官方登录 for new chats'), findsOneWidget);
+      expect(find.text('Switched to Official sign-in for new chats'), findsOneWidget);
     });
 
     testWidgets('not signed in but on a channel: the official row still takes it back', (tester) async {
       final host = _Host()..state = _state(claudeOn: 'ds', claudeAccount: 'missing');
       await _pump(tester, const ModelChannelsPage(backendId: 'claude'), _overrides(host));
       final official = find.byKey(const ValueKey('channel-official'));
-      expect(find.descendant(of: official, matching: find.text('Sign in to')), findsOneWidget);
+      expect(find.descendant(of: official, matching: find.text('Sign in')), findsOneWidget);
       await tester.tap(find.descendant(of: official, matching: find.text('Official sign-in (OAuth)')));
       await _settle(tester);
       expect(host.switches, [('claude', null)]);
@@ -335,7 +335,7 @@ void main() {
       expect(find.text('Delete channel'), findsOneWidget);
       await tester.tap(find.text('Test speed'));
       await _settle(tester);
-      expect(find.text('128 ms · /models 返回 12 models'), findsOneWidget);
+      expect(find.text('128 ms · /models lists 12 models'), findsOneWidget);
     });
   });
 
@@ -384,7 +384,7 @@ void main() {
       await _reveal(tester, find.byKey(const ValueKey('channel-probe')));
       await tester.tap(find.byKey(const ValueKey('channel-probe')));
       await _settle(tester);
-      expect(find.text('128 ms · /models 返回 12 models'), findsOneWidget);
+      expect(find.text('128 ms · /models lists 12 models'), findsOneWidget);
 
       await _reveal(tester, find.byKey(const ValueKey('channel-advanced')));
       await tester.tap(find.byKey(const ValueKey('channel-advanced')));
@@ -451,7 +451,7 @@ void main() {
         hasKey: false,
       );
       await _pump(tester, ModelChannelPage(all: host.state, existing: lost), _overrides(host));
-      expect(find.text('Missing API Key'), findsOneWidget);
+      expect(find.text('API key missing'), findsOneWidget);
       expect(find.text('The host no longer has this channel\'s key; enter it again'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('channel-save')));
       await _settle(tester);

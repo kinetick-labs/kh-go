@@ -13,7 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../chat/support/harness.dart';
 
 const _options = <HiveRecipient>[
-  (id: null, agent: '', name: '大家'),
+  (id: null, agent: '', name: 'everybody'),
   (id: 'claude', agent: 'claude', name: 'Claude'),
   (id: 'codex', agent: 'codex', name: 'Codex'),
   (id: 'dsh', agent: 'dsh', name: 'DSH'),
@@ -123,7 +123,7 @@ void main() {
 
   testWidgets('with more to choose from than the dial has places, the last place is "more"', (tester) async {
     const many = <HiveRecipient>[
-      (id: null, agent: '', name: '大家'),
+      (id: null, agent: '', name: 'everybody'),
       (id: 'a', agent: 'claude', name: 'Claude'),
       (id: 'b', agent: 'codex', name: 'Codex'),
       (id: 'c', agent: 'dsh', name: 'DSH'),
@@ -149,7 +149,7 @@ void main() {
                   selected: 'f',
                   onChanged: picked.add,
                   onMore: () => more++,
-                  moreLabel: '更多',
+                  moreLabel: 'More',
                   child: const SizedBox(width: 60, height: 44, child: ColoredBox(color: Colors.black12)),
                 ),
               ),

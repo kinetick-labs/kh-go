@@ -405,10 +405,10 @@ void main() {
   group('form replies', () {
     test('a form reply reads back as one', () {
       final reply = DshUiReply.form([('节奏', '悠闲'), ('天数', '3 天')], title: '旅行偏好');
-      expect(reply.text, '[dsh-ui reply] 旅行偏好\n提交：节奏=悠闲；天数=3 天');
+      expect(reply.text, '[dsh-ui reply] 旅行偏好\nSubmit: 节奏=悠闲；天数=3 天');
       final parsed = parseDshUiReply(reply.text)!;
       expect(parsed.kind, DshUiReplyKind.form);
-      expect(parsed.chipLabel, '已提交：节奏=悠闲；天数=3 天');
+      expect(parsed.chipLabel, 'Submitted: 节奏=悠闲；天数=3 天');
       expect(dshUiAnswerFor(live(trip), parsed)?.nodePath, 'view');
     });
   });
@@ -472,12 +472,12 @@ void main() {
     testWidgets('a form answers with what the card shows, then locks', (tester) async {
       final sent = <String>[];
       await pumpCard(tester, card(trip, sent: sent));
-      await tester.tap(find.text('Compact'));
+      await tester.tap(find.text('紧凑'));
       await tester.tap(find.byKey(const ValueKey('stepper-up:view.children[1]')));
       await pumpFrames(tester);
       await tester.tap(find.text('生成行程'));
       await pumpFrames(tester, 20);
-      expect(sent.single, '[dsh-ui reply] 旅行偏好\n提交：节奏=紧凑；天数=4 天；带小孩=否');
+      expect(sent.single, '[dsh-ui reply] 旅行偏好\nSubmit: 节奏=紧凑；天数=4 天；带小孩=No');
       expect(find.text('生成行程'), findsNothing);
       expect(find.text('Submitted'), findsOneWidget);
 

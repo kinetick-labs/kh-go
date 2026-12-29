@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/links/launcher_entries.dart';
 import 'package:kh_app/state/connection_state.dart';
 import 'package:kh_app/state/hosts_state.dart';
@@ -204,7 +205,7 @@ void main() {
       await c.read(sessionsProvider.future);
       final recents = c.read(recentShortcutsProvider)!;
       expect(recents.map((r) => r.sessionId), ['n1', 'n2', 'n3']);
-      expect(recents.map((r) => r.title), ['最新的', '未命名对话', '第三']);
+      expect(recents.map((r) => r.title), ['最新的', appL10n.commonUntitledChat, '第三']);
       expect(recents.every((r) => r.host == const HostRef.ssh('box')), isTrue);
     });
 

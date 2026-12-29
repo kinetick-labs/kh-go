@@ -358,7 +358,6 @@ void main() {
       }
 
       for (final (locale, forbidden, maxCols) in [
-        (AppLocale.en, ['长按', '向左滑', '左滑', '桌面图标', '双指缩放', '悬浮窗', '伙伴小屋', '语音通话'], 32),
         (AppLocale.en, ['Long-press', 'long-press', 'Hold ', 'Swipe left', 'app icon', 'pinch', 'voice call'], 36),
       ]) {
         AppLocale.use(locale);
@@ -370,7 +369,7 @@ void main() {
         expect(chatTips, isNotEmpty);
         expect(chatTips.any((t) => t.contains('Ctrl+K')), isTrue);
         expect(chatTips.any((t) => t.contains('Ctrl+/')), isTrue);
-        expect(chatTips.any((t) => locale == AppLocale.en ? t.contains('右键') : t.contains('Right-click')), isTrue);
+        expect(chatTips.any((t) => t.contains('Right-click')), isTrue);
 
         for (final tip in [...chatTips, ...agentTips, ...activityTips]) {
           for (final bad in forbidden) {
@@ -452,10 +451,10 @@ void main() {
         ios: false,
         desktop: true,
       );
-      for (final query in ['手机操控', '后台运行', '灵动岛', '系统权限', '触觉反馈', '语音输入', '悬浮窗']) {
+      for (final query in ['Phone control', 'Background running', 'system island', 'System permissions', 'haptics', 'Voice', 'floating pet']) {
         expect(index.search(query), isEmpty, reason: 'desktop settings search should not match "$query"');
       }
-      expect(index.search('深色'), isNotEmpty);
+      expect(index.search('dark'), isNotEmpty);
       expect(index.search('Enter'), isNotEmpty);
     });
 
@@ -763,7 +762,7 @@ void main() {
       expect(find.byTooltip('Minimize'), findsOneWidget);
       expect(find.byTooltip('Maximize'), findsOneWidget);
       expect(find.byTooltip('Close'), findsOneWidget);
-      expect(find.byTooltip('搜索对话  Ctrl K'), findsOneWidget);
+      expect(find.byTooltip('Search chats  Ctrl K'), findsOneWidget);
 
       // Double-click empty area of the title bar (between fold button and search pill).
       const emptyArea = Offset(140, 20);
@@ -869,12 +868,12 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('devices-firewall-allow')));
       await _settle(tester, 10);
       expect(find.byKey(const ValueKey('devices-firewall-feedback')), findsOneWidget);
-      expect(find.textContaining('已取消确认'), findsOneWidget);
+      expect(find.textContaining('Confirmation cancelled'), findsOneWidget);
 
       nextResult = const WindowsFirewallResult(outcome: WindowsFirewallOutcome.failed, code: 'elevation_failed');
       await tester.tap(find.byKey(const ValueKey('devices-firewall-allow')));
       await _settle(tester, 10);
-      expect(find.textContaining('没能添加防火墙规则'), findsOneWidget);
+      expect(find.textContaining('Couldn’t add the firewall rule'), findsOneWidget);
     });
 
     testWidgets('inline computer rename handles Enter to save and Esc (with IME guard) to cancel', (tester) async {

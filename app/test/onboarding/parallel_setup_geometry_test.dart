@@ -195,7 +195,7 @@ void main() {
     Rect retry(WidgetTester tester) => tester.getRect(find.byKey(const ValueKey('setup-retry')));
 
     testWidgets('the two ways on are twins, centred, when both names fit', (tester) async {
-      final sheet = await open(tester);
+      final sheet = await open(tester, size: const Size(600, 844));
       final (r, t) = (remote(tester), retry(tester));
       expect(find.descendant(of: find.byKey(const ValueKey('setup-use-remote')), matching: find.text('Use a remote host instead')), findsOneWidget);
       expect(r.size, t.size);

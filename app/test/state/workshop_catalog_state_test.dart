@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:kh_app/state/market_stats.dart';
 import 'package:kh_app/state/workshop_catalog_state.dart';
 import 'package:kh_app/workshop/workshop_client.dart';
 import 'package:kh_app/workshop/workshop_models.dart';
@@ -134,7 +133,7 @@ void main() {
 
   test('kind and name or author filtering share the unfiltered detail state', () async {
     final packages = StatePackages();
-    final client = StateClient()..network = stateSnapshot(companion: false, entries: [
+    final client = StateClient()..network = stateSnapshot(entries: [
       stateEntry(author: 'Alice', en: 'Golden Cat'),
       stateEntry(kind: 'future', id: 'model', zh: '角色', en: 'Model', author: 'Bob'),
       stateEntry(id: 'new-app', minApp: '9.0.0'),
@@ -323,7 +322,7 @@ void main() {
       expect(container.read(workshopCatalogProvider).visibleItems.map((e) => e.entry.metadata.id), ['pixel-neko']);
       controller.setQuery('starlight-live2d');
       expect(container.read(workshopCatalogProvider).visibleItems.map((e) => e.entry.metadata.id), ['starlight-live2d']);
-      controller.setQuery('极简');
+      controller.setQuery('Minimal');
       expect(container.read(workshopCatalogProvider).visibleItems.map((e) => e.entry.metadata.id), ['cobalt-codex']);
       controller.setQuery('Animals');
       expect(container.read(workshopCatalogProvider).visibleItems.map((e) => e.entry.metadata.id), ['pixel-neko']);
@@ -352,7 +351,7 @@ void main() {
     }
   });
 
-  test('all 4 engagement sorts include largeEntries (>20 MiB) without sinking them to the bottom', () async {
+  test('largeEntries are interleaved into catalog order without sinking them to the bottom', () async {
     final hash = 'b' * 64;
     Map<String, Object?> makeJson({
       required String kind,
@@ -382,7 +381,7 @@ void main() {
     final catalogJson = {
       'schema': 1,
       'generatedAt': '2026-12-10T00:00:00.000Z',
-      'features': {'uploads': true, 'companion': true},
+      'features': {'uploads': true},
       'entries': [
         makeJson(kind: 'pet', id: 'small-alpha', size: 1024, publishedAt: '2026-12-01T00:00:00.000Z'),
         makeJson(kind: 'theme', id: 'small-beta', size: 2048, publishedAt: '2026-12-05T00:00:00.000Z'),
@@ -397,55 +396,18 @@ void main() {
       fetchedAt: DateTime.utc(2026, 12, 10),
       stale: false,
     );
-    final stats = MarketStatsSnapshot(
-      generatedAt: DateTime.utc(2026, 12, 10),
-      workshop: const {
-        'pet/small-alpha': ItemEngagementStats(downloads: 500, likes: 10, recentScore: 20),
-        'theme/small-beta': ItemEngagementStats(downloads: 100, likes: 80, recentScore: 50),
-        'theme/big-star': ItemEngagementStats(downloads: 300, likes: 120, recentScore: 200),
-      },
-    );
-
     final packages = StatePackages();
     final client = StateClient()..network = snapshot;
-    final container = stateContainer(
-      packages: packages,
-      sources: [StateSource(client, StateRepository(client, packages))],
-      extraOverrides: [marketStatsProvider.overrideWith((ref) async => stats)],
-    );
+    final container = stateContainer(packages: packages,
+      sources: [StateSource(client, StateRepository(client, packages))]);
     try {
       final controller = container.read(workshopCatalogProvider.notifier);
       await controller.ready;
-      await container.read(marketStatsProvider.future);
 
       // Default order already interleaves theme/big-star with the smaller entries (not sunk to bottom!).
       expect(
         container.read(workshopVisibleItemsProvider).map((e) => e.entry.metadata.id).toList(),
         ['small-alpha', 'big-star', 'small-beta'],
-      );
-
-      controller.setSort(MarketSort.trending);
-      expect(
-        container.read(workshopVisibleItemsProvider).map((e) => e.entry.metadata.id).toList(),
-        ['big-star', 'small-beta', 'small-alpha'],
-      );
-
-      controller.setSort(MarketSort.downloads);
-      expect(
-        container.read(workshopVisibleItemsProvider).map((e) => e.entry.metadata.id).toList(),
-        ['small-alpha', 'big-star', 'small-beta'],
-      );
-
-      controller.setSort(MarketSort.likes);
-      expect(
-        container.read(workshopVisibleItemsProvider).map((e) => e.entry.metadata.id).toList(),
-        ['big-star', 'small-beta', 'small-alpha'],
-      );
-
-      controller.setSort(MarketSort.newest);
-      expect(
-        container.read(workshopVisibleItemsProvider).map((e) => e.entry.metadata.id).toList(),
-        ['big-star', 'small-beta', 'small-alpha'],
       );
     } finally {
       container.dispose();

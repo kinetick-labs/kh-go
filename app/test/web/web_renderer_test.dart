@@ -83,7 +83,7 @@ void main() {
     expect(find.byKey(fakeWebViewKey), findsNothing);
     expect(_islands.destroyed, [first.webViewIdentifier]);
     // The way back is still there.
-    expect(find.byWidgetPredicate((w) => w is GlassIconButton && w.tooltip == '返回'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is GlassIconButton && w.tooltip == 'Back'), findsOneWidget);
 
     await tester.tap(find.text('Reopen'));
     await _settle(tester);
@@ -239,7 +239,7 @@ void main() {
                   builder: (_) => WebViewPage(url: _url, title: '网页版', dshWeb: true),
                 ),
               ),
-              child: const Text('打开'),
+              child: const Text('Open'),
             ),
           ),
         ),

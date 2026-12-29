@@ -1,4 +1,5 @@
 import 'package:kh_app/tavern/deferred_tavern.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_settings_page.dart';
@@ -67,7 +68,7 @@ Future<void> _settings(WidgetTester tester, Tavern tavern) async {
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: const TavernSettingsPage(),
       ),
     ),
@@ -116,7 +117,7 @@ void main() {
     });
     await _show(tester, 'tavern-tool-remember-mode');
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-tool-remember-mode')), matching: find.text('Auto')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-tool-remember-mode')), matching: find.text('Automatically')),
     );
     await tester.pumpAndSettle();
     expect(engine.patches.last, {
@@ -145,7 +146,7 @@ void main() {
     await _settings(tester, DeferredTavern(Future.value(engine)));
     await _show(tester, 'tavern-tool-roll');
     await _flip(tester, 'tavern-tool-roll');
-    expect(find.text('Not changed: invalid_stored_policy'), findsOneWidget);
+    expect(find.text('Didn\'t change: invalid_stored_policy'), findsOneWidget);
     expect(_on(tester, 'tavern-tool-roll'), isTrue);
   });
 

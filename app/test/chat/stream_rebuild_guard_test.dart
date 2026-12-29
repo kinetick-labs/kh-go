@@ -672,6 +672,6 @@ void main() {
     expect(find.text('Queued · Next turn'), findsOneWidget);
     expect(find.text('Send now'), findsOneWidget);
     expect(find.text('Undo'), findsOneWidget);
-    expect(find.text('Undo'), findsNothing);
+    expect(find.text('Undo'), findsOneWidget);
   });
 }

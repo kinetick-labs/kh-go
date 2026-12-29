@@ -45,7 +45,7 @@ void main() {
       final tools = s.items.whereType<ToolChatItem>().length;
       expect(process.toolCalls, tools);
       expect(process.trace, same(s.turns.single));
-      expect(turnProcessLabel(process), startsWith('已完成 · $tools 次工具调用'));
+      expect(turnProcessLabel(process), startsWith('Completed · $tools tool calls'));
       // Nothing is lost: every tool call is somewhere inside.
       final inside = [
         for (final r in process.rows)
@@ -128,7 +128,7 @@ void main() {
       final process = rows[1] as TurnProcessRow;
       expect(process.toolCalls, 2);
       expect(process.messages, 1);
-      expect(turnProcessLabel(process), '已完成 · 2 次工具调用 · 1 条消息');
+      expect(turnProcessLabel(process), 'Completed · 2 tool calls · 1 message');
       // The interim reply carries no actions inside the fold.
       expect(process.rows.whereType<AssistantRow>().every((r) => !r.showActions), isTrue);
     });

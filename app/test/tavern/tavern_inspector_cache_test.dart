@@ -1,4 +1,5 @@
 import 'package:kh_app/tavern/tavern_cache_break.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_inspector_page.dart';
@@ -78,7 +79,7 @@ Future<void> _open(WidgetTester tester, PreviewTavern tavern, String nodeId) asy
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: TavernInspectorPage(chatId: 'c', nodeId: nodeId),
       ),
     ),
@@ -127,7 +128,7 @@ void main() {
 
     final cache = find.byKey(const ValueKey('tavern-inspect-cache'));
     expect(find.descendant(of: cache, matching: find.text('Changed from part 2')), findsOneWidget);
-    expect(find.descendant(of: cache, matching: find.textContaining('约 420 tokens 未命中缓存')), findsOneWidget);
+    expect(find.descendant(of: cache, matching: find.textContaining('Cache miss from here (~420 tokens')), findsOneWidget);
     final mark = find.byKey(const ValueKey('tavern-inspect-cache-break'));
     expect(mark, findsOneWidget);
     expect(

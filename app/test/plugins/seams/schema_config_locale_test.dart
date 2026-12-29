@@ -24,8 +24,8 @@ import '../support/fake_plugin_host.dart' show FakePluginCarrier, bundleJson, fa
 const _first = 'native-a';
 const _second = 'native-b';
 const _titles = {
-  _first: {'zh': '第一项', 'en': 'First entry'},
-  _second: {'zh': '第二项', 'en': 'Second entry'},
+  _first: {'en': 'First entry', 'ja': '第一項目'},
+  _second: {'en': 'Second entry', 'ja': '第二項目'},
 };
 
 class _Settings extends EngineSettingsController {
@@ -46,7 +46,7 @@ class _FailedConfig extends MemoryPluginConfigApi {
 
 Future<ProviderContainer> _pump(WidgetTester tester, List<String> namespaces, {bool settingsSection = false}) async {
   final bundle = PluginBundle.fromJson({
-    ...bundleJson(probe, title: {'zh': '插件设置', 'en': 'Plugin settings'}),
+    ...bundleJson(probe, title: {'en': 'Plugin settings', 'ja': 'プラグイン設定'}),
     'rows': [
       for (final ns in namespaces)
         {
@@ -152,7 +152,7 @@ void main() {
 
   testWidgets('a failed catalog keeps the localized bundle title and the visible read failure', (tester) async {
     final container = await _pump(tester, [_first]);
-    for (final (language, title) in [(AppLanguage.en, 'Plugin settings'), (AppLanguage.en, '插件设置')]) {
+    for (final (language, title) in [(AppLanguage.en, 'Plugin settings'), (AppLanguage.ja, 'プラグイン設定')]) {
       await container.read(appLanguageProvider.notifier).set(language);
       await tester.pumpAndSettle();
       expect(container.read(pluginConfigProvider).hasError, isTrue);
@@ -176,7 +176,7 @@ void main() {
     final container = await _pump(tester, [_first, _second], settingsSection: true);
     for (final (language, titles) in [
       (AppLanguage.en, ['First entry', 'Second entry']),
-      (AppLanguage.en, ['第一项', '第二项']),
+      (AppLanguage.ja, ['第一項目', '第二項目']),
     ]) {
       await container.read(appLanguageProvider.notifier).set(language);
       await tester.pumpAndSettle();

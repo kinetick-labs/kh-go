@@ -46,14 +46,14 @@ if (args[0] === 'web') {
 }
 ''';
 
-/// A `dsh` in [folder]: `--version` answers, `web` serves until it is killed.
+/// A `kh` in [folder]: `--version` answers, `web` serves until it is killed.
 void _installFakeDsh(Directory folder, {String script = _fake}) {
   folder.createSync(recursive: true);
   File('${folder.path}/fake-dsh.js').writeAsStringSync(script);
   if (Platform.isWindows) {
-    File('${folder.path}/dsh.cmd').writeAsStringSync('@node "%~dp0\\fake-dsh.js" %*\r\n');
+    File('${folder.path}/kh.cmd').writeAsStringSync('@node "%~dp0\\fake-dsh.js" %*\r\n');
   } else {
-    final file = File('${folder.path}/dsh')
+    final file = File('${folder.path}/kh')
       ..writeAsStringSync('#!/bin/sh\nexec node "${folder.path}/fake-dsh.js" "\$@"\n');
     Process.runSync('chmod', ['+x', file.path]);
   }

@@ -51,7 +51,7 @@ Future<void> _open(WidgetTester tester, FakeProviderBackend backend, {bool edit 
     ),
   );
   await settle(tester);
-  await tester.tap(find.text(edit ? 'open form' : 'Add 渠道'));
+  await tester.tap(find.text(edit ? 'open form' : 'Add provider'));
   await settle(tester);
   expect(find.byType(ProviderFormPage), findsOneWidget);
 }
@@ -126,7 +126,7 @@ void main() {
         expect(tester.widget<TextField>(_field('API Key')).controller!.text, isEmpty);
         _secretKey(await _capture(tester, 'API Key', '$label-key-hidden'), hidden: true);
         tester.testTextInput.log.clear();
-        await tester.tap(find.byTooltip('Display'));
+        await tester.tap(find.byTooltip('Show'));
         await tester.pump();
         _secretKey(await _capture(tester, 'API Key', '$label-key-shown'), hidden: false);
         expect(tester.testTextInput.log.any((call) => call.method == 'TextInput.updateConfig'), isTrue);
@@ -211,7 +211,7 @@ void main() {
     await _open(tester, backend, edit: true);
     expect(find.text('Saved. Leave blank to keep it'), findsOneWidget);
     _secretKey(await _capture(tester, 'API Key', 'provider-empty-key-hidden'), hidden: true);
-    await tester.tap(find.byTooltip('Display'));
+    await tester.tap(find.byTooltip('Show'));
     await tester.pump();
     _secretKey(await _capture(tester, 'API Key', 'provider-empty-key-shown'), hidden: false);
     expect(tester.widget<TextField>(_field('API Key')).controller!.text, isEmpty);

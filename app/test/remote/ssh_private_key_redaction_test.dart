@@ -164,7 +164,7 @@ void main() {
 
     _assertNoSecretInAnyEditable(tester, [_savedKey, 'SECRET-KEY-BODY-DO-NOT-DISPLAY']);
 
-    final importBtn = find.text('From a file');
+    final importBtn = find.text('Import from file');
     await tester.ensureVisible(importBtn);
     await tester.tap(importBtn);
     await tester.pumpAndSettle();
@@ -229,7 +229,7 @@ void main() {
     expect(find.text('Launch token saved (leave empty to keep)'), findsOneWidget);
 
     // Tapping the Show eye button must never reveal the stored password.
-    final showBtn = find.byTooltip('Display');
+    final showBtn = find.byTooltip('Show');
     await tester.ensureVisible(showBtn);
     await tester.tap(showBtn);
     await tester.pumpAndSettle();

@@ -148,7 +148,7 @@ void main() {
       final backend = _DeletionBackend()..reply = reply;
       final (host, container) = await _openArchive(tester, backend: backend, archivedOnly: archivedOnly);
       await _askDelete(tester);
-      expect(find.textContaining('无法撤销'), findsOneWidget);
+      expect(find.textContaining('This can’t be undone.'), findsOneWidget);
       expect(backend.calls, isEmpty);
       expect(host.argsOf('workspace/unarchiveSession'), isEmpty);
       await tester.tap(_confirm);

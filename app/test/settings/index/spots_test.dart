@@ -11,7 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final zh = lookupL10n(AppLocale.en);
+  final ja = lookupL10n(AppLocale.ja);
   final en = lookupL10n(const Locale('en'));
 
   test('Android Shell has its real phone-control path and page', () {
@@ -19,7 +19,7 @@ void main() {
     expect(entry.page, SettingsPageId.phone);
     expect(entry.isEntry, isTrue);
     expect(entry.condition, isNull);
-    expect(SettingsIndex.trail(entry, zh), ['设置', '手机操控', 'Android Shell']);
+    expect(SettingsIndex.trail(entry, ja), ['設定', 'スマホ操作', 'Android Shell']);
     expect(SettingsIndex.trail(entry, en), ['Settings', 'Phone control', 'Android Shell']);
     expect(settingsPage(entry.opens!), isA<AndroidShellPage>());
   });
@@ -57,17 +57,17 @@ void main() {
       final entry = SettingsIndex.entry(page.id);
       expect(entry.page, page.parent);
       expect(entry.opens, page.id);
-      for (final l10n in [zh, en]) {
+      for (final l10n in [ja, en]) {
         expect(entry.title(l10n), page.title(l10n));
       }
     }
   });
 
-  test('every searchable entry has synonyms in Chinese and English', () {
+  test('every searchable entry has synonyms in Japanese and English', () {
     for (final spot in SettingsIndex.spots) {
       if (spot.opens == SettingsPageId.hub) continue;
       expect(spot.keywords, isNotNull, reason: spot.id);
-      for (final l10n in [zh, en]) {
+      for (final l10n in [ja, en]) {
         final words = spot.keywords!(l10n).split(',').map((w) => w.trim()).toList();
         expect(words.where((w) => w.isNotEmpty), isNotEmpty, reason: spot.id);
         expect(words.every((w) => w.isNotEmpty), isTrue, reason: '${spot.id}: an empty synonym');
@@ -93,7 +93,7 @@ void main() {
     for (final item in section.items) {
       final page = SettingsIndex.pageForLink(item.id);
       expect(page, isNotNull, reason: item.id);
-      for (final l10n in [zh, en]) {
+      for (final l10n in [ja, en]) {
         expect(item.titleIn(l10n), page!.title(l10n), reason: item.id);
       }
       expect(item.native!(null).runtimeType, settingsPage(page!.id).runtimeType, reason: item.id);
@@ -101,14 +101,14 @@ void main() {
   });
 
   test('the way there reads like the guide; a result path names the hub group', () {
-    expect(SettingsIndex.trail(Spots.phoneConfirm, zh), ['设置', '手机操控', '确认方式']);
-    expect(SettingsIndex.trail(SettingsIndex.entry(SettingsPageId.phone), zh), ['设置', '手机操控']);
+    expect(SettingsIndex.trail(Spots.phoneConfirm, ja), ['設定', 'スマホ操作', '確認方式']);
+    expect(SettingsIndex.trail(SettingsIndex.entry(SettingsPageId.phone), ja), ['設定', 'スマホ操作']);
     expect(SettingsIndex.trail(Spots.phoneConfirm, en), ['Settings', 'Phone control', 'Confirmation']);
     // A page shows the pages down to itself; a row the page it is on.
-    expect(SettingsIndex.path(SettingsIndex.entry(SettingsPageId.phone), zh), ['设置', '能力', '手机操控']);
-    expect(SettingsIndex.path(Spots.phoneConfirm, zh), ['设置', '能力', '手机操控']);
-    expect(SettingsIndex.path(SettingsIndex.entry(SettingsPageId.permission), zh), ['设置', 'AI', '权限']);
+    expect(SettingsIndex.path(SettingsIndex.entry(SettingsPageId.phone), ja), ['設定', '機能', 'スマホ操作']);
+    expect(SettingsIndex.path(Spots.phoneConfirm, ja), ['設定', '機能', 'スマホ操作']);
+    expect(SettingsIndex.path(SettingsIndex.entry(SettingsPageId.permission), ja), ['設定', 'AI', '権限']);
     expect(SettingsIndex.path(Spots.phoneFiles, en), ['Settings', 'AI', 'Permissions']);
-    expect(SettingsIndex.path(Spots.chatTextSize, zh), ['设置', zh.hubSettingsAppearance]);
+    expect(SettingsIndex.path(Spots.chatTextSize, ja), ['設定', ja.hubSettingsAppearance]);
   });
 }

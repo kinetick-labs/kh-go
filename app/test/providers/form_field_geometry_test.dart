@@ -67,12 +67,12 @@ void main() {
       ProviderFormPage(existing: CustomProvider.fromProfile(gateway)),
       providerOverrides(sampleBackend()),
     );
-    aligned(tester, 'API Key', '已保存，留空则不修改');
-    final before = left(tester, '已保存，留空则不修改');
+    aligned(tester, 'API Key', 'Saved. Leave blank to keep it');
+    final before = left(tester, 'Saved. Leave blank to keep it');
     await tester.enterText(field('API Key'), 'OPENAI_API_KEY=sk-123');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
-    aligned(tester, 'API Key', '只粘贴 Key 本身，不带变量名', prior: before);
+    aligned(tester, 'API Key', 'Paste only the key, without the variable name', prior: before);
     expect(tester.widget<TextField>(field('API Key')).decoration!.errorText, isNull);
     expect(tester.widget<TextField>(field('API Key')).decoration!.error, isA<SizedBox>());
     expect(tester.takeException(), isNull);
@@ -95,23 +95,23 @@ void main() {
     await pump(tester, const PresetEditorPage(), [
       activeConnectionProvider.overrideWithValue(AsyncData(fakeHost(client))),
     ]);
-    aligned(tester, '标识', '小写字母、数字和连字符');
+    aligned(tester, 'ID', 'Lowercase letters, numbers, and hyphens');
     final before = left(tester, 'Lowercase letters, numbers, and hyphens');
     await tester.tap(find.text('Start creating'));
     await tester.pumpAndSettle();
-    final error = tester.widget<FormFieldBlock>(block('标识')).error;
+    final error = tester.widget<FormFieldBlock>(block('ID')).error;
     expect(error, isNotNull);
-    aligned(tester, '标识', error!, prior: before);
+    aligned(tester, 'ID', error!, prior: before);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('SSH 共用字段组件：提示和错误对齐标签', (tester) async {
     await pump(tester, const SshHostFormPage(), [secretStoreProvider.overrideWithValue(MemorySecretStore())]);
-    aligned(tester, '启动命令', '用 nvm 安装的可以填完整路径');
+    aligned(tester, 'Start command', 'If installed with nvm, you can enter the full path');
     final before = left(tester, 'If installed with nvm, you can enter the full path');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
-    aligned(tester, '主机', '填写主机地址（IP 或域名）', prior: before);
+    aligned(tester, 'Host', 'Enter a host address (IP or domain)', prior: before);
     expect(tester.takeException(), isNull);
   });
 

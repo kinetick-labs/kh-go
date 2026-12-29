@@ -1,3 +1,4 @@
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/state/app_mode_state.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
@@ -17,9 +18,9 @@ Widget _app(Widget home) => ProviderScope(
   child: MaterialApp(
     debugShowCheckedModeBanner: false,
     theme: withTestFonts(buildLightTheme()),
-    locale: const Locale('zh', 'CN'),
-    supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
-    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    locale: const Locale('en'),
+    supportedLocales: const [Locale('en')],
+    localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
     home: home,
   ),
 );
@@ -60,14 +61,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('工作'), findsWidgets);
-    expect(find.text('酒馆'), findsWidgets);
+    expect(find.text('Work'), findsWidgets);
+    expect(find.text('Tavern'), findsWidgets);
 
     await tester.tap(find.byKey(const ValueKey('mode-row-tavern')));
     expect(opened, AppMode.tavern);
 
     // 启动时进入 › 酒馆.
-    await tester.tap(find.descendant(of: find.byKey(const ValueKey('mode-startup')), matching: find.text('酒馆')));
+    await tester.tap(find.descendant(of: find.byKey(const ValueKey('mode-startup')), matching: find.text('Tavern')));
     await tester.pumpAndSettle();
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString(AppModeController.key), 'tavern');

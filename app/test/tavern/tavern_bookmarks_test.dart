@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:kh_app/tavern/tavern_bookmarks.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/chat/render/markdown_body.dart';
@@ -60,7 +61,7 @@ Future<(PreviewTavern, String)> _open(
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: TavernChatPage(chatId: chat),
       ),
     ),
@@ -179,7 +180,7 @@ void main() {
             theme: withTestFonts(buildLightTheme()),
             locale: const Locale('en'),
             supportedLocales: const [Locale('en')],
-            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
             home: const SizedBox.shrink(),
           ),
         ),
@@ -208,7 +209,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(TavernBookmarksPage), findsOneWidget);
     expect(felt, ['HapticFeedbackType.lightImpact']); // went nowhere: only the row's tap
-    expect(find.textContaining('已经不在了'), findsOneWidget);
+    expect(find.textContaining('That line is gone'), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-bookmarks-empty')), findsOneWidget);
   });
 

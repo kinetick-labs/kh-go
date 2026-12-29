@@ -171,8 +171,8 @@ void main() {
       },
     });
     expect(jsonEncode(source), original);
-    expect(command.warnings, contains('plan.steps[0]：已忽略 2 个未知字段 (["text","until"]）；timeout_ms 从 0 调整为 1（范围 1..60000)'));
-    expect(command.warnings, contains('plan.steps[0].expect.all[0].exists：已忽略 1 个未知字段 (["regex"])'));
+    expect(command.warnings, contains('plan.steps[0]：已忽略 2 个未知字段（["text","until"]）；timeout_ms 从 0 调整为 1（范围 1..60000）'));
+    expect(command.warnings, contains('plan.steps[0].expect.all[0].exists：已忽略 1 个未知字段（["regex"]）'));
     for (final hidden in ['private value', 'secret value']) {
       expect(command.warnings.join(), isNot(contains(hidden)));
     }

@@ -32,7 +32,7 @@ late FakeWebViewPlatform _web;
 late FakeIslandPlatform _platform;
 late IslandHost _host;
 
-Widget _fallback(BuildContext context) => const Text('在网页版打开');
+Widget _fallback(BuildContext context) => const Text('Open in KH Go Web');
 
 Widget _app(Widget child, {Brightness brightness = Brightness.light}) => ProviderScope(
   overrides: [islandHostProvider.overrideWith((ref) => _host), islandHostUrlProvider.overrideWith((ref, host) => _url)],

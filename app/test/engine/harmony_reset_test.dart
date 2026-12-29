@@ -388,7 +388,8 @@ void main() {
       expect(ids('Uninstall', android: false), contains('engine-uninstall'));
       expect(ids('Reset', android: false), contains('engine-reset'));
       expect(ids('释放空间', android: false), isNot(contains('engine-uninstall')));
-      expect(ids('释放空间', android: true), contains('engine-uninstall'));
+      expect(ids('free space', android: false), isNot(contains('engine-uninstall')));
+      expect(ids('free space', android: true), contains('engine-uninstall'));
     });
   });
 }

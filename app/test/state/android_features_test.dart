@@ -87,6 +87,7 @@ const _rows = {
 
 final _zh = lookupL10n(AppLocale.en);
 final _en = lookupL10n(AppLocale.en);
+final _ja = lookupL10n(AppLocale.ja);
 
 List<Override> _on({required bool android, String? os, RuntimeStatus status = runningStatus}) => [
   operatingSystemProvider.overrideWithValue(os ?? (android ? 'android' : 'ohos')),
@@ -234,6 +235,7 @@ void main() {
         q,
         spots: SettingsIndex.spots,
         features: featureSections,
+        active: _ja,
         en: _en,
         androidFeatures: android,
       ))
@@ -243,24 +245,24 @@ void main() {
     test('on Android: found by name in both languages', () {
       expect(ids('Phone control', android: true), contains('page:phone'));
       expect(ids('phone control', android: true), contains('page:phone'));
-      expect(ids('Jobs', android: true), contains('page:background'));
-      expect(ids('电池优化', android: true), contains('page:background'));
+      expect(ids('Jobs', android: true), contains('feature:jobs'));
+      expect(ids('バッテリー最適化', android: true), contains('page:background'));
       expect(ids('App icon', android: true), contains('app-icon'));
-      expect(ids('Floating window', android: true), contains('pet-outside-app'));
+      expect(ids('オーバーレイ', android: true), contains('pet-outside-app'));
       expect(ids('System actions', android: true), isNot(contains('page:systemActions')));
       expect(ids('日历', android: true), isNot(contains('page:systemActions')));
     });
 
     test('on HarmonyOS: the words for what isn\'t there don\'t lead to pages without it', () {
-      for (final q in ['取色', 'wallpaper']) {
+      for (final q in ['wallpaper']) {
         expect(ids(q, android: false), isNot(contains('accent')), reason: q);
         expect(ids(q, android: true), contains('accent'), reason: q);
       }
-      for (final q in ['悬浮', 'overlay']) {
+      for (final q in ['オーバーレイ', 'overlay']) {
         expect(ids(q, android: false), isNot(contains('page:pets')), reason: q);
         expect(ids(q, android: true), contains('page:pets'), reason: q);
       }
-      expect(ids('主题色', android: false), contains('accent'));
+      expect(ids('テーマカラー', android: false), contains('accent'));
       expect(ids('Pet', android: false), contains('page:pets'));
     });
 
@@ -274,11 +276,11 @@ void main() {
     });
 
     test('the progress notification goes by its own name on HarmonyOS, the live activity on Android', () {
-      for (final q in ['Progress notification', '通知栏进度', 'Show a progress notification', 'progress notification']) {
+      for (final q in ['Progress notification', '進行状況通知', 'Show a progress notification', 'progress notification']) {
         expect(ids(q, android: false), contains('notify-live'), reason: q);
         expect(ids(q, android: true), isNot(contains('notify-live')), reason: q);
       }
-      for (final q in ['Live activity', '灵动岛', 'live activity']) {
+      for (final q in ['Live activity', 'ライブアクティビティ', 'live activity']) {
         expect(ids(q, android: true), contains('notify-live'), reason: q);
         expect(ids(q, android: false), isNot(contains('notify-live')), reason: q);
       }
@@ -286,16 +288,15 @@ void main() {
 
     test('on HarmonyOS: 系统操作 by its name and what it does, in both languages', () {
       for (final q in [
-        '系统操作',
+        'システム操作',
         'system actions',
-        '拨号',
+        '電話',
         'dialer',
-        '发通知',
-        '写剪贴板',
+        '通知',
+        'クリップボード',
         'clipboard',
-        '手机操控',
-        '操作手机',
-        '代操作',
+        'スマホ操作',
+        'システム操作',
         'phone control',
       ]) {
         expect(ids(q, android: false), contains('page:systemActions'), reason: q);
@@ -318,10 +319,11 @@ void main() {
     });
 
     test('on HarmonyOS: 后台运行 by what happens there, not by a battery switch it hasn\'t got', () {
-      for (final q in ['Jobs', 'Background', '杀后台', '挂起', 'suspended']) {
+      expect(ids('Jobs', android: false), contains('feature:jobs'));
+      for (final q in ['Background', 'background activity', 'suspended']) {
         expect(ids(q, android: false), contains('page:background'), reason: q);
       }
-      for (final q in ['电池优化', '自启动', 'autostart']) {
+      for (final q in ['バッテリー最適化', '自動起動', 'autostart']) {
         expect(ids(q, android: false), isNot(contains('page:background')), reason: q);
       }
     });

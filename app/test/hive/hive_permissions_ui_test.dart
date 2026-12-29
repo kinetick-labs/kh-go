@@ -133,7 +133,7 @@ void main() {
     expect(claudeBadge, findsOneWidget);
     expect(codexBadge, findsOneWidget);
     expect(find.descendant(of: claudeBadge, matching: find.text('Auto')), findsOneWidget);
-    expect(find.descendant(of: codexBadge, matching: find.text('Read only')), findsOneWidget);
+    expect(find.descendant(of: codexBadge, matching: find.text('Read-only')), findsOneWidget);
 
     // Switch to "各想各的" (each mode): per-agent badges remain visible and interactive!
     await tester.tap(find.text('Each alone'));
@@ -167,8 +167,8 @@ void main() {
     expect(find.descendant(of: claudeBadge, matching: find.text('Auto')), findsOneWidget);
     expect(find.descendant(of: dshBadge, matching: find.text('Ask')), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Started '));
-    await tester.tap(find.text('Started '));
+    await tester.ensureVisible(find.text('Start'));
+    await tester.tap(find.text('Start'));
     await pumpFrames(tester);
 
     expect(watch.opened, hasLength(1));
@@ -449,7 +449,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('hive-asks-toggle-more')));
     await pumpFrames(tester);
     expect(find.text('发布渠道？'), findsOneWidget);
-    expect(find.text('Collapse'), findsOneWidget);
+    expect(find.text('Less'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('hive-asks-toggle-more')));
     await pumpFrames(tester);
     expect(find.text('发布渠道？'), findsNothing);
@@ -561,7 +561,7 @@ void main() {
     await pumpFrames(tester);
     expect(find.byType(RoomMemberRow), findsNWidgets(2));
     expect(find.text('Bypass'), findsOneWidget);
-    expect(find.text('Read only'), findsOneWidget);
+    expect(find.text('Read-only'), findsOneWidget);
     expect(find.text('Ask'), findsNothing);
     Navigator.of(tester.element(find.byType(RoomMemberRow).first)).pop();
     await pumpFrames(tester);
@@ -571,16 +571,16 @@ void main() {
     await pumpFrames(tester);
     expect(find.byType(RoomSide), findsOneWidget);
     expect(find.descendant(of: find.byType(RoomSide), matching: find.text('Bypass')), findsOneWidget);
-    expect(find.descendant(of: find.byType(RoomSide), matching: find.text('Read only')), findsOneWidget);
+    expect(find.descendant(of: find.byType(RoomSide), matching: find.text('Read-only')), findsOneWidget);
     expect(find.descendant(of: find.byType(RoomSide), matching: find.text('Ask')), findsNothing);
 
     // Opening Codex's sheet does NOT inherit r-other's syntheticBypass note.
-    await tester.tap(find.descendant(of: find.byType(RoomSide), matching: find.text('Read only')));
+    await tester.tap(find.descendant(of: find.byType(RoomSide), matching: find.text('Read-only')));
     await pumpFrames(tester);
     expect(find.text('Codex permissions'), findsOneWidget);
     expect(find.byKey(const ValueKey('hive-seat-mode-synthetic-note')), findsNothing);
     // Tapping the current mode pops cleanly without issuing a redundant RPC.
-    await tester.tap(find.text('Read only').last);
+    await tester.tap(find.text('Read-only').last);
     await pumpFrames(tester);
     expect(find.text('Codex permissions'), findsNothing);
     expect(watch.seatModes, isEmpty);

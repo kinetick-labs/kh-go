@@ -90,7 +90,7 @@ void main() {
       expect(find.byType(ModelChip), findsNothing);
       expect(find.descendant(of: find.byType(ChatHeader), matching: find.textContaining('V4 Pro')), findsNothing);
       final title = tester.getRect(find.byKey(const ValueKey('chat-title-pill')));
-      final call = tester.getRect(find.byKey(const ValueKey('chat-call')));
+      final call = tester.getRect(find.byKey(const ValueKey('chat-new-chat')));
       expect(call.left - title.right, lessThan(12), reason: 'a long title reaches the keys');
       expect(tester.takeException(), isNull);
     });
@@ -719,7 +719,7 @@ void main() {
       ];
       await panel(tester, harness: harness);
       await tester.pump();
-      expect(find.text('标题 in 列表'), findsOneWidget);
+      expect(find.text('列表里的标题'), findsOneWidget);
     });
 
     for (final (mode, opens) in [(SubagentMode.oneShot, false), (SubagentMode.continuable, true)]) {
@@ -908,8 +908,8 @@ void main() {
       for (final key in ['overview-title', 'overview-elapsed', 'overview-speed', 'overview-context', 'overview-plan']) {
         expect(find.byKey(ValueKey(key)), findsOneWidget, reason: key);
       }
-      expect(find.text('Thinking effort'), findsOneWidget);
-      for (final card in ['Progress', 'Background jobs', 'Subagent']) {
+      expect(find.text('Thinking depth'), findsOneWidget);
+      for (final card in ['Progress', 'Jobs', 'Subagents']) {
         expect(find.text(card), findsNothing, reason: card);
       }
     });
@@ -944,7 +944,7 @@ void main() {
       );
       expect(find.text('Progress'), findsOneWidget);
       expect(find.text('修好登录的重复提交'), findsOneWidget);
-      expect(find.text('working · Round 2 / 8'), findsOneWidget);
+      expect(find.text('In progress · Turn 2 / 8'), findsOneWidget);
       expect(find.text('1/3'), findsOneWidget);
       expect(find.text('跑测试'), findsOneWidget);
       expect(find.text('写说明'), findsOneWidget);

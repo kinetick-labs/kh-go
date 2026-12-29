@@ -31,10 +31,10 @@ Future<void> _pump(
 
 /// 「App 外显示」 without the permission: the first-time notice, then 去设置.
 Future<void> _turnOnThroughNotice(WidgetTester tester) async {
-  await tester.tap(find.text('App 外显示'));
+  await tester.tap(find.text('Show outside the app'));
   await settlePhone(tester);
   await tester.pumpAndSettle();
-  expect(find.text('显示在其他应用上层？'), findsOneWidget);
+  expect(find.text('Show over other apps?'), findsOneWidget);
   await tester.tap(find.byKey(const ValueKey('risk-confirm')));
   await tester.pumpAndSettle();
   await settlePhone(tester);
@@ -42,7 +42,7 @@ Future<void> _turnOnThroughNotice(WidgetTester tester) async {
 
 bool _switchOn(WidgetTester tester) => tester
     .widget<Switch>(
-      find.descendant(of: find.widgetWithText(SettingsSwitchTile, 'App 外显示'), matching: find.byType(Switch)),
+      find.descendant(of: find.widgetWithText(SettingsSwitchTile, 'Show outside the app'), matching: find.byType(Switch)),
     )
     .value;
 
@@ -52,25 +52,25 @@ void main() {
   testWidgets('nothing without the native side', (tester) async {
     removeOverlayNative();
     await _pump(tester);
-    expect(find.text('App 外显示'), findsNothing);
+    expect(find.text('Show outside the app'), findsNothing);
   });
 
   testWidgets('off: one switch; on: 有事时显示 / 一直显示', (tester) async {
     final native = FakeOverlayNative(permission: 'granted')..install();
     await _pump(tester);
     expect(_switchOn(tester), isFalse);
-    expect(find.text('一直显示'), findsNothing);
+    expect(find.text('Always'), findsNothing);
 
-    await tester.tap(find.text('App 外显示'));
+    await tester.tap(find.text('Show outside the app'));
     await settlePhone(tester);
     await tester.pumpAndSettle();
     // Already allowed: nothing to say first.
     expect(find.byType(RiskNoticeSheet), findsNothing);
     expect(native.enabled, isTrue);
     expect(_switchOn(tester), isTrue);
-    expect(find.text('有事时显示'), findsOneWidget);
+    expect(find.text('When active'), findsOneWidget);
 
-    await tester.tap(find.text('一直显示'));
+    await tester.tap(find.text('Always'));
     await settlePhone(tester);
     expect(native.alwaysShow, isTrue);
   });
@@ -85,16 +85,16 @@ void main() {
     await leaveAndResume(tester);
     await tester.pumpAndSettle();
     expect(_switchOn(tester), isFalse);
-    expect(find.text('未授权'), findsOneWidget);
-    expect(find.text('开关点不动'), findsOneWidget);
+    expect(find.text('Not allowed'), findsOneWidget);
+    expect(find.text('Switch disabled'), findsOneWidget);
 
-    await tester.tap(find.text('开关点不动'));
+    await tester.tap(find.text('Switch disabled'));
     await tester.pumpAndSettle();
     expect(find.byType(RestrictedSettingsGuidePage), findsOneWidget);
-    expect(find.text('侧载的 App 要先放行这一项，悬浮窗开关才点得动'), findsOneWidget);
-    expect(find.textContaining('先在「悬浮窗」里点一次 KH Go 开关'), findsOneWidget);
-    expect(find.text('回到「悬浮窗」设置，打开 KH Go。'), findsOneWidget);
-    expect(find.text('去开悬浮窗'), findsOneWidget);
+    expect(find.textContaining('Allow this for sideloaded apps to enable the Floating window switch'), findsOneWidget);
+    expect(find.textContaining('First tap KH Go in floating window settings'), findsOneWidget);
+    expect(find.text('Return to floating window settings and turn on KH Go.'), findsOneWidget);
+    expect(find.text('Turn on floating window'), findsOneWidget);
   });
 
   testWidgets('failed accessibility overlay offers permission and recovers', (tester) async {
@@ -102,14 +102,14 @@ void main() {
     await _pump(tester);
     // A normally hidden window (the fake reports showing=false) still has permission.
     expect(_switchOn(tester), isTrue);
-    expect(find.text('未授权'), findsNothing);
+    expect(find.text('Not allowed'), findsNothing);
 
     native.permission = 'denied';
     await native.emitStatus();
     await settlePhone(tester);
     await tester.pumpAndSettle();
     expect(_switchOn(tester), isFalse);
-    expect(find.text('未授权'), findsOneWidget);
+    expect(find.text('Not allowed'), findsOneWidget);
     expect(native.enabled, isTrue);
     expect(native.methods, isNot(contains('requestPermission')));
 
@@ -119,7 +119,7 @@ void main() {
     await settlePhone(tester);
     await tester.pumpAndSettle();
     expect(_switchOn(tester), isTrue);
-    expect(find.text('未授权'), findsNothing);
+    expect(find.text('Not allowed'), findsNothing);
 
     native.permission = 'denied';
     await native.emitStatus();
@@ -132,7 +132,7 @@ void main() {
     await leaveAndResume(tester);
     await tester.pumpAndSettle();
     expect(_switchOn(tester), isTrue);
-    expect(find.text('未授权'), findsNothing);
+    expect(find.text('Not allowed'), findsNothing);
   });
 
   testWidgets('no restricted-settings row before Android 13 or for a vendor block', (tester) async {
@@ -140,19 +140,19 @@ void main() {
     await _pump(tester);
     await _turnOnThroughNotice(tester);
     await leaveAndResume(tester);
-    expect(find.text('未授权'), findsOneWidget);
-    expect(find.text('开关点不动'), findsNothing);
+    expect(find.text('Not allowed'), findsOneWidget);
+    expect(find.text('Switch disabled'), findsNothing);
     expect(native.enabled, isFalse);
   });
 
   testWidgets('the permission is explained once: × stays off, 不再提示 goes straight on next time', (tester) async {
     final native = FakeOverlayNative()..install();
     await _pump(tester);
-    await tester.tap(find.text('App 外显示'));
+    await tester.tap(find.text('Show outside the app'));
     await tester.pumpAndSettle();
-    expect(find.text('显示在其他应用上层？'), findsOneWidget);
-    expect(find.text('去设置'), findsOneWidget);
-    await tester.tap(find.descendant(of: find.byType(RiskNoticeSheet), matching: find.byTooltip('关闭')));
+    expect(find.text('Show over other apps?'), findsOneWidget);
+    expect(find.text('Open settings'), findsOneWidget);
+    await tester.tap(find.descendant(of: find.byType(RiskNoticeSheet), matching: find.byTooltip('Close')));
     await tester.pumpAndSettle();
     expect(native.methods, isNot(contains('requestPermission')));
     expect(native.enabled, isFalse);
@@ -164,7 +164,7 @@ void main() {
 
     // 不再提示 was ticked: the next try goes to system settings at once.
     native.calls.clear();
-    await tester.tap(find.text('App 外显示'));
+    await tester.tap(find.text('Show outside the app'));
     await settlePhone(tester);
     await tester.pumpAndSettle();
     expect(find.byType(RiskNoticeSheet), findsNothing);
@@ -174,33 +174,33 @@ void main() {
   testWidgets('今天不再显示 shows while snoozed and 恢复 ends it', (tester) async {
     final native = FakeOverlayNative(permission: 'granted', enabled: true, snoozed: true)..install();
     await _pump(tester);
-    expect(find.text('今天不再显示'), findsOneWidget);
-    await tester.tap(find.text('恢复'));
+    expect(find.text('Hidden for today'), findsOneWidget);
+    await tester.tap(find.text('Restore'));
     await settlePhone(tester);
     expect(native.snoozed, isFalse);
-    expect(find.text('今天不再显示'), findsNothing);
+    expect(find.text('Hidden for today'), findsNothing);
   });
 
   testWidgets('the overlay guide turns the switch on, opens the setting, and says when done', (tester) async {
     final native = FakeOverlayNative()..install();
     await pumpPhone(tester, const RestrictedSettingsGuidePage(target: RestrictedTarget.overlay));
-    expect(find.text('悬浮窗已开好，可以返回了'), findsNothing);
-    await tester.ensureVisible(find.text('去开悬浮窗'));
-    await tester.tap(find.text('去开悬浮窗'));
+    expect(find.text('Floating window is on. You can go back.'), findsNothing);
+    await tester.ensureVisible(find.text('Turn on floating window'));
+    await tester.tap(find.text('Turn on floating window'));
     await settlePhone(tester);
     expect(native.enabled, isTrue);
     expect(native.methods, contains('requestPermission'));
     native.permission = 'granted';
     await leaveAndResume(tester);
-    expect(find.text('悬浮窗已开好，可以返回了'), findsOneWidget);
+    expect(find.text('Floating window is on. You can go back.'), findsOneWidget);
     expect(native.enabled, isTrue);
   });
 
   testWidgets('the accessibility guide is unchanged', (tester) async {
     await pumpPhone(tester, const RestrictedSettingsGuidePage());
-    expect(find.text('侧载的 App 要先放行这一项，无障碍开关才点得动'), findsOneWidget);
-    expect(find.text('去开无障碍'), findsOneWidget);
-    expect(find.textContaining('先在「无障碍」里点一次 KH Go 开关'), findsOneWidget);
+    expect(find.textContaining('Allow this for sideloaded apps to enable the Accessibility switch'), findsOneWidget);
+    expect(find.text('Turn on accessibility'), findsOneWidget);
+    expect(find.textContaining('First tap KH Go in “Accessibility”'), findsOneWidget);
   });
 
   for (final brightness in Brightness.values) {

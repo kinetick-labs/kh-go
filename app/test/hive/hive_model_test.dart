@@ -11,11 +11,10 @@ import 'package:kh_app/state/connection_state.dart';
 import 'package:kh_app/state/hive_state.dart';
 import 'package:kh_app/state/hosts_state.dart';
 import 'package:kh_app/state/settings_state.dart';
-import 'package:kh_app/l10n/gen/app_localizations.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/ui/hive/hive_bits.dart';
 import 'package:kh_app/ui/hive/hive_doing.dart';
 import 'package:kh_client/kh_client.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -279,7 +278,7 @@ void main() {
           final doing? => hiveDoingText(doing),
           null => null,
         };
-    expect((at('codex'), at('dsh'), at('claude')), ('编辑 login_test.dart', '运行 flutter test test/api_test.dart', null));
+    expect((at('codex'), at('dsh'), at('claude')), ('Edit login_test.dart', 'Run flutter test test/api_test.dart', null));
     expect(hiveDoingShows((name: 'Read', args: {'file_path': 'a'}, title: null)), isFalse);
     expect(hiveDoingText((name: 'other', args: {}, title: 'list_agents')), isNotEmpty);
     expect(HiveModel.of(hiveSample(), until: hiveNow - 1).cells.values.every((cell) => cell.doing == null), isTrue);
@@ -326,19 +325,19 @@ void main() {
       ]);
     }
 
-    final still = at(), room = still.rooms.single, l10n = lookupL10n(const Locale('zh'));
+    final still = at(), room = still.rooms.single, l10n = lookupL10n(AppLocale.en);
     expect(still.stuck(room, room.last + 1000), isNull);
-    expect(roomStatus(l10n, room, still, room.last + 100_000), ('停在「收货地址」', true));
+    expect(roomStatus(l10n, room, still, room.last + 100_000), ('Stuck at “收货地址”', true));
     final busy = at(busy: true);
     expect(busy.stuck(busy.rooms.single, busy.rooms.single.last + 100_000), isNull);
   });
 
   test('on their own: each answer is its author\'s words, and nobody claims anything', () {
     final model = HiveModel.of(hiveSampleEach()), room = model.rooms.single;
-    expect(room.view.tasks.values.map((task) => task.title), ['Claude 的看法', 'Codex 的看法', 'DSH 的看法']);
+    expect(room.view.tasks.values.map((task) => task.title), ['What Claude thinks', 'What Codex thinks', 'What DSH thinks']);
     expect(model.events.map((event) => event.kind).toSet(), {HiveEventKind.say});
     expect(model.events.last.headline, '同一类失败在三个地方长得不一样。');
-    expect(roomStatus(lookupL10n(const Locale('zh')), room, model, hiveNow), ('DSH 还在想', false));
+    expect(roomStatus(lookupL10n(AppLocale.en), room, model, hiveNow), ('DSH: still thinking', false));
   });
 
   test('a room over two devices is one room, its members each where they are', () {
@@ -359,7 +358,7 @@ void main() {
     expect(left.cells.values.map((cell) => cell.device), everyElement(isNonNegative));
     final said = left.events.firstWhere((event) => event.text.startsWith('装好了'));
     expect((left.who(said.from)?.name, left.placeOf(left.who(said.from)!)), ('DSH', null));
-    expect(roomStatus(lookupL10n(const Locale('zh')), room, model, hiveNow), ('Codex 6 分钟没动静了', true));
+    expect(roomStatus(lookupL10n(AppLocale.en), room, model, hiveNow), ('Codex: nothing for 6 min', true));
   });
 
   test('who waits for a permission in its own conversation is told apart from a decision', () {
@@ -514,7 +513,7 @@ void main() {
     });
     final sources = container.read(hiveSourcesProvider);
     // Exactly 3 devices: 这台电脑, WorkPC (direct, NOT duplicated from mesh), 小米 14 (bridged phone, NOT duplicated from gateway).
-    expect(sources.map((s) => s.name).toList(), ['这台电脑', 'WorkPC', '小米 14']);
+    expect(sources.map((s) => s.name).toList(), ['This computer', 'WorkPC', '小米 14']);
     final phone = sources.last;
     expect((phone.mobile, phone.direct, phone.client, phone.view.id), (true, false, null, 'phone-1'));
     expect(phone.watch, same(sources.first.watch));
@@ -527,7 +526,7 @@ void main() {
     cutPhone2();
     cutPhone1();
     await _waitFor(() => container.read(hiveSourcesProvider).every((s) => s.view.id != 'phone-1'));
-    expect(container.read(hiveSourcesProvider).map((s) => s.name).toList(), ['这台电脑', 'WorkPC', '小米 14']);
+    expect(container.read(hiveSourcesProvider).map((s) => s.name).toList(), ['This computer', 'WorkPC', '小米 14']);
     expect(container.read(hiveSourcesProvider).last.view.agents, isEmpty);
   });
 
@@ -579,12 +578,12 @@ void main() {
 
     await _waitFor(() => container.read(hiveSourcesProvider).first.view.id == 'pc-1');
     final sources = container.read(hiveSourcesProvider);
-    expect(sources.map((s) => s.name).toList(), ['这台电脑', '小米 14']);
+    expect(sources.map((s) => s.name).toList(), ['This computer', '小米 14']);
     expect((sources[1].mobile, sources[1].direct, sources[1].watch), (true, false, null));
     expect(sources[1].view.agents, isEmpty);
 
     settings.setAcross(false);
-    expect(container.read(hiveSourcesProvider).map((s) => s.name).toList(), ['这台电脑']);
+    expect(container.read(hiveSourcesProvider).map((s) => s.name).toList(), ['This computer']);
   });
 
   test('mobile hiveAcrossBridgeProvider keeps local + paired computer HiveNode bridge alive without HivePage open', () async {

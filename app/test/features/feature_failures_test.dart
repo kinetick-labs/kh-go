@@ -77,23 +77,23 @@ Future<void> _pump(WidgetTester tester, Widget page, List<Override> overrides) a
 
 void main() {
   final errors = <(Object, String?)>[
-    (const DshRemoteException('session/not-found', 'raw'), '这个对话已经不在了'),
-    (const DshRemoteException('gateway/not-found', 'raw'), '当前引擎版本不支持'),
+    (const DshRemoteException('session/not-found', 'raw'), 'This chat is gone'),
+    (const DshRemoteException('gateway/not-found', 'raw'), 'Not supported by this engine version'),
     (const DshRemoteException('gateway/internal', 'raw'), null),
     (const DshRemoteException('settings/conflict', 'raw'), null),
-    (const DshTransportException('raw'), '没能连上引擎'),
-    (TimeoutException('raw'), '没能连上引擎'),
-    (const DshCarrierLostException('raw'), '没能连上引擎'),
-    (const DshClosedException(), '没能连上引擎'),
-    (const DshHttpException(401, 'raw'), '没能通过引擎的验证'),
-    (const DshHttpException(403, 'raw'), '没能通过引擎的验证'),
+    (const DshTransportException('raw'), 'Can’t reach the engine'),
+    (TimeoutException('raw'), 'Can’t reach the engine'),
+    (const DshCarrierLostException('raw'), 'Can’t reach the engine'),
+    (const DshClosedException(), 'Can’t reach the engine'),
+    (const DshHttpException(401, 'raw'), 'Engine authentication failed'),
+    (const DshHttpException(403, 'raw'), 'Engine authentication failed'),
     (const DshHttpException(500, 'raw'), null),
     (StateError('raw'), null),
   ];
   for (final (error, reason) in errors) {
     test('public reason: $error', () {
       expect(featureErrorReason(error), reason);
-      expect(featureErrorText('没能读取', error), reason == null ? '没能读取' : '没能读取：$reason');
+      expect(featureErrorText('Couldn’t read', error), reason == null ? 'Couldn’t read' : 'Couldn’t read: $reason');
     });
   }
   const failure = DshRemoteException('gateway/not-found', 'Unknown method Exception');
@@ -139,7 +139,7 @@ void main() {
         matching: find.byWidgetPredicate((w) => w is Semantics && w.properties.selected == true),
       );
       expect(selected, findsOneWidget);
-      expect(find.textContaining('一律'), findsNothing);
+      expect(find.textContaining('Always'), findsNothing);
     });
   }
 
@@ -202,7 +202,7 @@ void main() {
       hostNameProvider.overrideWith((ref, host) => '电脑'),
     ]);
     expect(find.byType(QuietSpinner), findsOneWidget);
-    expect(find.text('Connecting to “电脑”…'), findsOneWidget);
+      expect(find.text('Connecting to “电脑”…'), findsOneWidget);
   });
   testWidgets('remote failure has a working retry', (tester) async {
     final remote = _Remote(host);
@@ -221,7 +221,7 @@ void main() {
       ),
     ]);
     expect(find.text('Can’t connect to “电脑”'), findsOneWidget);
-    expect(find.text('网络不可用'), findsOneWidget);
+      expect(find.text('网络不可用'), findsOneWidget);
     await tester.tap(find.text('Retry'));
     expect(remote.retries, 1);
   });
@@ -233,6 +233,6 @@ void main() {
     ]);
     expect(find.text('Can’t reach the engine'), findsOneWidget);
     expect(find.byType(QuietSpinner), findsNothing);
-    expect(find.text('引擎运行或连上远程主机后可用'), findsNothing);
+      expect(find.text('引擎运行或连上远程主机后可用'), findsNothing);
   });
 }

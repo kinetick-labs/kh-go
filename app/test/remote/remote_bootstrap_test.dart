@@ -83,7 +83,7 @@ DSHAPP url dsh web: http://127.0.0.1:51234/?token=launch-tok
           isA<HostLinkError>()
               .having((e) => e.kind, 'kind', HostLinkErrorKind.dshNotFound)
               .having((e) => e.retryable, 'retryable', isFalse)
-              .having((e) => e.detail, 'detail', contains('npm install -g @deepseek-ai/dsh')),
+              .having((e) => e.detail, 'detail', contains('npm install -g @kinetick-labs/kh')),
         ),
       );
     });
@@ -144,7 +144,7 @@ DSHAPP url dsh web: http://127.0.0.1:51234/?token=launch-tok
 
     test('start script always binds loopback with an OS-picked port', () {
       final script = RemoteDshBootstrap(LocalProcessShell()).startScript();
-      expect(script, contains('dsh web --host 127.0.0.1 --port 0 --no-open'));
+      expect(script, contains('kh web --host 127.0.0.1 --port 0 --no-open'));
       expect(script, contains('nohup'));
       expect(script, contains(r'$HOME/.dsh-app-remote'));
     });
@@ -281,13 +281,13 @@ DSHAPP url dsh web: http://127.0.0.1:51234/?token=launch-tok
 
     test('finds dsh outside PATH (nvm layout)', () async {
       final nvm = Directory('${home.path}/.nvm/versions/node/v22.1.0/bin')..createSync(recursive: true);
-      File('${bin.path}/dsh').renameSync('${nvm.path}/dsh');
+      File('${bin.path}/kh').renameSync('${nvm.path}/kh');
       final endpoint = await bootstrap(extra: {'FAKE_DSH_MODE': 'fast'}).ensureRunning();
-      expect(endpoint.dshPath, '${nvm.path}/dsh');
+      expect(endpoint.dshPath, '${nvm.path}/kh');
     });
 
     test('no dsh anywhere: dshNotFound', () async {
-      File('${bin.path}/dsh').deleteSync();
+      File('${bin.path}/kh').deleteSync();
       await expectLater(
         bootstrap().ensureRunning(),
         throwsA(isA<HostLinkError>().having((e) => e.kind, 'kind', HostLinkErrorKind.dshNotFound)),

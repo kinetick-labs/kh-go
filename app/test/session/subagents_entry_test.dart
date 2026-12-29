@@ -34,8 +34,8 @@ void main() {
   testWidgets('子代理入口在没有派活记录时选中子代理并显示空状态', (tester) async {
     await pumpPage(tester, fromSubagents: true);
     final tabs = tester.widget<GlassSegments>(find.byType(GlassSegments));
-    expect(tabs.labels, contains('Subagent'));
-    expect(tabs.labels[tabs.controller.index], 'Subagent');
+    expect(tabs.labels, contains('Subagents'));
+    expect(tabs.labels[tabs.controller.index], 'Subagents');
     expect(find.byType(SubagentsTab), findsOneWidget);
     expect(find.text('No subagents sent'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -44,7 +44,7 @@ void main() {
   testWidgets('普通详情入口没有派活记录时仍默认轨迹且不增加子代理页签', (tester) async {
     await pumpPage(tester, fromSubagents: false);
     final tabs = tester.widget<GlassSegments>(find.byType(GlassSegments));
-    expect(tabs.labels, isNot(contains('Subagent')));
+    expect(tabs.labels, isNot(contains('Subagents')));
     expect(tabs.labels[tabs.controller.index], 'Trajectory');
     expect(find.byType(TrajectoryTab), findsOneWidget);
     expect(find.text('No subagents sent'), findsNothing);

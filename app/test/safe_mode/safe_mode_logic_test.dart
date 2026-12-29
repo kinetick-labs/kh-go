@@ -85,18 +85,18 @@ void main() {
       expect(LastKnownGood.fromMap({'available': true, 'empty': true}).useful, isFalse);
       expect(LastKnownGood.fromMap({'available': false, 'at': null}).at, isNull);
       final text = SafeModeActions.describeRestore(lkg);
-      expect(text, contains('停用：a、b'));
-      expect(text, contains('b 之后升级过'));
-      expect(text, contains('重新启用：c'));
-      expect(text, contains('设置恢复'));
-      expect(text, contains('无需联网'));
+      expect(text, contains('• Disable: a, b'));
+      expect(text, contains('b updated since then; can only be disabled for now'));
+      expect(text, contains('• Re-enable: c'));
+      expect(text, contains('• Restore settings to that version'));
+      expect(text, contains('No plugins are uninstalled and no internet is needed'));
     });
   });
 
   group('failure card', () {
     test('LKG first when it would change something, safe mode next', () {
       final m = FailureCardModel.of(startupFailure(), lkgUseful: true);
-      expect(m.title, 'KH Go 启动失败');
+      expect(m.title, 'KH Go couldn’t start');
       expect(m.primary, FailureAction.restoreLkg);
       expect(m.secondary, [FailureAction.enterSafe, FailureAction.showLog, FailureAction.retry]);
       expect(m.body, contains('break-required'));
@@ -105,7 +105,7 @@ void main() {
     test('without a useful LKG, safe mode is the primary action', () {
       final m = FailureCardModel.of(startupFailure(recent: const []), lkgUseful: false);
       expect(m.primary, FailureAction.enterSafe);
-      expect(m.body, '必需组件 agent-loop 没通过启动检查');
+      expect(m.body, 'Required components agent-loop failed startup checks');
     });
 
     test('offers disableThirdParty on fatal failures only when third-party plugins are enabled', () {
@@ -120,8 +120,8 @@ void main() {
         isNot(contains(FailureAction.disableThirdParty)),
       );
       final description = SafeModeActions.describeDisableThirdParty(const ['dshmarket', 'save-token']);
-      expect(description, contains('dshmarket、save-token'));
-      expect(description, contains('不会卸载插件'));
+      expect(description, contains('• Disable: dshmarket, save-token'));
+      expect(description, contains('No plugins are uninstalled and your chats and settings stay intact'));
     });
 
     test('killed by the system: restart, no safe mode', () {
@@ -135,7 +135,7 @@ void main() {
 
     test('safe mode itself failed: runtime problem, not plugins', () {
       final m = FailureCardModel.of(startupFailure(safeMode: true), lkgUseful: true);
-      expect(m.title, '安全模式也没能启动');
+      expect(m.title, 'Couldn’t start even in Safe mode');
       expect(m.primary, FailureAction.retry);
       expect(m.secondary, contains(FailureAction.startNormal));
     });
@@ -154,15 +154,15 @@ void main() {
     LocalRuntimeState s(RuntimeStatus status) => LocalRuntimeState(loaded: true, status: status);
 
     test('engine chip', () {
-      expect(EngineStatusView.of(s(safeStatus())).label, '安全模式');
+      expect(EngineStatusView.of(s(safeStatus())).label, 'Safe mode');
       expect(EngineStatusView.of(s(safeStatus())).tone, StatusTone.warn);
-      expect(EngineStatusView.of(s(safeStatus(phase: RuntimePhase.starting))).label, '正在以安全模式启动');
-      expect(EngineStatusView.of(s(failedStatus())).label, '启动失败');
-      expect(EngineStatusView.of(s(const RuntimeStatus(phase: RuntimePhase.error))).label, '出错了');
+      expect(EngineStatusView.of(s(safeStatus(phase: RuntimePhase.starting))).label, 'Starting in Safe mode');
+      expect(EngineStatusView.of(s(failedStatus())).label, 'Couldn’t start');
+      expect(EngineStatusView.of(s(const RuntimeStatus(phase: RuntimePhase.error))).label, 'Something went wrong');
       expect(
         EngineStatusView.of(s(const RuntimeStatus(phase: RuntimePhase.running, safeState: SafeModeState.probation)))
             .label,
-        '运行中 · 试用',
+        'Running · Trial',
       );
     });
 
@@ -184,7 +184,7 @@ void main() {
 
     test('why safe mode is on', () {
       expect(safeModeReasonText(safeStatus()), contains('Failed to start twice in a row'));
-      expect(safeModeReasonText(safeStatus(reason: 'probation')), contains('又崩溃'));
+      expect(safeModeReasonText(safeStatus(reason: 'probation')), contains('Crashed again after recovery'));
       expect(safeModeReasonText(const RuntimeStatus(phase: RuntimePhase.running, mode: EngineMode.safe)), 'Turned on manually');
     });
   });
@@ -192,19 +192,19 @@ void main() {
   group('repair prompt', () {
     test('names the failure and points at the briefing; never sent by itself', () {
       final prompt = repairPrompt(safeStatus());
-      expect(prompt, startsWith('我的 KH Go 正常模式出了问题（启动失败, suspected plugins: break-required）'));
-      expect(prompt, contains('“安全模式”: 说明'));
+      expect(prompt, startsWith('My KH Go has a problem in normal mode (Failed to start, suspected plugins: break-required)'));
+      expect(prompt, contains('Follow the Safe mode instructions'));
       expect(prompt, contains('trial'));
       expect(repairPrompt(const RuntimeStatus(phase: RuntimePhase.running)), contains('I entered Safe mode manually'));
     });
 
     test('one-liners', () {
-      expect(failureOneLiner(startupFailure(recent: const [])), '启动失败，启动检查没通过：agent-loop');
+      expect(failureOneLiner(startupFailure(recent: const [])), 'Failed to start, startup checks failed: agent-loop');
       expect(
         failureOneLiner(
           RuntimeFailure(kind: FailureKind.crashedLate, at: failedAt, summary: 'fatal uncaught exception: x'),
         ),
-        '运行中崩溃：fatal uncaught exception: x',
+        'Crashed while running: fatal uncaught exception: x',
       );
     });
   });
@@ -218,8 +218,8 @@ void main() {
 
   test('formatWhen', () {
     final now = DateTime(2026, 10, 23, 18);
-    expect(SafeModeActions.formatWhen(DateTime(2026, 10, 23, 9, 5), now: now), '今天 09:05');
-    expect(SafeModeActions.formatWhen(DateTime(2026, 10, 22, 21, 30), now: now), '10月22日 21:30');
+    expect(SafeModeActions.formatWhen(DateTime(2026, 10, 23, 9, 5), now: now), 'Today 09:05');
+    expect(SafeModeActions.formatWhen(DateTime(2026, 10, 22, 21, 30), now: now), 'Oct 22 21:30');
   });
 
   group('platform channel', () {

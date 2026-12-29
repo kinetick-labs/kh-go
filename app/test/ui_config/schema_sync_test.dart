@@ -36,6 +36,12 @@ void main() {
     expect((schema['properties'] as Map).keys.where((k) => k != r'$schema'), UiSchema.topKeys);
   });
 
+  test('the retired forum page is not silently restored in the app schema', () {
+    expect(enumOf('page'), isNot(contains('forum')));
+    expect(UiSchema.pages, isNot(contains('forum')));
+    expect(UiSchema.pages, contains('community'));
+  });
+
   test('limits match UiSchema', () {
     final limits = x['limits'] as Map;
     expect(x['version'], UiSchema.version);

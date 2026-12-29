@@ -166,7 +166,7 @@ void main() {
         },
       );
       final h = await pumpPhone(tester, const PhoneAlwaysAllowPage(), native: native);
-      expect(find.text('淘宝'), findsOneWidget);
+      expect(find.text('Taobao'), findsOneWidget);
       await tester.tap(find.text('Remove'));
       await tester.pumpAndSettle();
       final args = h.native!.callsOf('setPolicies').single.arguments as Map;

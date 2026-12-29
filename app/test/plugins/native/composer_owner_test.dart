@@ -123,7 +123,7 @@ void main() {
       ]),
     );
     final container = await _mount(tester, bridge, 's1');
-    await tester.tap(find.text('Copy 再插入'));
+    await tester.tap(find.text('复制再插入'));
     await pumpFrames(tester, 2);
     container.read(currentSessionProvider.notifier).select('s2');
     await pumpFrames(tester, 2);

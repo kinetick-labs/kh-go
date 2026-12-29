@@ -152,7 +152,7 @@ void main() {
     await tapAndSettle(tester, find.text('Import'));
     expect(link.calls, ['importPairing']);
     expect(find.text('This time only, cleared when the app quits'), findsOneWidget);
-    expect(find.text('Change'), findsOneWidget);
+    expect(find.text('Replace'), findsOneWidget);
   }, variant: ios);
 
   testWidgets('saying no to a native question shows nothing; a real failure says why', (tester) async {
@@ -181,10 +181,10 @@ void main() {
     link.nextCode = 'ERR_PHONE_TUNNEL';
     await tapAndSettle(tester, find.text('Check'));
     expect(link.calls.last, 'checkConnection');
-    expect(find.textContaining('LocalDevVPN 已接通'), findsOneWidget);
+    expect(find.textContaining('Can\'t reach on-device services. Confirm LocalDevVPN is connected'), findsOneWidget);
 
     await tapAndSettle(tester, find.text('Check'));
-    expect(find.text('Connected'), findsOneWidget);
+    expect(find.text('The connection works'), findsOneWidget);
 
     await tapAndSettle(tester, find.text('Prepare'));
     expect(link.calls.last, 'mountDDI');
@@ -203,7 +203,7 @@ void main() {
     );
     await tapAndSettle(tester, find.text('Check'));
     expect(link.calls.last, 'checkConnection');
-    expect(find.text('Connected'), findsOneWidget);
+    expect(find.text('The connection works'), findsOneWidget);
     expect(find.text('Mounted'), findsOneWidget);
     expect(find.text('Developer disk image is mounted on this iPhone.'), findsOneWidget);
     expect(find.text('Prepare'), findsNothing);
@@ -228,7 +228,7 @@ void main() {
     expect(link.calls.last, 'downloadDDI');
     expect(find.text('Download image cache first'), findsNothing);
     expect(find.text('Mount'), findsOneWidget);
-    expect(find.textContaining('镜像已缓存在本机'), findsOneWidget);
+    expect(find.textContaining('Image cached on this phone'), findsOneWidget);
 
     link.nextCode = 'ERR_PHONE_DDI_MOUNT';
     await tapAndSettle(tester, find.text('Mount'));
@@ -253,7 +253,7 @@ void main() {
     link = _Link(_status(paired: true, enabled: true, lastCheckCode: 'OK', phase: PhoneLinkPhase.faulted));
     await show(tester);
     expect(find.text('The last connection didn\'t confirm it closed'), findsOneWidget);
-    expect(find.textContaining('从后台划掉 App'), findsOneWidget);
+    expect(find.textContaining('force-quit and reopen the app'), findsOneWidget);
     expect(find.text('Connected'), findsNothing);
     expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Check')).onPressed, isNull);
     expect(tester.widget<Switch>(find.byType(Switch).first).onChanged, isNotNull, reason: 'turning it off still works');
@@ -268,7 +268,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(find.text('Downloading 4.0 MB of 16.0 MB'), findsOneWidget);
-    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Change')).onPressed, isNull);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Replace')).onPressed, isNull);
     await tapAndSettle(tester, find.text('Cancel'));
     expect(link.calls, ['cancelPreparation']);
   }, variant: ios);
@@ -307,7 +307,7 @@ void main() {
     expect(find.text('Restore anyway, replacing what is there now'), findsNothing);
 
     link.nextCode = 'ERR_PHONE_CLIPBOARD_CHANGED';
-    await tapAndSettle(tester, find.text('Reset'));
+    await tapAndSettle(tester, find.text('Restore'));
     expect(link.calls, ['restoreClipboard:false']);
     expect(find.text('Something else was copied since, so it wasn\'t restored.'), findsOneWidget);
 

@@ -55,7 +55,7 @@ BridgeInventory _bridge({String bootRev = 'g1', bool table = true}) => BridgeInv
           'package': 'dsh-pet',
           'cell': 'pet',
           'order': 40,
-          'label': {'en': 'Desktop pet', 'zh': '桌宠'},
+          'label': {'en': 'Desktop pet', 'ja': 'デスクトップペット', 'zh': '桌宠'},
         },
       ],
       'plugins.bundle.config': [
@@ -103,15 +103,23 @@ void main() {
       expect(inventory.isOfficial('dsh-pet'), isFalse);
     });
 
-    test('occupancy labels in the app language, officials marked', () {
+    test('occupancy labels use the requested app language, officials marked', () {
+      final client = ClientInventory.combine(bundles: _bundles, boot: _boot, bridge: _bridge());
+      for (final (locale, label) in [('en', 'Desktop pet'), ('ja', 'デスクトップペット'), ('zh', '桌宠')]) {
+        final inventory = SeatInventory.from(client, locale: locale);
+        final sections = inventory.occupancy!['settings.section']!;
+        expect(sections.map((o) => (o.package, o.label, o.official)), [
+          ('@kinetick-labs/kh-client-ui-settings-general', null, true),
+          ('dsh-pet', label, false),
+        ]);
+        expect(inventory.routeGuard, isTrue);
+        expect(inventory.occupancyStale, isFalse);
+      }
+    });
+
+    test('occupancy labels default to English when locale is omitted', () {
       final inventory = SeatInventory.from(ClientInventory.combine(bundles: _bundles, boot: _boot, bridge: _bridge()));
-      final sections = inventory.occupancy!['settings.section']!;
-      expect(sections.map((o) => (o.package, o.label, o.official)), [
-        ('@kinetick-labs/kh-client-ui-settings-general', null, true),
-        ('dsh-pet', '桌宠', false),
-      ]);
-      expect(inventory.routeGuard, isTrue);
-      expect(inventory.occupancyStale, isFalse);
+      expect(inventory.occupancy!['settings.section']!.last.label, 'Desktop pet');
     });
   });
 

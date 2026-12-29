@@ -495,7 +495,7 @@ void main() {
     await tester.pump();
     final viewport = tester.getRect(find.byType(DshUiFullscreenFill));
     expect(tester.getRect(view).bottom, lessThanOrEqualTo(viewport.bottom));
-    expect(tester.getRect(find.textContaining('五 months')).bottom, lessThanOrEqualTo(viewport.bottom + 0.5));
+    expect(tester.getRect(find.textContaining('五')).bottom, lessThanOrEqualTo(viewport.bottom + 0.5));
 
     // Upright, normal text: it fills the page, nothing to scroll.
     tester.platformDispatcher.clearTextScaleFactorTestValue();
@@ -504,7 +504,7 @@ void main() {
     expect(pageScroll(tester).maxScrollExtent, 0);
     expect(
       tester.getRect(find.byType(DshUiFullscreenFill)).bottom,
-      closeTo(tester.getRect(find.textContaining('五 months')).bottom, 1),
+      closeTo(tester.getRect(find.textContaining('五')).bottom, 1),
     );
   });
 

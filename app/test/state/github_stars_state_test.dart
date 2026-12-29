@@ -20,31 +20,29 @@ Future<List<String>> _refresh(ProviderContainer container, http.Response Functio
 }
 
 void main() {
-  test('the share host answers, and GitHub is not asked', () async {
+  test('GitHub answers directly', () async {
     final container = ProviderContainer();
     addTearDown(container.dispose);
-    final asked = await _refresh(container, (_) => http.Response(jsonEncode({'stars': 41460}), 200));
+    final asked = await _refresh(container, (_) => http.Response(jsonEncode({'stargazers_count': 41460}), 200));
     expect(container.read(githubStarsProvider), 41460);
-    expect(asked, ['go.chimneys.ai']);
+    expect(asked, ['api.github.com']);
   });
 
-  test('with the share host turned away by GitHub, the phone asks GitHub itself', () async {
+  test('a GitHub failure leaves the count empty', () async {
     final container = ProviderContainer();
     addTearDown(container.dispose);
     final asked = await _refresh(
       container,
-      (url) => url.host == 'api.github.com'
-          ? http.Response(jsonEncode({'stargazers_count': 41461}), 200)
-          : http.Response(jsonEncode({'error': 'unavailable'}), 503),
+      (_) => http.Response(jsonEncode({'error': 'unavailable'}), 503),
     );
-    expect(container.read(githubStarsProvider), 41461);
-    expect(asked, ['go.chimneys.ai', 'api.github.com']);
+    expect(container.read(githubStarsProvider), isNull);
+    expect(asked, ['api.github.com']);
   });
 
   test('asks at most once in ten minutes, answered or not', () async {
     final container = ProviderContainer();
     addTearDown(container.dispose);
-    expect(await _refresh(container, (_) => http.Response('', 503)), hasLength(2));
+    expect(await _refresh(container, (_) => http.Response('', 503)), hasLength(1));
     expect(container.read(githubStarsProvider), isNull);
     expect(await _refresh(container, (_) => http.Response(jsonEncode({'stars': 1}), 200)), isEmpty);
   });

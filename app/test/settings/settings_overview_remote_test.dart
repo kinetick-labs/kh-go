@@ -59,10 +59,10 @@ void main() {
   testWidgets('no runtime, remote host: the card is the host', (tester) async {
     await _pump(tester, _overrides());
     expect(find.text('实验室服务器'), findsOneWidget);
-    expect(find.text('远程主机 · connected'), findsOneWidget);
+    expect(find.text('Remote host · Connected'), findsOneWidget);
     expect(find.text('Sign in to DeepSeek'), findsNothing);
     expect(find.text('Or add an API key'), findsNothing);
-    expect(find.bySemanticsLabel('Remote host: 实验室服务器, 已连接'), findsOneWidget);
+    expect(find.bySemanticsLabel('Remote host: 实验室服务器, Connected'), findsOneWidget);
     // The engine line stays: it is where the runtime gets installed.
     expect(find.text('Local engine · Not installed'), findsOneWidget);
 

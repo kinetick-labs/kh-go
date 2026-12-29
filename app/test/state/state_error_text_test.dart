@@ -1,4 +1,5 @@
 import 'package:kh_app/state/artifact_files.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/state/engine_settings_state.dart';
 import 'package:kh_app/state/plugins_state.dart';
 import 'package:kh_app/state/providers_state.dart';
@@ -31,10 +32,10 @@ void main() {
   }
   test('offline copy is consistent', () {
     const error = DshTransportException('private timeout');
-    expect(describeProviderError(error), '没能连上引擎');
-    expect(describeSettingsError(error), '没能连上引擎');
-    expect(describePluginError(error).message, '没能连上引擎');
-    expect(sessionExportErrorText(error), '没能连上引擎');
-    expect(artifactErrorText(error), '没能连上引擎');
+    expect(describeProviderError(error), appL10n.commonEngineUnreachable);
+    expect(describeSettingsError(error), appL10n.commonEngineUnreachable);
+    expect(describePluginError(error).message, appL10n.commonEngineUnreachable);
+    expect(sessionExportErrorText(error), appL10n.commonEngineUnreachable);
+    expect(artifactErrorText(error), appL10n.commonEngineUnreachable);
   });
 }

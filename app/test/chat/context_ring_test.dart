@@ -39,7 +39,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.getRect(find.byType(TextField)), field);
     expect(tester.getSize(find.byType(ContextRing)), const Size(36, 36));
-    expect(tester.getSemantics(find.bySemanticsLabel(RegExp('^添加图片或文件'))).value, 'Context 34% used');
+    expect(tester.getSemantics(find.bySemanticsLabel(RegExp('^Add image or file'))).value, 'Context 34% used');
     semantics.dispose();
   });
 

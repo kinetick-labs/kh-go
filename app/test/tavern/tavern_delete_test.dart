@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/ui/tavern/tavern_chat_page.dart';
@@ -28,7 +29,7 @@ Future<void> _openAfterOneExchange(WidgetTester tester) async {
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: TavernChatPage(chatId: chat),
       ),
     ),
@@ -79,7 +80,7 @@ void main() {
     expect(find.byType(AlertDialog), findsNothing);
     expect(find.textContaining('外面怎么了', findRichText: true), findsNothing);
     expect(find.textContaining('地下室', findRichText: true), findsNothing);
-    expect(find.text('删掉了 2 条'), findsOneWidget);
+    expect(find.text('Deleted 2 messages'), findsOneWidget);
 
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
@@ -90,7 +91,7 @@ void main() {
   testWidgets('the last message alone is one; once 撤销 has gone, so has it', (tester) async {
     await _openAfterOneExchange(tester);
     await _deleteFrom(tester, '地下室');
-    expect(find.text('删掉了 1 条'), findsOneWidget);
+    expect(find.text('Deleted 1 message'), findsOneWidget);
     await tester.pump(tavernUndoWindow + const Duration(seconds: 1));
     await tester.pumpAndSettle();
     expect(find.text('Undo'), findsNothing);
@@ -105,7 +106,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tavern-menu-deleteOne')));
     await tester.pumpAndSettle();
     expect(find.text('Delete just this message?'), findsOneWidget);
-    expect(find.textContaining('不能撤销'), findsOneWidget);
+    expect(find.textContaining('This can\'t be undone'), findsOneWidget);
     await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
     await tester.pumpAndSettle();
     expect(find.textContaining('外面怎么了', findRichText: true), findsWidgets); // kept
@@ -130,8 +131,8 @@ void main() {
     // From your first line: five exchanges, ten messages.
     await _bringBack(tester, '外面怎么了');
     await _deleteFrom(tester, '外面怎么了');
-    expect(find.text('删除这 10 条消息？'), findsOneWidget);
-    expect(find.textContaining('几秒内可以撤销'), findsOneWidget);
+    expect(find.text('Delete these 10 messages?'), findsOneWidget);
+    expect(find.textContaining('You can undo for a few seconds after'), findsOneWidget);
     await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
     await tester.pumpAndSettle();
     expect(find.textContaining('外面怎么了', findRichText: true), findsWidgets); // kept
@@ -141,6 +142,6 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Delete'));
     await tester.pumpAndSettle();
     expect(find.textContaining('外面怎么了', findRichText: true), findsNothing);
-    expect(find.text('删掉了 10 条'), findsOneWidget);
+    expect(find.text('Deleted 10 messages'), findsOneWidget);
   });
 }

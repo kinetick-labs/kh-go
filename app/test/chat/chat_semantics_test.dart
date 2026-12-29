@@ -54,8 +54,8 @@ void main() {
   tearDown(() => AppLocale.use(AppLocale.en));
 
   for (final (locale, text) in [
-    (AppLocale.en, '早上好\n请帮我看看'),
     (AppLocale.en, 'Good morning\nPlease help me'),
+    (AppLocale.ja, 'おはようございます\nお願いします'),
   ]) {
     testWidgets('$locale: user message semantics have no speaker prefix', (tester) async {
       AppLocale.use(locale);
@@ -93,10 +93,10 @@ void main() {
       );
       await pumpFrames(tester);
 
-      final message = tester.getSemantics(find.bySemanticsLabel('Good morning'));
-      expect(message.getSemanticsData().label, 'Good morning');
+      final message = tester.getSemantics(find.bySemanticsLabel('早上好'));
+      expect(message.getSemanticsData().label, '早上好');
       expect(message.getSemanticsData().hasAction(SemanticsAction.longPress), isTrue);
-      final image = tester.getSemantics(find.bySemanticsLabel('Images'));
+      final image = tester.getSemantics(find.bySemanticsLabel('Image'));
       expect(image.id, isNot(message.id));
       expect(image.flagsCollection.isImage, isTrue);
       expect(image.flagsCollection.isButton, isTrue);
@@ -176,7 +176,7 @@ void main() {
     final user = tester.getSemantics(find.bySemanticsLabel('我的问题'));
     expect(user.getSemanticsData().label, '我的问题');
     expect(user.flagsCollection.isHeader, isTrue);
-    final heading = tester.getSemantics(find.bySemanticsLabel('Steps'));
+    final heading = tester.getSemantics(find.bySemanticsLabel('步骤'));
     expect(heading.flagsCollection.isHeader, isTrue);
     final root = find.descendant(
       of: find.byType(AssistantMessage),

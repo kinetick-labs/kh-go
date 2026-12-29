@@ -83,12 +83,12 @@ void main() {
 
     test('ages read like the official menu', () {
       final now = DateTime(2026, 10, 24, 12);
-      expect(mentionAge(now.subtract(const Duration(seconds: 20)), now), '刚刚');
-      expect(mentionAge(now.subtract(const Duration(minutes: 5)), now), '5分钟');
-      expect(mentionAge(now.subtract(const Duration(hours: 3)), now), '3小时');
-      expect(mentionAge(now.subtract(const Duration(days: 2)), now), '2天');
-      expect(mentionAge(now.subtract(const Duration(days: 70)), now), '2个月');
-      expect(mentionAge(now.subtract(const Duration(days: 800)), now), '2年');
+      expect(mentionAge(now.subtract(const Duration(seconds: 20)), now), 'Just now');
+      expect(mentionAge(now.subtract(const Duration(minutes: 5)), now), '5 min');
+      expect(mentionAge(now.subtract(const Duration(hours: 3)), now), '3 h');
+      expect(mentionAge(now.subtract(const Duration(days: 2)), now), '2 days');
+      expect(mentionAge(now.subtract(const Duration(days: 70)), now), '2 months');
+      expect(mentionAge(now.subtract(const Duration(days: 800)), now), '2 years');
     });
   });
 

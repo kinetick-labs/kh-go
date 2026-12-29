@@ -114,7 +114,7 @@ void main() {
         final pill = _rect(tester, 'chat-title-pill');
         final menu = _rect(tester, 'chat-menu');
         final fresh = _rect(tester, 'chat-new-chat');
-        final status = tester.getRect(find.text('Disconnected'));
+        final status = tester.getRect(find.text('连接已断开'));
         expect(pill.top - bar.top, closeTo(bar.bottom - pill.bottom, 0.1));
         expect(menu.size, const Size.square(44));
         expect(fresh.size, menu.size);
@@ -239,7 +239,7 @@ void main() {
     testWidgets('a short title leaves the chip whole, depth included', (tester) async {
       await _pump(tester, width: 360, scale: 1, title: '新对话', status: '本机');
       final words = _chipWords(tester)!;
-      expect(words.text.toPlainText(), 'V4 Pro · 高');
+      expect(words.text.toPlainText(), 'V4 Pro · High');
       expect(words.didExceedMaxLines, isFalse);
       expect(_paragraph(tester, '新对话').didExceedMaxLines, isFalse);
     });
@@ -250,7 +250,7 @@ void main() {
       expect(find.text('V4 Pro · High'), findsNothing);
       expect(find.text('V4 Pro'), findsOneWidget);
       expect(
-        tester.getSemantics(find.bySemanticsLabel('Model: V4 Pro，思考深度高')),
+        tester.getSemantics(find.bySemanticsLabel('Model: V4 Pro, Thinking effort High')),
         isSemantics(isButton: true, hasTapAction: true),
       );
       semantics.dispose();

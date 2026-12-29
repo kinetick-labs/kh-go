@@ -286,7 +286,7 @@ void main() {
                 child: TextButton(
                   onPressed: () =>
                       showImageActions(context, image: MemoryImage(_png), load: () async => _png, name: 'chart.png'),
-                  child: const Text('长按'),
+                  child: const Text('Long-press'),
                 ),
               ),
             ),

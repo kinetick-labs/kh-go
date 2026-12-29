@@ -163,6 +163,6 @@ void main() {
     expect(client.answered, isEmpty);
     expect(state().autoAnswered, isEmpty);
     expect(state().approvals.single.eventId, 'e');
-    expect(state().error, '自动允许失败');
+    expect(state().error, 'Couldn’t allow automatically');
   });
 }

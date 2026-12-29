@@ -237,7 +237,7 @@ void main() {
       if (!staysInEditor) {
         expect(find.byType(saved ? PhoneSkillDetailPage : PhoneSkillsPage), findsOneWidget);
       }
-      final notice = fails ? '这项技能在你改的时候变了，这次修改没有覆盖它。回去重新看看。' :
+      final notice = fails ? 'The skill changed meanwhile, so this edit didn\'t overwrite it. Go back and look again.' :
           saved ? 'Saved' : 'Accepted “微信发语音”; it\'s on trial';
       expect(find.text(notice), timing == 'current' ? findsOneWidget : findsNothing);
       expect(changes, hasLength(1));
@@ -717,7 +717,7 @@ void main() {
       inChat.value = false;
       await tester.pumpAndSettle();
       expect(banner.mounted, isFalse);
-      await tester.tap(find.text('Reset'));
+      await tester.tap(find.text('Turn on'));
       await settlePhone(tester);
       if (disposeScope) {
         expect(native.callsOf('skills.setEnabled'), isEmpty);

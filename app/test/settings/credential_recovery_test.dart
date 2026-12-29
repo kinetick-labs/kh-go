@@ -2,7 +2,7 @@
 // was read from the vault doesn't come back; Android never sees any of it.
 
 import 'package:kh_app/l10n/l10n.dart';
-import 'package:kh_app/remote/relay/dsh_remote_backend.dart';
+import 'package:kh_app/remote/relay/kh_remote_backend.dart';
 import 'package:kh_app/remote/secret_store.dart';
 import 'package:kh_app/secrets/secure_storage.dart';
 import 'package:kh_app/state/android_features.dart';
@@ -14,7 +14,7 @@ import 'package:kh_app/ui/onboarding/api_key_page.dart';
 import 'package:kh_app/ui/remote/ssh_host_form.dart';
 import 'package:kh_app/ui/settings/privacy_page.dart';
 import 'package:kh_app/ui/theme/theme.dart';
-import 'package:kh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

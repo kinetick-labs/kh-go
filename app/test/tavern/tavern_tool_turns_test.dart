@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:kh_app/tavern/deferred_tavern.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
 import 'package:kh_app/tavern/tavern_settings.dart';
@@ -198,7 +199,7 @@ Future<_Tools> _open(WidgetTester tester, [void Function(_Tools)? setUp, Map<Str
         theme: withTestFonts(buildLightTheme()),
         locale: const Locale('en'),
         supportedLocales: const [Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: TavernChatPage(chatId: tavern.chat),
       ),
     ),
@@ -213,7 +214,7 @@ void main() {
   testWidgets("a reply shows the dice its turn rolled and what it would remember", (tester) async {
     final tavern = await _open(tester);
     final tools = 'tavern-tools-${tavern.reply}';
-    expect(_in(tools, find.text('开锁：🎲 2d6+1 掷出 9 (3 + 5 + 1) · target 8, passed')), findsOneWidget);
+    expect(_in(tools, find.text('开锁：🎲 2d6+1 rolled 9 (3 + 5 + 1) · target 8, passed')), findsOneWidget);
     // Not settled: said so, no number made up.
     expect(_in(tools, find.text('🎲 1d20: result not confirmed yet')), findsOneWidget);
     expect(_in(tools, find.text('Wants to remember: "她怕打雷"')), findsOneWidget);
@@ -270,12 +271,12 @@ void main() {
     });
     await tester.tap(find.byKey(const ValueKey('tavern-tool-memory-accept-p1')));
     await tester.pumpAndSettle();
-    expect(find.text('Not remembered: 对话已经变了'), findsOneWidget);
+    expect(find.text('Not remembered: the chat has changed'), findsOneWidget);
   });
 
   testWidgets('one that cannot be decided now offers no buttons and says why', (tester) async {
     await _open(tester, (t) => t.eligible = false);
-    expect(find.text('Can\'t be decided now: 不在现在这条线上'), findsOneWidget);
+    expect(find.text('Can\'t be decided now: not on the current branch'), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-tool-memory-accept-p1')), findsNothing);
   });
 
@@ -321,8 +322,8 @@ void main() {
       const {},
     );
     for (final (p, text) in [
-      (proposal('accepted', ref: {'origin': 'policy_auto', 'decisionId': 'a'}), '已按自动设置记住'),
-      (proposal('inactive_terminal'), '这一回合没有正常写完，没有记'),
+      (proposal('accepted', ref: {'origin': 'policy_auto', 'decisionId': 'a'}), 'Remembered by the automatic setting'),
+      (proposal('inactive_terminal'), 'This turn didn\'t finish normally; not remembered'),
     ]) {
       await tester.pumpWidget(
         ProviderScope(
@@ -330,7 +331,7 @@ void main() {
             theme: withTestFonts(buildLightTheme()),
             locale: const Locale('en'),
             supportedLocales: const [Locale('en')],
-            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
             home: Scaffold(
               body: TavernToolStrip(view: view(p), onDecide: (_, _) {}, onRetry: (_) {}),
             ),

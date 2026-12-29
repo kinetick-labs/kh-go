@@ -57,7 +57,7 @@ void main() {
     final native = FakePhoneNative(status: {...privilegedStatus(), 'statusRevision': 1});
     await pumpPhone(tester, const PhoneDndPage(), native: native);
     await open(tester, 'Root');
-    await tester.tap(find.text('用 Root 开启'));
+    await tester.tap(find.text('Turn on with Root'));
     await tester.pumpAndSettle();
     expect(find.byType(RiskNoticeSheet), findsOneWidget);
     native.onStatus = () async => throw PlatformException(code: 'offline');
@@ -183,7 +183,7 @@ void main() {
     await open(tester, 'Shizuku');
     expect(find.text('Shizuku is running and authorized. Connect the background screen next.'), findsOneWidget);
     expect(acting(h.native!), isEmpty);
-    await tester.tap(find.text('用 Shizuku 开启'));
+    await tester.tap(find.text('Turn on with Shizuku'));
     await tester.pumpAndSettle();
     expect(h.native!.callsOf('setBackgroundMode').single.arguments, {'mode': 'shizuku'});
     expect(find.text('Using Shizuku'), findsOneWidget);
@@ -202,7 +202,7 @@ void main() {
     await settlePhone(tester);
     await leaveAndResume(tester);
     await open(tester, 'Root');
-    expect(find.textContaining('仅在你主动选定后才会首次执行 root 命令'), findsOneWidget);
+    expect(find.textContaining('Runs its first root command only after you pick it'), findsOneWidget);
     expect(acting(h.native!), isEmpty);
   });
 
@@ -211,15 +211,15 @@ void main() {
     await open(tester, 'Root');
 
     // Closing the notice picks nothing.
-    await tester.tap(find.text('用 Root 开启'));
+    await tester.tap(find.text('Turn on with Root'));
     await tester.pumpAndSettle();
     expect(find.byType(RiskNoticeSheet), findsOneWidget);
-    expect(find.textContaining('Magisk、KernelSU 或 APatch 将弹出授权'), findsOneWidget);
+    expect(find.textContaining('Magisk, KernelSU, or APatch will prompt you'), findsOneWidget);
     await tester.tap(find.descendant(of: find.byType(SheetHeader), matching: find.byType(SheetIconButton)));
     await tester.pumpAndSettle();
     expect(acting(h.native!), isEmpty);
 
-    await tester.tap(find.text('用 Root 开启'));
+    await tester.tap(find.text('Turn on with Root'));
     await tester.pumpAndSettle();
     expect(acting(h.native!), isEmpty);
     await tester.tap(find.byKey(const ValueKey('risk-confirm')));
@@ -293,7 +293,7 @@ void main() {
 
     await open(tester, 'Shizuku');
     expect(find.text('On this phone the Shizuku interface comes from Sui. Use Sui instead.'), findsOneWidget);
-    expect(find.text('用 Shizuku 开启'), findsNothing);
+    expect(find.text('Turn on with Shizuku'), findsNothing);
 
     await open(tester, 'Sui');
     expect(find.text('Sui interface available'), findsNothing);
@@ -309,7 +309,7 @@ void main() {
     expect(find.text('Root'), findsNothing);
     expect(find.text('Sui'), findsNothing);
     await open(tester, 'Sui');
-    expect(find.textContaining('未检测到 Sui'), findsOneWidget);
+    expect(find.textContaining('Sui not detected'), findsOneWidget);
     expect(find.text('Allow KH Go'), findsNothing);
     await open(tester, 'Shizuku');
     expect(find.text('Open Shizuku website'), findsOneWidget);
@@ -328,7 +328,7 @@ void main() {
     expect(find.text('Sui'), findsNothing);
     expect(find.text('Root'), findsNothing);
     await open(tester, 'Shizuku');
-    await tester.tap(find.text('用 Shizuku 开启'));
+    await tester.tap(find.text('Turn on with Shizuku'));
     await tester.pumpAndSettle();
     // The same wire as before: the old method with an old mode.
     expect(h.native!.callsOf('setBackgroundMode').single.arguments, {'mode': 'shizuku'});
@@ -353,8 +353,8 @@ void main() {
       ),
     );
     await open(tester, 'Sui');
-    expect(find.text('改用 Sui'), findsOneWidget);
-    expect(button(tester, '改用 Sui').onPressed, isNotNull);
+    expect(find.text('Switch to Sui'), findsOneWidget);
+    expect(button(tester, 'Switch to Sui').onPressed, isNotNull);
   });
 
   testWidgets('保持 is off by default and only its switch writes it, for the channel in use', (tester) async {
@@ -362,10 +362,10 @@ void main() {
       status: privilegedStatus(mode: 'root', ready: true, root: {'checked': true, 'connected': true}),
     );
     await pumpPhone(tester, const PhoneDndPage(), native: native);
-    expect(find.text('保持 root 通道'), findsNothing);
+    expect(find.text('Keep root channel'), findsNothing);
     await openPhoneFold(tester, 'phone-dnd-options');
-    final keep = find.widgetWithText(ListPageRow, '保持 root 通道');
-    expect(find.descendant(of: keep, matching: find.textContaining('给不给仍由管理器决定')), findsOneWidget);
+    final keep = find.widgetWithText(ListPageRow, 'Keep root channel');
+    expect(find.descendant(of: keep, matching: find.textContaining('The manager still decides')), findsOneWidget);
     expect(tester.widget<Switch>(find.descendant(of: keep, matching: find.byType(Switch))).value, isFalse);
     expect(native.callsOf('setBackgroundKeep'), isEmpty);
 
@@ -391,17 +391,17 @@ void main() {
     );
     expect(find.widgetWithText(PhoneNote, 'Waiting for Wi‑Fi'), findsOneWidget);
     await openPhoneFold(tester, 'phone-dnd-options');
-    final keep = find.widgetWithText(ListPageRow, '保持自连 ADB 通道');
+    final keep = find.widgetWithText(ListPageRow, 'Keep Direct ADB channel');
     expect(tester.widget<Switch>(find.descendant(of: keep, matching: find.byType(Switch))).value, isTrue);
   });
 
   test('the main page line follows the channel actually in use', () {
     PhoneBackgroundStatus bg(Map<String, Object?> status) => PhoneStatus.fromMap(status).background;
-    expect(dndSummary(bg(privilegedStatus(mode: 'sui', ready: true, provider: 'sui'))), 'Sui · 可以用了');
+    expect(dndSummary(bg(privilegedStatus(mode: 'sui', ready: true, provider: 'sui'))), 'Sui · Ready');
     expect(
       dndSummary(bg(privilegedStatus(mode: 'root', reason: 'root 未能启动，请检查 root 管理器与授权'))),
       'Root · root 未能启动，请检查 root 管理器与授权',
     );
-    expect(dndSummary(bg(privilegedStatus())), '在看不见的屏幕上操作');
+    expect(dndSummary(bg(privilegedStatus())), 'Works on a hidden screen');
   });
 }

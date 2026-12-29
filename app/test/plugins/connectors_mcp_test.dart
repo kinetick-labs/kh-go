@@ -297,8 +297,8 @@ void main() {
       return null;
     };
     await show(tester);
-    expect(find.text('已连接 · 2 个工具 · mcp.example.com'), findsOneWidget);
-    expect(find.text('Closed · Unrecognized entry; edit it on the host'), findsOneWidget);
+    expect(find.text('Connected · 2 tools · mcp.example.com'), findsOneWidget);
+    expect(find.text('Off · Unrecognized entry; edit it on the host'), findsOneWidget);
     // A connector's server has no row of its own: status and the menu only.
     expect(find.text('feishu'), findsOneWidget);
     expect(find.byType(Switch), findsNWidgets(2));
@@ -337,7 +337,7 @@ void main() {
     await tester.tap(find.text('docs'));
     await pumpFrames(tester);
     await tapShown(tester, find.text('Delete server'));
-    expect(find.text('Remove “docs”?'), findsOneWidget);
+    expect(find.text('Delete “docs”?'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await pumpFrames(tester);
     expect(host.argsOf('connectors/removeServer').single, {'id': 'mcp-server-docs', 'revision': 'r1'});
@@ -457,10 +457,10 @@ void main() {
     await tapShown(tester, find.descendant(of: feishu, matching: find.text('Feishu')));
     final account = find.byKey(const ValueKey('account-@kinetick-labs/kh-feishu'));
     expect(account, findsOneWidget);
-    expect(find.descendant(of: account, matching: find.text(' CLI 共用 in 与终端')), findsOneWidget);
+    expect(find.descendant(of: account, matching: find.text('Shared with the CLI')), findsOneWidget);
     // Already on its page: no 打开.
-    expect(find.descendant(of: account, matching: find.text('Open 插件页')), findsNothing);
-    await tapShown(tester, find.descendant(of: account, matching: find.text('连接账号')));
+    expect(find.descendant(of: account, matching: find.text('Open plugin page')), findsNothing);
+    await tapShown(tester, find.descendant(of: account, matching: find.text('Connect')));
     expect(host.argsOf('connectorAccounts/start').single, {'key': '@kinetick-labs/kh-feishu', 'operation': 'connect'});
     await close(tester);
   });
@@ -477,7 +477,7 @@ void main() {
     await tester.scrollUntilVisible(dingtalk, 200);
     await tapShown(tester, find.descendant(of: dingtalk, matching: find.text('Install')));
     await pumpFrames(tester, 6);
-    expect(find.text('连接你的账号'), findsOneWidget);
+    expect(find.text('Connect'), findsWidgets);
     final launched = <Object?>[];
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       const MethodChannel('plugins.flutter.io/url_launcher'),
@@ -486,7 +486,7 @@ void main() {
         return true;
       },
     );
-    await tester.tap(find.text('去连接'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Connect'));
     await pumpFrames(tester);
     expect(host.argsOf('connectorAccounts/start').single, {'key': 'dingtalk', 'operation': 'connect'});
     // The sign-in page comes after the prompt is gone, with no account on
@@ -521,8 +521,8 @@ void main() {
     host.accounts = [_account('mcp:docs', title: 'docs')];
     await show(tester);
     await tapShown(tester, find.text('docs').first);
-    await tester.scrollUntilVisible(find.text('连接账号'), 200);
-    await tapShown(tester, find.text('连接账号'));
+    await tester.scrollUntilVisible(find.text('Connect'), 200);
+    await tapShown(tester, find.text('Connect'));
     expect(host.argsOf('connectorAccounts/start').single, {'key': 'mcp:docs', 'operation': 'connect'});
     await close(tester);
   });

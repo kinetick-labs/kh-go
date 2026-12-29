@@ -124,7 +124,7 @@ void main() {
   test('event routes to its host client and acknowledges allowOnce', () async {
     await announce();
     expect(channel.shown.single.canApprove, isTrue);
-    expect(channel.shown.single.text, '运行：echo ready');
+    expect(channel.shown.single.text, 'Run: echo ready');
     channel.actionController.add(action());
     await settle();
     expect(localClient.replies, isEmpty);
@@ -191,15 +191,15 @@ void main() {
     expect(approvalPreview(request, const ToolCallPart(id: 'another', name: 'bash', arguments: '{}')), isNull);
     expect(approvalPreview(request, const ToolCallPart(id: 'call-1', name: 'bash', arguments: 'invalid')), isNull);
     for (final (tool, field, verb) in [
-      ('write', 'file_path', '写入'),
-      ('edit', 'path', '修改'),
-      ('web_fetch', 'url', '打开'),
+      ('write', 'file_path', 'Write'),
+      ('edit', 'path', 'Edit'),
+      ('web_fetch', 'url', 'Open'),
     ]) {
       final result = approvalPreview(
         ApprovalRequest(eventId: 'e', sessionId: 's', toolName: tool, callId: 'c'),
         ToolCallPart(id: 'c', name: tool, arguments: '{"$field":"target"}'),
       )!;
-      expect(result.text, '$verb：target');
+      expect(result.text, '$verb: target');
     }
   });
 

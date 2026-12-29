@@ -2,12 +2,14 @@ import 'package:kh_app/plugins/seams/seams.dart';
 import 'package:kh_app/state/connection_state.dart';
 import 'package:kh_app/state/engine_settings_state.dart';
 import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_app/state/locale_state.dart';
 import 'package:kh_app/state/plugins_state.dart';
 import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _Host extends ActiveHostController {
   _Host(this.host);
@@ -90,6 +92,8 @@ Future<void> _pump(
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   const section = PluginSeat(slot: Slots.settingsSection, placement: SeatPlacement.page);
 
   testWidgets('nothing at all without an inventory or a third-party occupant', (tester) async {
@@ -281,6 +285,40 @@ void main() {
       expect(inventory.routeGuard, isTrue);
       expect(inventory.needsProbe, isFalse);
       expect(inventory.occupantsFor(Slots.settingsSection).single.label, '桌宠');
+    });
+
+    test('occupancy labels follow the active app language', () async {
+      SharedPreferences.setMockInitialValues({});
+      final client = DshClient(DshConnection(Uri.parse('http://127.0.0.1:9')));
+      addTearDown(client.close);
+      final bridge = BridgeInventory.fromJson({
+        'bootRev': 'g1',
+        'routeGuard': true,
+        'slots': {
+          Slots.settingsSection: [
+            {
+              'package': 'dsh-pet',
+              'cell': 'pet',
+              'label': {'en': 'Desktop pet', 'ja': 'デスクトップペット', 'zh': '桌宠'},
+            },
+          ],
+        },
+      });
+      final c = container(client: client, installed: bundles, bridge: bridge);
+      c.listen(seatInventoryProvider, (_, _) {});
+      await c.read(installedPluginsProvider.future);
+      await c.read(webBootProvider.future);
+      await c.read(bridgeInventoryProvider.future);
+      await c.read(engineSettingsProvider.future);
+      await c.read(appLanguageProvider.notifier).set(AppLanguage.en);
+      String? label() => c.read(seatInventoryProvider)!.occupantsFor(Slots.settingsSection).single.label;
+      expect(label(), 'Desktop pet');
+
+      await c.read(appLanguageProvider.notifier).set(AppLanguage.ja);
+      expect(label(), 'デスクトップペット');
+
+      await c.read(appLanguageProvider.notifier).set(AppLanguage.en);
+      expect(label(), 'Desktop pet');
     });
   });
 }

@@ -32,7 +32,7 @@ print('不读');
 - 第二条 `inline` 也读
 ''';
       final text = speakable(reply);
-      expect(text, contains('Result'));
+      expect(text, contains('结果'));
       expect(text, contains('先看重点：文档 写得很清楚。'));
       expect(text, contains('第一条'));
       expect(text, contains('第二条 inline 也读'));

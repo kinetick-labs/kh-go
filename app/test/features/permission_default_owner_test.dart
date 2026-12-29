@@ -107,10 +107,10 @@ void main() {
         await tester.pumpAndSettle();
         expect(container.read(settingsProvider).autoApproveCommands, restoreLocal);
         if (restoreLocal) {
-          expect(find.text('New chats: 完全权限'), findsOneWidget);
+          expect(find.text('New chats: Full access'), findsOneWidget);
           await tester.tap(find.text('Use for new chats'));
           await tester.pumpAndSettle();
-          expect(find.text('New chats: 工作区内修改'), findsOneWidget);
+          expect(find.text('New chats: Workspace write'), findsOneWidget);
           expect(find.text('Use for new chats'), findsNothing);
           expect(container.read(settingsProvider).autoApproveCommands, isFalse);
           expect(localCarrier.argsOf('settings/mutate'), hasLength(1));
@@ -147,7 +147,7 @@ void main() {
         expect(remoteCarrier.argsOf('settings/mutate').length, scenario == 'same remote' ? 1 : 0);
         expect(localCarrier.argsOf('settings/mutate'), isEmpty);
         if (surface == 'session' && scenario == 'same local') {
-          expect(find.text('New chats: 完全权限'), findsOneWidget);
+          expect(find.text('New chats: Full access'), findsOneWidget);
           expect(find.text('Use for new chats'), findsNothing);
         }
         expect(tester.takeException(), isNull);

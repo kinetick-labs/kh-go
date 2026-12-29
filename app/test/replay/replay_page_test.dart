@@ -232,9 +232,9 @@ void main() {
     expect(file.isImage, isFalse);
     final md = utf8.decode(file.bytes);
     expect(md, startsWith('# 修复登录重复提交'));
-    expect(md, contains('## 用户'));
+    expect(md, contains('## User'));
     expect(md, contains('登录按钮连点会重复提交'));
-    expect(md, contains('- 运行 `flutter test test/auth`'));
+    expect(md, contains('- Run `flutter test test/auth`'));
     expect(md, isNot(contains('用户说登录会重复提交')));
   });
 
@@ -306,7 +306,7 @@ void main() {
         ToolEntry(
           t: 500,
           name: 'bash',
-          verb: '运行',
+          verb: 'Run',
           summary: 'sleep 100',
           args: {'command': 'sleep 100'},
           status: ToolOutcome.cancelled,
@@ -323,7 +323,7 @@ void main() {
   test('markdown for 接着聊 keeps the work as one line a call', () {
     final md = conversationMarkdown(richConversation());
     expect(md.split('\n').where((l) => l.startsWith('- ')).length, 4);
-    expect(md, contains(' (附件：1 张图片)'));
+    expect(md, contains('(Attachments: 1 image)'));
     expect(ToolStatus.values, isNotEmpty);
   });
 }

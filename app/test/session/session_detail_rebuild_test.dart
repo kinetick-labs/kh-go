@@ -94,7 +94,7 @@ void main() {
       ChatState(loading: false, items: [write('old.txt', ToolStatus.running)]),
     );
     String fileCount() =>
-        tester.widget<HeroStat>(find.byWidgetPredicate((widget) => widget is HeroStat && widget.label == '改动文件')).value;
+        tester.widget<HeroStat>(find.byWidgetPredicate((widget) => widget is HeroStat && widget.label == 'Files changed')).value;
     expect(fileCount(), '0');
     expect(find.text('old.txt'), findsNothing);
 

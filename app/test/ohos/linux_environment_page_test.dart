@@ -158,7 +158,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(runtime.calls, ['getStatus', 'setProxy(inherit)', 'setEnabled(true)']);
-    expect(find.text('Active'), findsOneWidget);
+    expect(find.text('On'), findsOneWidget);
     expect((await SharedPreferences.getInstance()).getBool(OhosLinuxController.wantedKey), isTrue);
   });
 
@@ -178,7 +178,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
     expect(find.text('Downloading the base system'), findsNothing);
-    expect(find.text('Active'), findsOneWidget);
+    expect(find.text('On'), findsOneWidget);
     expect(runtime.calls.where((call) => call == 'getStatus').length, 2);
   });
 
@@ -267,8 +267,8 @@ void main() {
       await _pump(tester, runtime, _Secrets());
       await tapRow(tester);
       expect(find.text('Reinstall Linux?'), findsOneWidget);
-      expect(find.textContaining('账号登录态 (如 gh)'), findsOneWidget);
-      expect(find.textContaining('对话工作区文件不受影响'), findsOneWidget);
+      expect(find.textContaining('signed-in accounts (like gh)'), findsOneWidget);
+      expect(find.textContaining('Chat workspace files stay safe'), findsOneWidget);
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect(find.text('Reinstall Linux?'), findsNothing);
@@ -290,16 +290,16 @@ void main() {
         }),
       );
       await _pump(tester, runtime, _Secrets());
-      expect(find.textContaining('旧的 Linux 数据已不兼容'), findsOneWidget);
+      expect(find.textContaining('Existing Linux data is no longer compatible'), findsOneWidget);
       expect(find.textContaining('ERR_OHOS_LINUX_ASSET_GENERATION'), findsOneWidget);
-      expect(find.textContaining('重新打开 App 才能再次开启'), findsNothing);
+      expect(find.textContaining('Linux has stopped. Reopen the app to turn it on again.'), findsNothing);
 
       await tapRow(tester);
       await tester.tap(find.byKey(const ValueKey('linux-reinstall-confirm')));
       await tester.pumpAndSettle();
 
       expect(runtime.calls, ['getStatus', 'discardRetained', 'getStatus']);
-      expect(find.textContaining('旧的 Linux 数据已不兼容'), findsNothing);
+      expect(find.textContaining('Existing Linux data is no longer compatible'), findsNothing);
       expect(find.text('Off'), findsOneWidget);
       // The wish stays as it was, and nothing switched Linux on.
       expect((await SharedPreferences.getInstance()).getBool(OhosLinuxController.wantedKey), isTrue);
@@ -312,7 +312,10 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('linux-reinstall-confirm')));
       await tester.pumpAndSettle();
       expect(runtime.calls, ['getStatus', 'discardRetained']);
-      expect(find.textContaining('请彻底退出并重开 App，再点 “重新安装 Linux”'), findsOneWidget);
+      expect(
+        find.textContaining('Quit and reopen the app, then tap “Reinstall Linux”.'),
+        findsOneWidget,
+      );
 
       runtime.discardError = PlatformException(code: 'EIO');
       await tapRow(tester);
@@ -326,7 +329,10 @@ void main() {
         _snapshot({'ownerRetained': true, 'nativeMemoryRelease': 'process-exit', 'guestOpened': true}),
       );
       await _pump(tester, runtime, _Secrets());
-      expect(find.textContaining('请完全退出并重开 App 后再重装'), findsOneWidget);
+      expect(
+        find.textContaining('Quit and reopen the app to reinstall'),
+        findsOneWidget,
+      );
       await tapRow(tester);
       expect(find.text('Reinstall Linux?'), findsNothing);
       expect(runtime.calls, ['getStatus']);

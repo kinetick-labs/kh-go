@@ -109,7 +109,10 @@ void main() {
     await _pump(tester, prompt: prompt);
     await tester.longPress(find.textContaining('第一行'));
     await pumpFrames(tester);
-    await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('More', skipOffstage: false).last);
+    await pumpFrames(tester);
+    await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More', skipOffstage: false));
     await pumpFrames(tester);
     await tester.tap(find.widgetWithText(SettingsTile, 'Edit and resend'));
     await pumpFrames(tester);

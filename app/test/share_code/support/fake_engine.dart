@@ -4,6 +4,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/share_code/guest_fs.dart';
 import 'package:kh_app/share_code/share_net.dart';
 import 'package:kh_client/kh_client.dart';
@@ -169,7 +170,7 @@ class FakeShareNet implements ShareNet {
 
   @override
   Future<String> createGist({required String token, required String fileName, required String content}) async {
-    if (token != 'good') throw const GistException('GitHub 令牌无效或没有 Gist 权限', unauthorized: true);
+    if (token != 'good') throw GistException(appL10n.pluginsGistTokenInvalid, unauthorized: true);
     created.add((token, fileName, content));
     const id = 'aa5a315d61ae9438b18d';
     gists[id] = content;
@@ -177,7 +178,7 @@ class FakeShareNet implements ShareNet {
   }
 
   @override
-  Future<String> fetchGist(String id) async => gists[id] ?? (throw const GistException('找不到这个 Gist'));
+  Future<String> fetchGist(String id) async => gists[id] ?? (throw GistException(appL10n.pluginsGistNotFound));
 }
 
 /// A throwaway rootfs with DSH home in it.

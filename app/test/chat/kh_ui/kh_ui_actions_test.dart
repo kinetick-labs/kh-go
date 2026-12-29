@@ -176,7 +176,7 @@ void main() {
           },
         ],
       });
-      expect(dshUiCsv(chart), ',第 1 组,第 2 组\na,1,3\nb,2,4.25');
+      expect(dshUiCsv(chart), ',Series 1,Series 2\na,1,3\nb,2,4.25');
     });
 
     test('a table: header and rows, quoted where a comma or quote needs it', () {
@@ -258,7 +258,7 @@ void main() {
       await closeSheet(tester);
 
       await longPressOn(tester, find.byType(DshUiChartView));
-      expect(sheetRows(tester), ['全屏查看', '保存图片', '分享图片', '复制数据', '复制文字']);
+      expect(sheetRows(tester), ['View full screen', 'Save image', 'Share image', 'Copy data', 'Copy text']);
       await closeSheet(tester);
 
       // Three columns or fewer, six rows or fewer: no full screen, as no key.
@@ -288,7 +288,7 @@ void main() {
       expect(find.byType(MenuSheet), findsNothing);
       expect(value(), greaterThan(before));
 
-      await longPressOn(tester, find.text('Total'));
+      await longPressOn(tester, find.text('合计'));
       expect(sheetRows(tester), ['Save image', 'Share image', 'Copy text']);
     });
 

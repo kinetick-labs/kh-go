@@ -152,8 +152,8 @@ void main() {
     await tester.tap(_deleteAction);
     await _settle(tester);
     expect(find.text('Permanently delete “A first”?'), findsOneWidget);
-    expect(find.textContaining('无法撤销'), findsOneWidget);
-    expect(find.textContaining('工作目录、文件、分叉对话、共享附件和云端分享都会保留'), findsOneWidget);
+    expect(find.textContaining('This can’t be undone'), findsOneWidget);
+    expect(find.textContaining('Working folders, files, forks, shared attachments, and cloud shares stay intact'), findsOneWidget);
     await tester.tap(find.descendant(of: _confirmation, matching: find.text('Cancel')));
     await _settle(tester);
     expect(fixture.backend.calls, isEmpty);
@@ -306,8 +306,8 @@ void main() {
         );
     // Not asked yet (no live connection / no ready mux generation) is a
     // "temporarily unavailable", never "this host does not support it".
-    expect(reason(SessionDeletionSupport.unknown), '永久删除暂不可用，请重连或更新主机（未自动归档）。');
-    expect(reason(SessionDeletionSupport.unsupported), '这台主机不支持永久删除，可以先用归档。');
+    expect(reason(SessionDeletionSupport.unknown), 'Permanent deletion is unavailable. Reconnect or update the host (nothing was archived).');
+    expect(reason(SessionDeletionSupport.unsupported), 'Permanent deletion isn’t supported on this host. Use Archive instead.');
     expect(reason(SessionDeletionSupport.supported, ids: const []), isNull);
   });
 
@@ -317,7 +317,7 @@ void main() {
     await _settle(tester);
     await tester.ensureVisible(_deleteAction);
     expect(tester.widget<ListTile>(_deleteAction).onTap, isNull);
-    expect(find.textContaining('请先停掉正在跑的任务'), findsOneWidget);
+    expect(find.textContaining('Stop running work first'), findsOneWidget);
     await tester.tapAt(const Offset(380, 100));
     await _settle(tester);
     fixture.container.read(drawerSelectionProvider.notifier).start('s1');

@@ -259,7 +259,7 @@ void main() {
           ]),
         );
         await pumpFrames(tester);
-        expect(_capsules(tester), ['按钮0', '插件']);
+        expect(_capsules(tester), ['按钮0', 'Plugins']);
         final c = ProviderScope.containerOf(tester.element(find.byType(NativeComposerBar)));
         hidden = true;
         c.invalidate(uiHiddenProvider(UiHideItem.pluginCapsule));
@@ -274,7 +274,7 @@ void main() {
         hidden = false;
         c.invalidate(uiHiddenProvider(UiHideItem.pluginCapsule));
         await pumpFrames(tester);
-        expect(_capsules(tester), ['按钮0', '插件']);
+        expect(_capsules(tester), ['按钮0', 'Plugins']);
       });
     }
 
@@ -291,7 +291,7 @@ void main() {
       final labels = _capsules(tester);
       expect(labels, hasLength(9));
       expect(labels.last, 'Plugins');
-      expect(labels.where((l) => l.startsWith('button')), hasLength(8));
+      expect(labels.where((l) => l.startsWith('按钮')), hasLength(8));
 
       await tester.pumpWidget(_bar(_overrides(_bridge(panels: false, capsules: 1))));
       await pumpFrames(tester);
@@ -310,7 +310,7 @@ void main() {
       usePhoneView(tester);
       await tester.pumpWidget(_bar(_overrides(_bridge(panels: false), web: _web)));
       await pumpFrames(tester);
-      expect(_capsules(tester), ['插件']);
+      expect(_capsules(tester), ['Plugins']);
     });
   });
 
@@ -358,7 +358,7 @@ void main() {
         Slots.main: [seats.occupant(Slots.main, seats.probe, 'k4-panel')],
         Slots.conversationView: [seats.occupant(Slots.conversationView, seats.probe, 'memory', label: '记忆')],
       }, onOtherPages: () => opened = true);
-      expect(find.text('Memories'), findsOneWidget);
+      expect(find.text('记忆'), findsOneWidget);
       expect(otherPages(), findsOneWidget);
       await tester.tap(otherPages());
       expect(opened, isTrue);
@@ -384,7 +384,7 @@ void main() {
       final frames = find.byType(PluginFrame);
       expect(frames, findsNWidgets(2));
       final names = [for (final f in tester.widgetList<PluginFrame>(frames)) f.pluginName];
-      expect(names, ['Usage', 'Photos']);
+      expect(names, ['用量', '相册']);
       final sources = tester.getRect(find.byKey(const ValueKey('chat-plugins-sources')));
       final island = tester.getRect(find.byKey(const ValueKey('chat-plugins-island')));
       final last = tester.getRect(frames.last);

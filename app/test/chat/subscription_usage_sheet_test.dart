@@ -47,8 +47,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(BalanceCard), findsNothing);
-    expect(find.text('Codex · 订阅额度'), findsOneWidget);
-    expect(find.text('5  h'), findsOneWidget);
+    expect(find.text('Codex · Subscription usage'), findsOneWidget);
+    expect(find.text('5 hours'), findsOneWidget);
     expect(find.text('7 days'), findsOneWidget);
     expect(find.text('25% used'), findsOneWidget);
     expect(find.text('75% used'), findsOneWidget);
@@ -107,7 +107,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(BalanceCard), findsOneWidget);
-    expect(find.text('Codex · 订阅额度'), findsNothing);
+    expect(find.text('Codex · Subscription usage'), findsNothing);
     expect(requests, 0);
   });
 
