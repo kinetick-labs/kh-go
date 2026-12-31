@@ -24,7 +24,7 @@ class SecureStore implements SecretStore {
 
 final account = RemoteAccount(
   secrets: SecureStore(),
-  serverUrl: 'https://dsh.r2049.cn',   // default; any self-hosted origin works
+  serverUrl: 'https://self-hosted.example.com', // required; any self-hosted origin works
   deviceName: 'Pixel 9 · DSH App',      // shown in the account's device list
   platform: 'dsh-app-android',
   clientVersion: appVersion,
@@ -59,7 +59,7 @@ await client.close();                                // or account.logout()
 
 | Member | Notes |
 |---|---|
-| `RemoteAccount({required SecretStore secrets, Object? serverUrl, deviceName, platform, clientVersion, ...})` | `serverUrl` defaults to `https://dsh.r2049.cn`. It is normalized to an origin, and plain HTTP is accepted only for loopback or private hosts. Storage is partitioned by origin |
+| `RemoteAccount({required SecretStore secrets, Object? serverUrl, deviceName, platform, clientVersion, ...})` | `serverUrl` is required. It is normalized to an origin, and plain HTTP is accepted only for loopback or private hosts. Storage is partitioned by origin |
 | `RemotePeerConnector? peerConnector` (settable), `onDirectFallback`, `directTimeout = 8 s` | The WebRTC stack for the direct path; `null` (the default) keeps every connection on the Relay exactly as before. Read at each (re)connect. The package has no WebRTC of its own: the app implements `RemotePeerConnection` (flutter_webrtc). `onDirectFallback` reports why a direct attempt fell back |
 | `bool compactHistory` (settable, default `false`) | Captured per new `connectHost` client, then reconfigured on each authenticated reconnect when the Host declares `remote.history.compact.v1`. Changing it never changes an existing client's history mode or live streams; losing compact support on an existing compact client fails with terminal `HISTORY_MODE_CHANGED` rather than mixing cached formats |
 | `Future<RemoteUser?> currentUser()` | Restores stored credentials. Returns `null` when signed out or when the refresh token has expired. `RemoteUser.provider` is the provider the device signed in with (`github`, `zhihu`, `password`, ...), or `null` for credentials stored before it was recorded |

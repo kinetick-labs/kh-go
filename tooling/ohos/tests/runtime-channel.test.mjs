@@ -184,7 +184,7 @@ await fs.writeFile(path.join(temp, 'EntryAbility.mts'),
   `const OhosKeyboardLog = class { attach() {} detach() {} setForeground() {} };\n` +
   `const VoicePlugin = { onForeground() {}, onBackground() {} };\n` +
   `const SpeechPlugin = { onForeground() {}, onBackground() {}, onDestroy() {} };\n` +
-  `const CompanionVoicePlugin = { onForeground() {}, onBackground() {}, onDestroy() {} };\n` +
+  `const SystemVoicePlugin = { onForeground() {}, onBackground() {}, onDestroy() {} };\n` +
   `const StreamingAsrPlugin = { onForeground() {}, onBackground() {} };\n` +
   `const MediaVideoPlugin = { onForeground() {}, onBackground() {}, onDestroy() {} };\n` +
   `const PictureShortcutPlugin = { onForeground() {}, onBackground() {} };\n` +

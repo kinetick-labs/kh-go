@@ -504,15 +504,17 @@ function fakeDsh(root) {
   writeFileSync(join(entry, 'dsh.js'), `#!/usr/bin/env node
 const args = process.argv.slice(2);
 if (args[0] === '--version') { console.log('0.0.0-fake'); process.exit(0); }
+// The hive's plugin, which this one has no use for.
+if (args[1] === '--patch') args.splice(1, 2);
 if (args.join(' ') !== 'web --host 127.0.0.1 --port 0 --no-open') { console.error('unexpected arguments: ' + args.join(' ')); process.exit(2); }
 const server = require('node:http').createServer((request, response) => {
   const url = new URL(request.url, 'http://127.0.0.1');
   if (request.method === 'GET' && url.pathname === '/' && url.searchParams.get('token') === 'fake-token') {
-    response.writeHead(303, { location: './', 'set-cookie': 'dsh-auth-fake=v1.fake; Path=/; HttpOnly; SameSite=Strict' });
+    response.writeHead(303, { location: './', 'set-cookie': 'kh-auth-fake=v1.fake; Path=/; HttpOnly; SameSite=Strict' });
     response.end();
     return;
   }
-  if ((request.headers.cookie || '').includes('dsh-auth-fake=v1.fake')) { response.end('fake dsh'); return; }
+  if ((request.headers.cookie || '').includes('kh-auth-fake=v1.fake')) { response.end('fake dsh'); return; }
   response.statusCode = 401;
   response.end('unauthorized');
 });
@@ -551,6 +553,7 @@ test('dsh: not installed is said so; a found one is started once, reused, tunnel
   const login = await fetch(`http://127.0.0.1:${started.port}/?token=${started.token}`, { redirect: 'manual' });
   assert.equal(login.status, 303);
   const cookie = login.headers.get('set-cookie').split(';')[0];
+  assert.match(cookie, /^kh-auth-fake=/);
 
   const link = await pairing(host), phone = device(undo);
   const { wire } = await phone.dial(link, { pair: link.secret });

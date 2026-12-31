@@ -40,7 +40,7 @@ env:
   TZ: Europe/Paris
   FLUTTER_VERSION: 3.47.7
   NODE_VERSION: 24.22.3
-  KH_TAG: kh-v0.2.3-alpha.5
+  KH_REF: b01626abbc17f32bbf6d26128f081f5fee01f01f
   NDK_VERSION: 28.2.13676358
   # Hosted runners have one job. Bound Gradle so the Flutter release build and
   # the runtime pack stay inside the machine's memory.
@@ -149,7 +149,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: kinetick-labs/kinetick-harness
-          ref: ${{ env.KH_TAG }}
+          ref: ${{ env.KH_REF }}
           path: kinetick-harness
           persist-credentials: false
 

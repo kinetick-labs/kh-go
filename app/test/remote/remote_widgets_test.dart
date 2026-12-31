@@ -250,6 +250,54 @@ void main() {
     await tester.pump();
     expect(c.read(activeHostProvider), HostRef.local);
   });
+
+  testWidgets('offline relay host exposes remove button, confirms, and revokes membership', (tester) async {
+    relay.hosts = [
+      const RelayHost(id: 'mac', name: '家里的 Mac', online: true, platform: 'darwin'),
+      const RelayHost(id: 'stale-nas', name: '旧 NAS', online: false, platform: 'linux'),
+    ];
+    await pump(tester, const RemoteScreen());
+    await frames(tester, 3);
+
+    // Online host has no remove button; offline host shows one aligned cleanly on the row.
+    expect(find.byKey(const ValueKey('remote-remove-mac')), findsNothing);
+    expect(find.byKey(const ValueKey('remote-remove-stale-nas')), findsOneWidget);
+    final onlineRect = tester.getRect(find.byKey(const ValueKey('remote-status-mac')));
+    final offlineRect = tester.getRect(find.byKey(const ValueKey('remote-status-stale-nas')));
+    expect(onlineRect.right, closeTo(offlineRect.right, 0.1));
+
+    await tester.tap(find.byKey(const ValueKey('remote-remove-stale-nas')));
+    await frames(tester, 3);
+    expect(find.text('Remove “旧 NAS”?'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Remove'));
+    await frames(tester, 4);
+    expect(relay.removedHosts, ['stale-nas']);
+    expect(find.byKey(const ValueKey('remote-row-stale-nas')), findsNothing);
+    expect(find.text('Removed “旧 NAS”'), findsOneWidget);
+  });
+
+  testWidgets('offline relay host removal surfaces unsupported server error', (
+    tester,
+  ) async {
+    relay.hosts = [const RelayHost(id: 'stale-nas', name: '旧 NAS', online: false, platform: 'linux')];
+    relay.removeError = const HostLinkError(
+      HostLinkErrorKind.unavailable,
+      'This server does not support removing hosts directly yet. Manage it in the web console.',
+    );
+    await pump(tester, const RemoteScreen());
+    await frames(tester, 3);
+
+    await tester.tap(find.byKey(const ValueKey('remote-remove-stale-nas')));
+    await frames(tester, 3);
+    await tester.tap(find.widgetWithText(FilledButton, 'Remove'));
+    await frames(tester, 4);
+
+    // Host stays listed when server refuses; the error remains visible.
+    expect(find.byKey(const ValueKey('remote-row-stale-nas')), findsOneWidget);
+    expect(find.text('This server does not support removing hosts directly yet. Manage it in the web console.'), findsOneWidget);
+    expect(find.text('Web console'), findsNothing);
+  });
 }
 
 class _Launcher extends StatelessWidget {

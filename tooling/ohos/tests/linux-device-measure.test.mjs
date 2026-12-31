@@ -52,6 +52,7 @@ function witness(phase, extra = {}) {
 // This is deliberately a control/guest test double over real local HTTP.
 // It does not invoke git, gh, a VM, SDK, external service or an account.
 async function fixture(options = {}) {
+  const cookie = options.khAuth ? 'kh-auth-fixture=fixture.session' : COOKIE;
   let state = snapshot({ ...(options.protocol931 ? { persistentInstanceId: null, bootMode: null,
     nativeMemoryRelease: null, proxy: proxyFacts(options.proxy) } : {}), ...options.initial }), installationPolls = 0, jobPolls = 0, shutdownPolls = 0;
   let current, lastBody, dropping = !!options.dropFirstRun, replace = false, raced = false;
@@ -60,10 +61,10 @@ async function fixture(options = {}) {
   const server = createServer(async (req, res) => {
     if (req.url === '/?token=' + TOKEN) {
       requests.push({ method: req.method, kind: 'login' });
-      res.writeHead(303, { 'set-cookie': COOKIE + '; Path=/; HttpOnly', location: options.redirect ?? '/' }); res.end(); return;
+      res.writeHead(303, { 'set-cookie': cookie + '; Path=/; HttpOnly', location: options.redirect ?? '/' }); res.end(); return;
     }
     requests.push({ method: req.method, kind: 'control' });
-    assert.equal(req.url, '/dsh-go/v1/linux'); assert.equal(req.headers.cookie, COOKIE);
+    assert.equal(req.url, '/dsh-go/v1/linux'); assert.equal(req.headers.cookie, cookie);
     if (req.method === 'GET') {
       getCount++;
       if (options.raceBeforeProxy && getCount === 2) {
@@ -247,6 +248,16 @@ test('real CLI/HTTP retries the same job identity and keeps credentials out of e
       assert.equal((await fs.stat(file)).mode & 0o777, 0o600);
     }
     for (const secret of [TOKEN, COOKIE, GH_TOKEN, inheritedSecret]) assert.ok(!(result.stdout + result.stderr).includes(secret));
+  } finally { await server.close(); await result?.cleanup(); }
+});
+
+test('real CLI accepts the current KH auth cookie', async () => {
+  const server = await fixture({ khAuth: true }); let result;
+  try {
+    result = await run(server, ['--observe-only']);
+    assert.equal(result.code, 0, result.stdout + result.stderr);
+    assert.equal(result.summary.status, 'OBSERVED_ONLY');
+    assert.equal(server.requests.filter(row => row.kind === 'login').length, 1);
   } finally { await server.close(); await result?.cleanup(); }
 });
 

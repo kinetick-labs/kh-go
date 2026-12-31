@@ -28,7 +28,7 @@ const retired = (extra = {}) => ({ resourcesRetired: true, filesRemoved: false, 
   releaseErrorCode: null, ...extra });
 const deferred = () => Promise.withResolvers();
 
-async function serverFor(body) {
+async function serverFor(body, cookie = 'dsh-auth-fixture=session.value') {
   const observed = [];
   const server = createServer(async (request, response) => {
     const chunks = []; for await (const bytes of request) chunks.push(bytes);
@@ -36,11 +36,11 @@ async function serverFor(body) {
       body: chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : null };
     observed.push(item);
     if (request.url === '/?token=test-only-token') {
-      response.writeHead(303, { 'set-cookie': 'dsh-auth-fixture=session.value; HttpOnly; Path=/', location: '/' });
+      response.writeHead(303, { 'set-cookie': cookie + '; HttpOnly; Path=/', location: '/' });
       response.end(); return;
     }
     assert.equal(request.url, '/dsh-go/v1/linux');
-    assert.equal(request.headers.cookie, 'dsh-auth-fixture=session.value');
+    assert.equal(request.headers.cookie, cookie);
     try { await body(item, response); }
     catch (error) { response.destroy(error); }
   });
@@ -65,6 +65,15 @@ test('status authenticates to fixed loopback without preparing or posting', asyn
     assert.ok(calls.every(row => row.redirectAllowed === false && row.destroyed));
     assert.ok(calls.every(row => row.options.usingCache === false && row.options.usingProxy === false && row.options.maxLimit === 65536));
     assert.equal(fixture.observed[1].headers.authorization, undefined);
+  } finally { await fixture.close(); }
+});
+
+test('status accepts the current KH auth cookie', async () => {
+  const fixture = await serverFor((_request, response) => reply(response, 200, snapshot()), 'kh-auth-fixture=session.value');
+  try {
+    const actual = JSON.parse(await new LinuxControl().getStatus(fixture.url, 'test-only-token'));
+    assert.equal(actual.state, 'disabled');
+    assert.equal(fixture.observed.at(-1).headers.cookie, 'kh-auth-fixture=session.value');
   } finally { await fixture.close(); }
 });
 

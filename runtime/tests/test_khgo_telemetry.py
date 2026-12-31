@@ -84,6 +84,19 @@ def test_bridge_has_no_usage_collect_route():
         assert "createUsage" not in text, path
 
 
+def test_hosted_remote_account_is_disabled_but_self_hosted_route_remains():
+    server_api = (RUNTIME / "agent-host" / "lib" / "remote" / "server-api.js").read_text(encoding="utf-8")
+    manager = (RUNTIME / "agent-host" / "lib" / "remote" / "manager.js").read_text(encoding="utf-8")
+    server = (RUNTIME / "agent-host" / "lib" / "server.js").read_text(encoding="utf-8")
+    assert "DEFAULT_REMOTE_SERVER" not in server_api
+    assert "DEFAULT_REMOTE_SERVER" not in manager
+    assert not re.search(r"normalizeServerUrl\(input\s*=\s*['\"]https://dsh\.r2049\.cn", server_api)
+    assert not re.search(r"constructor\(serverUrl\s*=\s*['\"]https://dsh\.r2049\.cn", server_api)
+    assert "HOSTED_SERVER_DISABLED" in manager
+    assert "https://dsh.r2049.cn" in manager
+    assert "/dsh-go/v1/remote-account" in server
+
+
 def test_runtime_drops_any_telemetry_package():
     for scope in ("@deepseek-ai", "@kinetick-labs"):
         for prefix in ("dsh-", "kh-"):

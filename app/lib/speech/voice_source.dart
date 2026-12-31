@@ -24,17 +24,17 @@ import 'deepseek_speech.dart';
 enum VoiceOutputSource { deepseek, system, preset, openai, custom }
 
 /// Her style, for services that take one, when the person hasn't written their own.
-const companionVoiceStyleDefault = '用自然、温柔、带一点俏皮的少女语气说，像在陪朋友聊天。';
+const voiceStyleDefault = '用自然、温柔、带一点俏皮的少女语气说，像在陪朋友聊天。'; // l10n:keep provider style prompt
 
 /// A voice a preset offers: its id at the service, and what kind it is.
-typedef CompanionPresetVoice = ({String id, String? kind});
+typedef VoicePresetVoice = ({String id, String? kind});
 
 /// A service the person only needs a key for. [build] turns the key, voice and
 /// style into an ordinary OpenAI-compatible or custom request; nothing of it is
 /// stored, so a change to a preset reaches everyone who uses it.
 @immutable
-class CompanionVoicePreset {
-  const CompanionVoicePreset({
+class VoicePreset {
+  const VoicePreset({
     required this.id,
     required this.name,
     required this.site,
@@ -49,7 +49,7 @@ class CompanionVoicePreset {
 
   /// Where to get a key.
   final String site;
-  final List<CompanionPresetVoice> voices;
+  final List<VoicePresetVoice> voices;
 
   /// Whether the service takes a speaking style.
   final bool styled;
@@ -64,8 +64,8 @@ String _jsonText(Object value) => jsonEncode(value);
 
 /// The services she knows how to ask. Formats checked against each one's docs
 /// (2026-11-07); MiMo's against its docs and a working client's report.
-final companionVoicePresets = <CompanionVoicePreset>[
-  CompanionVoicePreset(
+final voicePresets = <VoicePreset>[
+  VoicePreset(
     id: 'mimo',
     name: '小米 MiMo',
     site: 'platform.xiaomimimo.com',
@@ -101,7 +101,7 @@ final companionVoicePresets = <CompanionVoicePreset>[
       customField: 'choices.0.message.audio.data',
     ),
   ),
-  CompanionVoicePreset(
+  VoicePreset(
     id: 'openai',
     name: 'OpenAI',
     site: 'platform.openai.com',
@@ -128,7 +128,7 @@ final companionVoicePresets = <CompanionVoicePreset>[
       openaiInstructions: style,
     ),
   ),
-  CompanionVoicePreset(
+  VoicePreset(
     id: 'siliconflow',
     name: '硅基流动',
     site: 'cloud.siliconflow.cn',
@@ -152,7 +152,7 @@ final companionVoicePresets = <CompanionVoicePreset>[
       openaiInstructions: '',
     ),
   ),
-  CompanionVoicePreset(
+  VoicePreset(
     id: 'bailian',
     name: '阿里云百炼',
     site: 'bailian.console.aliyun.com',
@@ -177,8 +177,8 @@ final companionVoicePresets = <CompanionVoicePreset>[
   ),
 ];
 
-CompanionVoicePreset companionVoicePreset(String id) =>
-    companionVoicePresets.firstWhere((p) => p.id == id, orElse: () => companionVoicePresets.first);
+VoicePreset voicePreset(String id) =>
+    voicePresets.firstWhere((p) => p.id == id, orElse: () => voicePresets.first);
 
 @immutable
 class VoiceOutputSettings {
@@ -215,7 +215,7 @@ class VoiceOutputSettings {
   /// [deepSeekVoices]: stella (海星) or tide (暗潮).
   final String deepseekVoice;
 
-  /// The chosen [companionVoicePresets] id, and per preset its key (secure
+  /// The chosen [voicePresets] id, and per preset its key (secure
   /// storage) and voice; one style for all that take one ('' for the default).
   final String preset;
   final Map<String, String> presetKeys;
@@ -248,7 +248,7 @@ class VoiceOutputSettings {
   /// when the reply is the audio itself.
   final String customField;
 
-  CompanionVoicePreset get presetInfo => companionVoicePreset(preset);
+  VoicePreset get presetInfo => voicePreset(preset);
 
   /// The voice chosen for the current preset (its first until one is picked).
   String get presetVoice => presetVoices[presetInfo.id] ?? presetInfo.voices.first.id;
@@ -258,7 +258,7 @@ class VoiceOutputSettings {
   /// What is actually asked: a preset becomes its OpenAI-compatible or custom request.
   VoiceOutputSettings resolved() {
     if (source != VoiceOutputSource.preset) return this;
-    final style = presetStyle.trim().isEmpty ? companionVoiceStyleDefault : presetStyle.trim();
+    final style = presetStyle.trim().isEmpty ? voiceStyleDefault : presetStyle.trim();
     return presetInfo.build(this, presetKey.trim(), presetVoice.trim(), style);
   }
 

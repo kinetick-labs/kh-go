@@ -80,19 +80,19 @@ class _Installer implements GuestInstaller {
 
 void main() {
   late _Installer installer;
+  late RecordingRuntime runtime;
   final ios = TargetPlatformVariant.only(TargetPlatform.iOS);
 
   Future<void> show(WidgetTester tester, {RuntimePhase engine = RuntimePhase.installed}) async {
     usePhoneSurface(tester);
+    runtime = RecordingRuntime(LocalRuntimeState(loaded: true, status: RuntimeStatus(phase: engine)));
     await tester.pumpWidget(
       goldenApp(
         brightness: Brightness.light,
         home: const Scaffold(body: SingleChildScrollView(child: LinuxSection())),
         overrides: [
           guestInstallerProvider.overrideWithValue(installer),
-          localRuntimeProvider.overrideWith(
-            () => RecordingRuntime(LocalRuntimeState(loaded: true, status: RuntimeStatus(phase: engine))),
-          ),
+          localRuntimeProvider.overrideWith(() => runtime),
         ],
       ),
     );
@@ -157,6 +157,23 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(find.text('Installed. Restart the engine on this phone for commands to use it.'), findsOneWidget);
+    await runtime.stop();
+    runtime.emit(const LocalRuntimeState(loaded: true, status: RuntimeStatus(phase: RuntimePhase.running)));
+    await tester.pump();
+    expect(find.text('Installed. Restart the engine on this phone for commands to use it.'), findsNothing);
+  }, variant: ios);
+
+  testWidgets('installing before first start does not ask for a redundant restart', (tester) async {
+    installer = _Installer(_status('notInstalled'));
+    await show(tester);
+    await tester.tap(find.text('Install the Linux environment'));
+    await tester.pump();
+    installer.installing!.complete(installer.current = _status('installed', installed: true));
+    await tester.pump();
+    runtime.emit(const LocalRuntimeState(loaded: true, status: RuntimeStatus(phase: RuntimePhase.running)));
+    await tester.pump();
+    expect(find.textContaining('Restart the engine'), findsNothing);
+    expect(find.text('Alpine 3.24.4'), findsOneWidget);
   }, variant: ios);
 
   testWidgets('a failed download says why; a cancelled one says nothing', (tester) async {
@@ -186,6 +203,10 @@ void main() {
     expect(find.text('Paused'), findsNothing);
     expect(find.text('Turn Linux back on'), findsNothing);
     expect(find.text('Turned back on. Restart the local engine for commands to use it.'), findsOneWidget);
+    await runtime.stop();
+    runtime.emit(const LocalRuntimeState(loaded: true, status: RuntimeStatus(phase: RuntimePhase.running)));
+    await tester.pump();
+    expect(find.text('Turned back on. Restart the local engine for commands to use it.'), findsNothing);
   }, variant: ios);
 
   testWidgets('turning it back on while Linux is still busy says to wait', (tester) async {

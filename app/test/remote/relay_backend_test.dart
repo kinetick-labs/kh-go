@@ -109,14 +109,17 @@ void main() {
     });
 
     test('first-use trust pins only the fingerprint the person confirmed', () {
-      final backend = DshRemoteRelayBackend(secrets: MemorySecretStore());
+      final backend = DshRemoteRelayBackend(
+        secrets: MemorySecretStore(),
+        serverUrl: 'https://self-hosted.example.com',
+      );
       addTearDown(backend.close);
       expect(backend.approves('mac', '3F2A 9C41 07BE'), isFalse);
       backend.approveHost(sampleRelayHosts.first);
       expect(backend.approves('mac', '3F2A 9C41 07BE'), isTrue);
       expect(backend.approves('mac', '0000 0000 0000'), isFalse, reason: 'key swapped after the prompt');
       expect(backend.approves('mac', null), isFalse);
-      expect(backend.serverLabel, 'dsh.r2049.cn');
+      expect(backend.serverLabel, 'self-hosted.example.com');
     });
   });
 

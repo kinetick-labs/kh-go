@@ -1,4 +1,7 @@
 {
+  "hiveDesktopChat": "Open the chat in KH Desktop or send a message in the hive room.",
+  "hiveUseCurrentDsh": "Use the current KH chat",
+  "hiveUseCurrentDshAbout": "Keep its context and settings. Other members can read new messages after you join.",
   "hiveTitle": "Hive",
   "hiveSubtitle": "See where your agents are and what they do, and put some to work together",
   "hiveYou": "You",
@@ -9,7 +12,7 @@
   "hiveCounts": "{devices} devices · {agents} agents · {busy} working",
   "hiveCountsQuiet": "{devices} devices · {agents} agents",
   "hiveLastHour": "Last hour",
-  "hiveBackToNow": "{time} · Back to now",
+  "hiveBackToNow": "Back to now",
   "hiveJustNow": "Just now",
   "hiveSecondsAgo": "{count}s ago",
   "hiveMinutesAgo": "{count}m ago",
@@ -102,6 +105,18 @@
   "roomAbout": "“{task}”: {text}",
   "roomWhole": "Read it all · {count} characters",
   "roomLess": "Less",
+  "roomAsks": "{who} asks {to}",
+  "@roomAsks": {"placeholders": {"who": {"type": "String"}, "to": {"type": "String"}}},
+  "roomReplies": "{who} replies to {to}",
+  "@roomReplies": {"placeholders": {"who": {"type": "String"}, "to": {"type": "String"}}},
+  "roomTells": "{who} to {to}",
+  "@roomTells": {"placeholders": {"who": {"type": "String"}, "to": {"type": "String"}}},
+  "roomAsksYou": "{who} asks you",
+  "@roomAsksYou": {"placeholders": {"who": {"type": "String"}}},
+  "roomRepliesYou": "{who} replies to you",
+  "@roomRepliesYou": {"placeholders": {"who": {"type": "String"}}},
+  "roomTellsYou": "{who} to you",
+  "@roomTellsYou": {"placeholders": {"who": {"type": "String"}}},
   "roomWorking": "{agent}: {task}",
   "roomPaused": "Everybody stopped. Say something and they go on",
   "roomAddTask": "Add a task",
@@ -124,10 +139,10 @@
   "hiveHowSplitAbout": "Parts, one each",
   "hiveHowEach": "Each alone",
   "hiveHowEachAbout": "Several answers, one conclusion",
-  "hiveNewRoomSplit": "{agent} works out the parts, the others take them. Permissions can be set per agent now or anytime in the room.",
+  "hiveNewRoomSplit": "{agent} works out the parts, the others take them.",
   "hiveNewRoomFirst": "Who starts",
-  "hiveNewRoomSplitWith": "{agent} works out the parts while {others} read up on it; the others take what is left. Permissions can be set per agent now or anytime in the room.",
-  "hiveNewRoomEach": "None sees the others; when all are done, {agent} puts them together. Permissions can be set per agent.",
+  "hiveNewRoomSplitWith": "{agent} works out the parts while {others} read up on it; the others take what is left.",
+  "hiveNewRoomEach": "None sees the others; when all are done, {agent} puts them together.",
   "hiveNewRoomElsewhere": "On another device: the folder of the same name, else home",
   "hiveAcross": "Talk across devices",
   "hiveAcrossAbout": "Through this phone: ask each other, share rooms",
@@ -161,16 +176,15 @@
   "roomLiveThinking": "Thinking…",
   "roomLiveBefore": "Before: {what}",
   "@roomLiveBefore": {"placeholders": {"what": {"type": "String"}}},
+  "roomLatest": "Latest",
+  "roomMadeCount": "{count, plural, =1{1 file} other{{count} files}}",
   "roomMade": "Results",
   "roomMadeGone": "The file is gone, or too large to show here",
   "roomMadeNoPreview": "This kind of file cannot be shown here",
   "hiveNowTitle": "Now",
-  "hiveLastHourCount": "{count} events",
-  "@hiveLastHourCount": {"placeholders": {"count": {"type": "int"}}},
   "roomDigestProgress": "Progress",
   "roomDigestStuck": "Held up",
   "roomDigestYours": "Yours",
-  "roomDigestNothing": "Nothing is done yet",
   "roomDigestSilent": "{agent} has been silent on “{task}” for {minutes} min",
   "@roomDigestSilent": {"placeholders": {"agent": {"type": "String"}, "task": {"type": "String"}, "minutes": {"type": "int"}}},
   "roomDigestWaits": "“{task}” waits for “{other}”",
@@ -244,5 +258,308 @@
   "hivePairSshNode": "Pair as computer",
   "hivePairSshNodeAbout": "Pair directly with this host's agent service for cross-device sync without SSH",
   "hivePairSshNodeDone": "Paired {name}",
-  "@hivePairSshNodeDone": {"placeholders": {"name": {"type": "String"}}}
+  "@hivePairSshNodeDone": {"placeholders": {"name": {"type": "String"}}},
+  "roomAddMember": "Add member",
+  "roomAddMemberAction": "Add to room",
+  "roomNoMembers": "No active members",
+  "roomNoMembersAbout": "Add an agent to keep working together",
+  "roomSeatConfigure": "Configure member",
+  "roomSeatConfigureAbout": "Adjust name, model, reasoning effort, workspace, and permissions",
+  "roomSeatConfigureTitle": "Configure {name}",
+  "@roomSeatConfigureTitle": {"placeholders": {"name": {"type": "String"}}},
+  "roomMemberBackend": "Agent",
+  "roomMemberBackendHint": "You can add multiple instances of the same agent with separate configs",
+  "roomMemberNameLabel": "Display name",
+  "roomMemberNameHint": "Leave blank for an auto name",
+  "roomMemberNameInvalidAt": "Name cannot contain @",
+  "roomMemberModelCustomHint": "Leave blank for default, or enter model ID",
+  "roomMemberModelCustom": "Custom model ID",
+  "roomMemberCwdFollowRoom": "Follow room folder",
+  "roomMemberCwdBrowse": "Browse",
+  "roomMemberCwdPathHint": "Leave blank for room folder, or enter a path",
+  "roomMemberCwdResetNote": "Changing workspace starts a fresh session for this member while keeping room context.",
+  "roomMemberSave": "Save changes",
+  "roomMemberRemoveFromDraft": "Remove from list",
+  "hiveNewRoomAddAnother": "Add another {name}",
+  "@hiveNewRoomAddAnother": {"placeholders": {"name": {"type": "String"}}},
+  "hiveRoomSeatLimitReached": "Up to {count} members per room",
+  "@hiveRoomSeatLimitReached": {"placeholders": {"count": {"type": "int"}}},
+  "@hiveCounts": {
+    "placeholders": {
+      "devices": {
+        "type": "int"
+      },
+      "agents": {
+        "type": "int"
+      },
+      "busy": {
+        "type": "int"
+      }
+    }
+  },
+  "@hiveCountsQuiet": {
+    "placeholders": {
+      "devices": {
+        "type": "int"
+      },
+      "agents": {
+        "type": "int"
+      }
+    }
+  },
+  "@hiveSecondsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@hiveMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@hiveHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@hiveDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@hiveClaimed": {
+    "placeholders": {
+      "task": {
+        "type": "String"
+      }
+    }
+  },
+  "@hiveFinished": {
+    "placeholders": {
+      "task": {
+        "type": "String"
+      }
+    }
+  },
+  "@hiveGaveBack": {
+    "placeholders": {
+      "task": {
+        "type": "String"
+      }
+    }
+  },
+  "@hiveAsksYou": {
+    "placeholders": {
+      "question": {
+        "type": "String"
+      }
+    }
+  },
+  "@hiveWaitsOn": {
+    "placeholders": {
+      "task": {
+        "type": "String"
+      }
+    }
+  },
+  "@hiveDoing": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      },
+      "task": {
+        "type": "String"
+      }
+    }
+  },
+  "@hiveNoTasks": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "@hiveSayTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@hiveExchanged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@roomMembers": {
+    "placeholders": {
+      "agents": {
+        "type": "int"
+      }
+    }
+  },
+  "@roomProgress": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "done": {
+        "type": "int"
+      }
+    }
+  },
+  "@roomTook": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@roomAddTo": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "@roomAbout": {
+    "placeholders": {
+      "task": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "@roomWhole": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@roomWorking": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      },
+      "task": {
+        "type": "String"
+      }
+    }
+  },
+  "@roomFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "@roomWaitsFor": {
+    "placeholders": {
+      "task": {
+        "type": "String"
+      }
+    }
+  },
+  "@hiveTrouble": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "@roomHeldUp": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "@hiveStill": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@hiveStillWho": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@hiveNewRoomSplit": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "@hiveNewRoomSplitWith": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      },
+      "others": {
+        "type": "String"
+      }
+    }
+  },
+  "@hiveNewRoomEach": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "@roomAway": {
+    "placeholders": {
+      "agents": {
+        "type": "String"
+      }
+    }
+  },
+  "@hiveLookAsk": {
+    "placeholders": {
+      "agents": {
+        "type": "String"
+      }
+    }
+  },
+  "@hiveLookAskFocus": {
+    "placeholders": {
+      "agents": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "@roomMadeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

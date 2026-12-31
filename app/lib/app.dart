@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'desktop/ui/mac_window_insets.dart';
 import 'state/phone_operator_state.dart' show phoneOperatorBridgeProvider;
 import 'pets/pet_sheets.dart';
 import 'l10n/l10n.dart';
@@ -345,9 +346,11 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
                 fit: StackFit.expand,
                 children: [
                   LaunchUnder(
-                    child: Platform.operatingSystem == 'ohos'
-                        ? EasedKeyboardInset(child: MirroredSideInsets(child: child!))
-                        : MirroredSideInsets(child: child!),
+                    child: MacWindowInsets(
+                      child: Platform.operatingSystem == 'ohos'
+                          ? EasedKeyboardInset(child: MirroredSideInsets(child: child!))
+                          : MirroredSideInsets(child: child!),
+                    ),
                   ),
                   const LaunchLayer(),
                 ],

@@ -98,7 +98,7 @@ class _FakeDshHttp {
       switch (fake.reply) {
         case _ProbeReply.valid303:
           req.response.statusCode = HttpStatus.seeOther;
-          req.response.headers.add('set-cookie', 'dsh-auth-1=ok; Path=/; HttpOnly');
+          req.response.headers.add('set-cookie', 'kh-auth-1=ok; Path=/; HttpOnly');
         case _ProbeReply.valid302:
           req.response.statusCode = HttpStatus.found;
           req.response.headers.add('set-cookie', 'dsh-auth-2=ok; Path=/; HttpOnly');
@@ -262,7 +262,7 @@ void main() {
       expect(File('${home.path}/.dsh-app-remote/web.pid').existsSync(), isFalse);
     });
 
-    test('accepts HTTP 302 with dsh-auth-* cookie and picks the latest launch line', () async {
+    test('accepts HTTP 302 with legacy dsh-auth-* cookie and picks the latest launch line', () async {
       final token = 'latest-tok';
       final http = await _FakeDshHttp.start(token, reply: _ProbeReply.valid302);
       addTearDown(http.close);

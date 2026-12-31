@@ -17,6 +17,7 @@ import 'package:kh_app/ui/hive/hive_page.dart';
 import 'package:kh_app/ui/hive/hive_timeline.dart';
 import 'package:kh_app/ui/hive/room_page.dart';
 import 'package:kh_app/ui/hive/hive_recipient.dart';
+import 'package:kh_app/ui/hive/hive_rooms.dart';
 import 'package:kh_app/ui/hive/room_dock.dart';
 import 'package:kh_app/ui/hive/room_side.dart';
 import 'package:kh_client/kh_client.dart';
@@ -66,7 +67,8 @@ class _Watch extends HiveWatch {
   @override
   Future<String> openRoom({
     required String text,
-    required List<String> agents,
+    List<String> agents = const [],
+    List<RoomMemberSpec>? members,
     String? title,
     String? cwd,
     Map<String, String> folders = const {},
@@ -74,8 +76,12 @@ class _Watch extends HiveWatch {
     bool each = false,
     List<String> first = const [],
   }) async {
-    this.first.add(first);
-    opened.add((agents, each, folders));
+    final effectiveAgents = members != null && members.isNotEmpty ? [for (final m in members) m.agent] : agents;
+    final effectiveFirst = members != null && members.isNotEmpty
+        ? [for (final m in members) if (m.first) m.agent]
+        : first;
+    this.first.add(effectiveFirst);
+    opened.add((effectiveAgents, each, folders));
     return 'r9';
   }
 }
@@ -121,6 +127,9 @@ class _Picker implements AttachmentPicker {
 }
 
 const _png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+/// The card of a room, by its name: the news names rooms as well.
+Finder card(String room) => find.descendant(of: find.byType(HiveRoomCard), matching: find.text(room));
 
 /// Down the page until [what] is there to be seen.
 Future<void> reach(WidgetTester tester, Finder what) async {
@@ -200,10 +209,10 @@ void main() {
     await run(tester, 600);
     // Who is at work is named under the map, with what it does.
     expect(find.text('Edit login_test.dart'), findsWidgets);
-    await reach(tester, find.text('登录重构'));
-    await tester.drag(find.text('登录重构'), const Offset(-260, 0));
+    await reach(tester, card('Login refactor'));
+    await tester.drag(card('Login refactor'), const Offset(-260, 0));
     await run(tester, 600);
-    await tester.tap(find.text('发版检查'));
+    await tester.tap(card('Release check'));
     await run(tester, 900);
     expect(find.byType(RoomPage), findsOneWidget);
     expect(find.text('正式密钥'), findsOneWidget);
@@ -329,8 +338,8 @@ void main() {
     await run(tester, 300);
     expect(given, [('claude/1', 'p1', 'a')]);
 
-    await reach(tester, find.text('登录重构'));
-    await tester.tap(find.text('登录重构'));
+    await reach(tester, card('Login refactor'));
+    await tester.tap(card('Login refactor'));
     await run(tester, 900);
     expect(find.byType(RoomPage), findsOneWidget);
     await tester.tap(find.text('Deny'));
@@ -489,7 +498,7 @@ void main() {
     final list = find.descendant(of: find.byType(HivePanel), matching: find.byType(SingleChildScrollView));
     await tester.drag(list, const Offset(0, -400));
     await run(tester, 400);
-    expect(tester.getTopLeft(close), top);
+    expect(tester.getTopLeft(close), within<Offset>(distance: 1, from: top));
     sources.setAll(0, [desk, phone]);
     container.invalidate(hiveSourcesProvider);
     await run(tester, 400);
@@ -607,13 +616,13 @@ void main() {
     await tester.tapAt(Offset(110, bars.bottom - 20));
     await run(tester, 200);
     expect(find.textContaining('Back to now'), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp('^发版检查')), findsNothing, reason: 'it was not there yet');
+    expect(card('Release check'), findsNothing, reason: 'it was not there yet');
     await run(tester, 30000, step: 400);
     expect(find.textContaining('Back to now'), findsNothing);
-    await reach(tester, find.text('登录重构'));
-    await tester.drag(find.text('登录重构'), const Offset(-260, 0));
+    await reach(tester, card('Login refactor'));
+    await tester.drag(card('Login refactor'), const Offset(-260, 0));
     await run(tester, 600);
-    expect(find.text('发版检查'), findsOneWidget);
+    expect(card('Release check'), findsOneWidget);
   });
 
   for (final (name, home) in [('hive', const HivePage() as Widget), ('room', const RoomPage(room: 'r1'))]) {

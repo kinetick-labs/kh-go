@@ -31,6 +31,8 @@ class SpeechChannelContract(unittest.TestCase):
             'dsh/paste', 'dsh/phone/preview', 'dsh/phone/operator', 'dsh/phone/settings_observing',
             'dsh/picture_shortcut', 'dsh/secrets', 'dsh/streaming_asr', 'dsh/update', 'dsh/web-files',
             'dsh/phone/trace', 'dsh/windows', 'dsh/root', 'dsh/root/events',
+            'dsh/phone/skydive', 'dsh/phone/skydive/events', 'dsh/desktop',
+            'dsh/companion_voice',
         }
         self.assertFalse(dart_channels - ios_channels - exceptions,
                          sorted(dart_channels - ios_channels - exceptions))
@@ -175,7 +177,7 @@ class IOSLiveActivityAndNotifyContract(unittest.TestCase):
         self.assertIs(plist.get('NSSupportsLiveActivitiesFrequentUpdates'), True)
 
     def test_live_activity_shared_is_extension_safe_and_in_both_targets(self):
-        shared = (ROOT / 'app/ios/CompanionWidget/LiveActivityShared.swift').read_text(encoding='utf-8')
+        shared = (ROOT / 'app/ios/LiveActivityWidget/LiveActivityShared.swift').read_text(encoding='utf-8')
         for forbidden in ('import Flutter', 'import UIKit', 'FlutterMethodChannel', 'FlutterEventChannel', 'UIApplication'):
             self.assertNotIn(forbidden, shared, f'LiveActivityShared.swift must stay widget-extension safe: {forbidden}')
         for required in (
@@ -211,7 +213,7 @@ class IOSLiveActivityAndNotifyContract(unittest.TestCase):
 
         shared_ref = find_one('PBXFileReference', 'path', 'LiveActivityShared.swift')
         self.assertIn(shared_ref, target_sources('Runner'))
-        self.assertIn(shared_ref, target_sources('CompanionWidget'))
+        self.assertIn(shared_ref, target_sources('LiveActivityWidget'))
 
     def test_ios_live_activity_lifecycle_diffing_orphan_cleanup_and_multi_session(self):
         swift = (ROOT / 'app/ios/Runner/IOSLiveActivity.swift').read_text(encoding='utf-8')
@@ -247,7 +249,7 @@ class IOSLiveActivityAndNotifyContract(unittest.TestCase):
         self.assertIn('"channelBlocked": false', swift)
 
     def test_live_activity_widget_waiting_precedence_layout_and_privacy(self):
-        widget = (ROOT / 'app/ios/CompanionWidget/LiveActivityWidget.swift').read_text(encoding='utf-8')
+        widget = (ROOT / 'app/ios/LiveActivityWidget/LiveActivityWidget.swift').read_text(encoding='utf-8')
         # Waiting state must be checked BEFORE stale in Compact and Clock views.
         compact = widget.split('private struct LiveCompactStatus: View {', 1)[1].split('private struct LiveMinimal', 1)[0]
         self.assertLess(compact.index('if state.isWaiting'), compact.index('else if stale && state.isRunning'))

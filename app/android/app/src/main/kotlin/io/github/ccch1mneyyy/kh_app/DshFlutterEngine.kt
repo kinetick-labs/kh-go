@@ -30,6 +30,7 @@ object DshFlutterEngine {
             engine.plugins.add(runtime)
             engine.plugins.add(PhonePlugin())
             engine.plugins.add(io.github.ccch1mneyyy.kh_app.root.RootPlugin())
+            engine.plugins.add(io.github.ccch1mneyyy.kh_app.phone.skydive.SkydivePlugin())
             engine.plugins.add(NotifyPlugin())
             engine.plugins.add(FilesPlugin())
             engine.plugins.add(LinksPlugin())
@@ -52,7 +53,6 @@ object DshFlutterEngine {
             engine.plugins.add(io.github.ccch1mneyyy.kh_app.launch.LaunchPlugin())
             engine.plugins.add(io.github.ccch1mneyyy.kh_app.launch.LaunchClipPlugin())
             engine.plugins.add(io.github.ccch1mneyyy.kh_app.icons.PictureShortcutPlugin())
-            engine.plugins.add(io.github.ccch1mneyyy.kh_app.companion.CompanionVoicePlugin())
             engine.plugins.add(io.github.ccch1mneyyy.kh_app.speech.SpeechPlugin())
             // A disconnect can arrive after MainActivity has detached from this cached engine.
             MethodChannel(

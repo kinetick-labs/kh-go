@@ -129,7 +129,7 @@ export function routeFixture(options = {}) {
   }
   const context = { applicationInfo: { accessTokenId: 321 } }, ui = { context };
   const ability = { getAbility: () => ui }, engine = { getBinaryMessenger: () => ui };
-  for (const name of ['SpeechPlugin', 'CompanionVoicePlugin']) {
+  for (const name of ['SpeechPlugin', 'SystemVoicePlugin']) {
     const Plugin = load(resolve(root, 'app/ohos/entry/src/main/ets/plugins', name + '.ets')).default;
     const plugin = new Plugin(); plugin.onAttachedToEngine(engine); plugin.onAttachedToAbility(ability); Plugin.onForeground(ui);
   }

@@ -94,6 +94,52 @@ object AskPlace {
 
 }
 
+/** What typing in a window over other apps asks of its owner. */
+internal interface AskListener {
+    fun onSend(text: String)
+
+    /** 「新对话」 on or off, on a pet's bar. */
+    fun onSwitch()
+
+    /** Pressed ([down]) and let go, or slid off ([cancelled]). */
+    fun onMic(down: Boolean, cancelled: Boolean)
+    fun onDraft(text: String)
+    fun onClose()
+
+    /** The keyboard covers this much of the bar's bottom, px, and whether it is up at all. */
+    fun onIme(overlap: Int, visible: Boolean)
+}
+
+/** The window words are typed in by the pet bar. */
+internal interface AskSurface {
+    val input: EditText
+
+    /** The target's line, and the switch: [on] when 「新对话」 is chosen. */
+    fun setTarget(line: String?, switchShown: Boolean, on: Boolean)
+
+    /** One line by the input; [error] in the danger tone. Null hides it. */
+    fun setStatus(text: String?, error: Boolean = false)
+
+    /** [problem]: nothing can be sent now; [sending]: a send is on its way. Null leaves it as it is. */
+    fun setState(problem: Boolean? = null, sending: Boolean? = null, listening: Boolean? = null)
+
+    /** How loud the person is while recording, 0 to 1. */
+    fun level(value: Double) = Unit
+
+    /** Puts [words] in at the cursor (a recording's text). */
+    fun insert(words: String)
+}
+
+/** [words] at the cursor of [input], with a space between Latin words. */
+internal fun insertWords(input: EditText, words: String) {
+    if (words.isEmpty()) return
+    val e = input.text ?: return
+    val at = input.selectionEnd.coerceIn(0, e.length)
+    val before = if (at > 0) e[at - 1] else ' '
+    val lead = if (at > 0 && !before.isWhitespace() && before.code < 0x2E80 && words.first().code < 0x2E80) " " else ""
+    e.insert(at, lead + words)
+}
+
 /**
  * 问一句's input bar (docs/design/pets.md §2.7): the target in one line with a 「新对话」 switch, the
  * text, hold-to-talk and send, a status line for what can't be done. A window of its own that
@@ -102,21 +148,8 @@ object AskPlace {
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
 internal class AskBarView(
     context: Context,
-    private val listener: Listener,
-) : LinearLayout(context) {
-    interface Listener {
-        fun onSend(text: String)
-        fun onSwitch()
-
-        /** Pressed ([down]) and let go, or slid off ([cancelled]). */
-        fun onMic(down: Boolean, cancelled: Boolean)
-        fun onDraft(text: String)
-        fun onClose()
-
-        /** The keyboard covers this much of the bar's bottom, px, and whether it is up at all. */
-        fun onIme(overlap: Int, visible: Boolean)
-    }
-
+    private val listener: AskListener,
+) : LinearLayout(context), AskSurface {
     private val palette = OverlayPalette.of(context)
     private val card = BubbleBackground(
         palette,
@@ -139,7 +172,7 @@ internal class AskBarView(
     private val switch = pill(AppStrings.get(context, R.string.pet_new_chat)) { listener.onSwitch() }.apply {
         visibility = GONE
     }
-    val input: EditText = object : EditText(context) {
+    override val input: EditText = object : EditText(context) {
         // Back with the keyboard up closes the bar at once, as phone control's input does.
         override fun onKeyPreIme(keyCode: Int, event: KeyEvent?): Boolean {
             if (keyCode == KeyEvent.KEYCODE_BACK && event?.action == KeyEvent.ACTION_UP) {
@@ -255,8 +288,7 @@ internal class AskBarView(
         isFocusable = true
     }
 
-    /** The target's line, and the switch: [on] when 「新对话」 is chosen. */
-    fun setTarget(line: String?, switchShown: Boolean, on: Boolean) {
+    override fun setTarget(line: String?, switchShown: Boolean, on: Boolean) {
         target.text = line ?: ""
         setSwitch(on, switchShown)
     }
@@ -272,19 +304,17 @@ internal class AskBarView(
         }
     }
 
-    /** One line under the input; [error] in the danger tone. Null hides it. */
-    fun setStatus(text: String?, error: Boolean = false) {
+    override fun setStatus(text: String?, error: Boolean) {
         status.text = text
         status.setTextColor(if (error) palette.danger else palette.muted)
         status.visibility = if (text == null) GONE else VISIBLE
     }
 
-    /** [problem]: nothing can be sent now; [sending]: a send is on its way. */
-    fun setState(problem: Boolean = blocked, sending: Boolean = busy, listening: Boolean = this.listening) {
-        blocked = problem
-        busy = sending
-        this.listening = listening
-        input.isEnabled = !sending
+    override fun setState(problem: Boolean?, sending: Boolean?, listening: Boolean?) {
+        problem?.let { blocked = it }
+        sending?.let { busy = it }
+        listening?.let { this.listening = it }
+        input.isEnabled = !busy
         refreshKeys()
     }
 
@@ -301,15 +331,7 @@ internal class AskBarView(
 
     private fun circle(color: Int) = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(color) }
 
-    /** Puts [words] in at the cursor (a recording's text), with a space between Latin words. */
-    fun insert(words: String) {
-        if (words.isEmpty()) return
-        val e = input.text ?: return
-        val at = input.selectionEnd.coerceIn(0, e.length)
-        val before = if (at > 0) e[at - 1] else ' '
-        val lead = if (at > 0 && !before.isWhitespace() && before.code < 0x2E80 && words.first().code < 0x2E80) " " else ""
-        e.insert(at, lead + words)
-    }
+    override fun insert(words: String) = insertWords(input, words)
 
     private fun send() {
         val text = input.text?.toString() ?: return

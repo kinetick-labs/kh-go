@@ -369,7 +369,7 @@ RunActivity? runActivityOf(ChatState s) {
         return make(
           ActivityKind.tool,
           toolVerb(item, view),
-          detail: [view.summary, more].where((p) => p.isNotEmpty).join('  '),
+          detail: <String?>[view.summary, more].where((p) => p != null && p.isNotEmpty).join('  '),
           code: view.summaryIsCode,
           toolName: item.name,
           since: openSince((sp) => sp.callId == item.callId) ?? openSince((sp) => sp.kind == TraceKind.model),

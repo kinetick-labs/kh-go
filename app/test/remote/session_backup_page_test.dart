@@ -327,7 +327,11 @@ void main() {
       const code = 'SESSION_TRANSFER_WRITE_FAILED';
       rpc.beforeResult = () async => throw const remote.RemoteRpcException(code, 'write failed');
       await invoke(tester);
-      await _until(tester, () => _messageContaining(appL10n.backupFailed(code)).evaluate().isNotEmpty, 'Host error');
+      await _until(
+        tester,
+        () => _messageContaining(appL10n.backupFailed(code)).evaluate().isNotEmpty,
+        'Host error',
+      );
       final disk = await reopen(tester);
       if (operation == 'commit') {
         expect(disk.restores, isEmpty);

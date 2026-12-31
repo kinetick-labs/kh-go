@@ -140,7 +140,7 @@ export class LinuxControl {
         const value = headers[key]; cookies = typeof value === 'string' ? [value] : value;
       });
       const matches = cookies.map((value: string): string => value.split(';')[0])
-        .filter((value: string): boolean => /^dsh-auth-[A-Za-z0-9_-]+=[A-Za-z0-9_.-]+$/.test(value));
+        .filter((value: string): boolean => /^(?:kh|dsh)-auth-[A-Za-z0-9_-]+=[A-Za-z0-9_.-]+$/.test(value));
       if (response.responseCode !== 303 || matches.length !== 1) throw failure('ohos_linux_auth');
       session.cookie = matches[0]; return matches[0];
     })();

@@ -1,3 +1,7 @@
+import 'dart:ffi' show Abi;
+
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import 'update_config.dart';
 import 'version.dart';
 
@@ -27,14 +31,31 @@ enum ApkFlavor {
 /// rewrites `+` in asset names.
 String apkAssetName(AppVersion version, ApkFlavor flavor) => 'kh-go-${version.name}-${flavor.name}.apk';
 
-/// Asset key in `update.json` for the Windows x64 desktop build.
-const desktopAssetKey = 'windows-x64';
+/// Asset key in `update.json` for the desktop build this one updates to.
+String get desktopAssetKey =>
+    debugDesktopAssetKey ??
+    switch (Abi.current()) {
+      Abi.macosArm64 => 'macos-arm64',
+      Abi.macosX64 => 'macos-x64',
+      _ => 'windows-x64',
+    };
+
+@visibleForTesting
+String? debugDesktopAssetKey;
 
 /// Release assets are `kh-go-…` on this fork and `dsh-go-…` upstream; both
 /// are read so a rebased or upstream-named release still resolves.
 final _apkAssetPattern = RegExp(r'^(?:kh-go|dsh-go)-(.+)-(arm64|x64)\.apk$');
-final _desktopSetupPattern = RegExp(r'^(?:kh-go|dsh-go)-windows-x64-(.+)-setup\.exe$');
-final _desktopZipPattern = RegExp(r'^(?:kh-go|dsh-go)-windows-x64-(.+)\.zip$');
+
+/// The files a release has for [desktopAssetKey], the one to prefer first.
+List<RegExp> get _desktopAssetPatterns => desktopAssetKey.startsWith('macos-')
+    ? [
+        RegExp('^(?:kh-go|dsh-go)-${RegExp.escape(desktopAssetKey)}-(.+)\\.dmg\$'),
+      ]
+    : [
+        RegExp(r'^(?:kh-go|dsh-go)-windows-x64-(.+)-setup\.exe$'),
+        RegExp(r'^(?:kh-go|dsh-go)-windows-x64-(.+)\.zip$'),
+      ];
 
 /// What a manifest may name a file: it becomes a path in the download
 /// directory, so nothing that climbs out of it.
@@ -125,7 +146,8 @@ class ReleaseInfo {
   final String tag;
   final Map<ApkFlavor, ReleaseAsset> apks;
 
-  /// Windows desktop installer (`-setup.exe`, preferred) or portable `.zip`.
+  /// The desktop build for this computer: Windows' installer (`-setup.exe`, preferred) or portable
+  /// `.zip`, a Mac's `.dmg`.
   final ReleaseAsset? desktopAsset;
 
   /// Markdown.
@@ -245,8 +267,8 @@ ReleaseInfo parseGithubRelease(Object? json) {
   final version = tag is String ? AppVersion.tryParse(tag) : null;
   if (version == null) throw FormatException('unrecognised tag: $tag');
   final apks = <ApkFlavor, ReleaseAsset>{};
-  ReleaseAsset? desktopSetup;
-  ReleaseAsset? desktopZip;
+  final desktopPatterns = _desktopAssetPatterns;
+  final desktopAssets = List<ReleaseAsset?>.filled(desktopPatterns.length, null);
   Uri? checksums;
   for (final asset in (json['assets'] as List?)?.whereType<Map>() ?? const <Map>[]) {
     final name = asset['name'];
@@ -256,17 +278,9 @@ ReleaseInfo parseGithubRelease(Object? json) {
       checksums = url;
       continue;
     }
-    if (_desktopSetupPattern.hasMatch(name)) {
-      desktopSetup = ReleaseAsset(
-        name: name,
-        url: url,
-        size: (asset['size'] as num?)?.toInt(),
-        sha256: normalizeSha256(asset['digest']),
-      );
-      continue;
-    }
-    if (_desktopZipPattern.hasMatch(name)) {
-      desktopZip = ReleaseAsset(
+    final desktop = desktopPatterns.indexWhere((pattern) => pattern.hasMatch(name));
+    if (desktop >= 0) {
+      desktopAssets[desktop] = ReleaseAsset(
         name: name,
         url: url,
         size: (asset['size'] as num?)?.toInt(),
@@ -289,7 +303,7 @@ ReleaseInfo parseGithubRelease(Object? json) {
     version: version,
     tag: tag as String,
     apks: apks,
-    desktopAsset: desktopSetup ?? desktopZip,
+    desktopAsset: desktopAssets.nonNulls.firstOrNull,
     // Release bodies edited on github.com come with CRLF line ends.
     notes: (json['body'] as String? ?? '').replaceAll('\r\n', '\n'),
     title: title is String && title.trim().isNotEmpty ? title.trim() : null,

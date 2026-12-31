@@ -65,8 +65,19 @@ Widget testApp(Widget home, {Brightness brightness = Brightness.light, List<Over
 }
 
 /// A client that is never asked to talk to anything: every provider that
-/// would use it is overridden.
-final fakeConnection = HostConnection(client: DshClient(DshConnection(Uri.parse('http://127.0.0.1:9'))), isLocal: true);
+/// would use it is overridden. A plain test can initialize this before a
+/// widget test, so its HTTP client must not open real sockets in either zone.
+final fakeConnection = HostConnection(
+  client: DshClient(
+    DshConnection(
+      Uri.parse('http://127.0.0.1:9'),
+      httpClient: HttpClient()
+        ..connectionFactory = (uri, proxyHost, proxyPort) =>
+            Future<ConnectionTask<Socket>>.error(const SocketException('test connection disabled')),
+    ),
+  ),
+  isLocal: true,
+);
 
 final testCatalog = ModelCatalog(
   defaultSelection: const ModelSelection(

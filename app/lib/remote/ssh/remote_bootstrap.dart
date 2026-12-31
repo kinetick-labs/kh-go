@@ -88,6 +88,7 @@ class RemoteDshBootstrap {
   RemoteDshBootstrap(
     this.shell, {
     String launchCommand = defaultDshLaunchCommand,
+    this.joinHive = false,
     this.workingDirectory,
     this.environment = const {},
     this.startTimeout = const Duration(seconds: 60),
@@ -95,6 +96,7 @@ class RemoteDshBootstrap {
 
   final RemoteShell shell;
   final String launchCommand;
+  final bool joinHive;
   final String? workingDirectory;
 
   /// Extra variables exported before anything runs (tests isolate `HOME` and
@@ -234,7 +236,7 @@ _agent_host_alive() {
 }
 ''';
     // On Windows, ps -W / tasklist cannot inspect argv, so a live loopback
-    // login probe (302/303 + dsh-auth-* cookie) is required to reject recycled
+    // login probe (302/303 + kh-auth-* or legacy dsh-auth-* cookie) is required to reject recycled
     // or dead PIDs; on POSIX, _agent_host_alive already verified argv when curl
     // is unavailable.
     final noCurlResult = _windows ? '1' : '0';
@@ -245,7 +247,7 @@ _agent_host_alive() {
         '  if command -v curl >/dev/null 2>&1; then\n'
         '    AH=\$(curl --noproxy \'*\' -sS -D - -o /dev/null --max-time 2 "\$1" 2>/dev/null) || return 1\n'
         '    printf \'%s\\n\' "\$AH" | grep -Eq \'^HTTP/[0-9.]+[[:space:]]+30[23]([[:space:]]|\$)\' || return 1\n'
-        '    printf \'%s\\n\' "\$AH" | grep -Eiq \'^set-cookie:[[:space:]]*dsh-auth-\' || return 1\n'
+        '    printf \'%s\\n\' "\$AH" | grep -Eiq \'^set-cookie:[[:space:]]*(kh|dsh)-auth-\' || return 1\n'
         '    return 0\n'
         '  fi\n'
         '  return $noCurlResult\n'
@@ -350,6 +352,12 @@ fi''');
       }
     }
     if (_defaultCommand) b.write(_dshSearch);
+    // Keep custom launch commands and SSH hosts without an installed agent host independent.
+    final hive = _defaultCommand && joinHive;
+    if (hive) {
+      b.writeln('set --');
+      b.writeln('[ ! -f "$agentHostDshDir/hive.yml" ] || set -- --patch "$agentHostDshDir/hive.yml"');
+    }
     if (cwd != null && cwd.isNotEmpty) {
       b.writeln('cd ${remotePathExpr(cwd)} 2>/dev/null || printf \'$_tag nocwd\\n\'');
     }
@@ -358,7 +366,9 @@ fi''');
       ..writeln(': > "\$D/web.log"')
       ..writeln('NO_COLOR=1; export NO_COLOR')
       ..writeln('N=""; if command -v nohup >/dev/null 2>&1; then N=nohup; fi')
-      ..writeln('\$N $launchCommand --host 127.0.0.1 --port 0 --no-open </dev/null >>"\$D/web.log" 2>&1 &')
+      ..writeln(
+        '\$N $launchCommand --host 127.0.0.1 --port 0 --no-open${hive ? r' "$@"' : ''} </dev/null >>"\$D/web.log" 2>&1 &',
+      )
       ..writeln('P=\$!')
       ..writeln('_st "\$P" > "\$D/web.st"')
       ..writeln('printf \'%s\\n\' "\$P" > "\$D/web.pid"')

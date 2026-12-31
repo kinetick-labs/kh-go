@@ -184,6 +184,87 @@ A KH Go beta rebased onto upstream `2.1.2` (including the few commits after the 
 
 KH Go release notes are English-only; older upstream entries keep their original bilingual form.
 
+## 2.3.3 · 2026-12-23
+
+### English
+
+- **Skydive background screen** Search for an app and watch it run in a floating preview. Drag, resize or minimize the window. An in-page preview is available when the floating window cannot appear. Skydive now tells you if the selected app fails to open on the background screen.
+- **Control permissions** Manage all five switches on the Skydive home screen. Changes are saved for the next live session and persist after you stop. Allowing control of KH Go lets the assistant tap Stop and Confirm in the app.
+- **Main screen and voice** New users can tap Start and speak their task. Existing screen and voice preferences are preserved.
+- **Connections** Skydive updates its status as accessibility and services such as Shizuku connect or disconnect. The client no longer sends a hardcoded version header, and 403 errors have clearer guidance.
+
+## 2.3.2 · 2026-12-23
+
+### English
+
+- **Android hotfix** Restored Flutter plugin registration to fix the launch crash in 2.3.1. If you cannot open 2.3.1, install the full APK over it to keep your data. Do not uninstall the app or clear its data.
+- **Skydive Lab** Includes the fix for the UID 2000 package mismatch with Shizuku and wireless ADB. Users on 2.3.0 can update directly to 2.3.2 with a delta.
+
+## 2.3.1 · 2026-12-23
+
+### English
+
+- **Android · Skydive Lab** Fixed a startup failure on some devices where sending the first instruction with Shizuku or wireless ADB connected triggered a package name mismatch for UID 2000. Existing ADB pairings remain valid.
+
+## 2.3.0 · 2026-12-22
+
+### English
+
+Welcome to **KH Go `2.3.0`**! This release marks two major milestones: the experimental **Skydive Lab** on Android arrives on `main` — letting ChatGPT view your chosen screen live, talk with you by voice, annotate directly on screen, and operate your phone hands-free — alongside full **macOS (Apple Silicon & Intel)** and **Linux x64** Desktop apps joining Windows for complete three-platform desktop parity.
+
+If KH Go helps your workflow, please consider [giving the repository a Star on GitHub](https://github.com/ccch1mneyyy/dsh-go)!
+
+#### New Features
+
+- **Spotlight — Skydive Lab (Android live screen sharing, voice, on-screen annotations & control).**
+  - **See, speak, and act in real time:** Sign into an eligible ChatGPT subscription (credentials encrypted locally), describe a task or simply start speaking, and share your chosen screen (plus optional microphone) live with ChatGPT so it can see what is on screen, respond by voice, and drive actions directly.
+  - **Three control modes:** Choose **Background display** (operates on an isolated virtual display while you keep using your phone; default for single tasks), **Main screen** (via Shizuku, wireless ADB, or Root), or **Main screen · Accessibility** (works without Shizuku).
+  - **Live voice, unlimited on-screen drawings & dual pointer feel:** Includes live voice with speaker/interrupt controls and captions, unlimited on-screen pen/callout annotations (older strokes flatten onto a backing bitmap for lag-free rendering with one-tap clear), and selectable pointer modes — **Smooth first** (default, glides into place and re-checks safety rules before tapping) or **Speed first** (instant taps).
+  - **Refined floating island & safety guardrails:** Shares the new jitter-free center-expanding floating island with Phone Control to show sharing, approval, and safety-pause states; sharing starts only on explicit tap, and sensitive screens (banking, payments, passwords) inherit all Phone Control safety blocks.
+- **Full Desktop Trio — New macOS (Apple Silicon & Intel) & Linux x64 alongside Windows.**
+  - **macOS Desktop (macOS 13+, Apple Silicon & Intel `.dmg`):** Native shell with vertically centered traffic lights in a 40pt title bar, 6-language localized menu bar with `⌘` shortcuts, monochrome template menu bar icon, `⌘V` image/file paste & drag-and-drop, sound cues, Launch at Login, hide-on-close / clean `⌘Q` host shutdown, Login Keychain storage, bundled Node 22 + npm, and SHA-256/signature-verified in-app `.dmg` updates (not yet Apple-notarized; allow on first launch in System Settings).
+  - **Linux x64 Desktop (`.AppImage` & `.tar.gz`):** Self-contained Ubuntu 22.04 (glibc 2.35) baseline with bundled Node 22 and automatic autostart path updates when upgrading AppImages.
+  - **Windows Desktop (`-setup.exe` & `.zip`):** Continues in lockstep on the shared desktop shell, managed host, and encrypted gateway.
+- **Agent Hive ecosystem & UX overhaul.**
+  - **KH Web & official KH Desktop integration:** Interoperates with KH Web and official KH Desktop with native session/plugin reuse, session invites, member picking, and local-log ACP history backfill.
+  - **Multi-instance backends & per-seat configuration:** Add multiple instances of the same backend into a Hive, configure model / reasoning effort / workspace per seat, and let members invite peers on demand.
+  - **Refreshed Hive group chat & overview:** Switchable Bubble (default, with embedded reply quotes) and Plain-text styles with explicit sender/recipient headers and timestamps, redesigned overview/member sidebar, and a seekable activity timeline.
+- **Expanded media channels:** Added **Qwen, Zhipu, MiniMax, and xAI** provider channels for media and models.
+
+#### Fixes
+
+- **Cross-host Hive reliability.** Hardened cross-host delivery receipts, ordering, and recovery; fixed Hive relay backpressure deadlocks and KH Go Remote reconnect issues.
+- **Media, external Agents & UI polish.** Fixed image-generation approvals, Windows/OHOS issues, and collapse leaks; fixed 1970 timestamps in external Agent session lists, `acp:dsh` empty fallback, and stale temp-directory spam; fixed gray background flash on capsule expand/collapse and a pure-black annotation NaN crash in Skydive.
+
+## 2.2.0 · 2026-12-20
+
+### English
+
+This release follows `2.1.2` with major cross-network Agent Hive upgrades and a leap forward for the native plugin ecosystem: zero-dependency self-hosted blind relays with WebRTC P2P direct upgrades, built-in KH Go Remote support without installing KH, desktop SSH Hive hosting, the **NA v1.5** plugin expansion (full UI seams, external-agent UI parity, hooks/KV storage, offline sandbox canvases, and declarative theme packs), and multi-backend MCP sharing.
+
+If KH Go helps your workflow, please consider [giving the repository a Star on GitHub](https://github.com/ccch1mneyyy/dsh-go)!
+
+#### New Features
+
+- **Cross-network self-hosted relay & P2P, built-in KH Go Remote, and Desktop SSH Hive.**
+  - **Account-free blind relay & WebRTC P2P upgrade:** Added a zero-dependency encrypted blind relay (`services/gateway-relay` for Node 22/Docker and Cloudflare Workers Durable Objects) with Noise IK end-to-end encryption, `&r=` relay pairing links, post-pairing relay editing, and automatic in-band WebRTC DataChannel P2P upgrades (HarmonyOS stays on pure relay).
+  - **Built-in KH Go Remote on Desktop (no KH required):** `agent-host` now ships a native `ds-harness-remote` v1 adapter supporting email/password + 2FA, OAuth QR sign-in, 8-digit pairing codes, and self-hosted servers so external agents join cross-network Hives without installing KH.
+  - **Unified public-key routing & multi-source Hives:** Mobile automatically merges LAN-paired computers and matching KH Go Remote hosts by 32-byte identity key with smart `LAN → self-hosted relay/P2P → KH Go Remote` fallback, unified QR scanning, offline host removal, and clear LAN vs. cross-network indicators.
+  - **Desktop & mobile SSH Hive support:** Added the Desktop SSH hosts card and `joinHive` support across SSH hosts (including Agents-only mode without KH) with strict TOFU host-key pinning, plus mobile relay/SSH editing for paired computers.
+- **NA v1.5 native plugin expansion & external-agent UI parity.**
+  - **Full native UI seams:** Added plugin mount points across Settings groups, chat headers, empty-state starters, quick panels, drawers, terminal toolbars, overview cards, and file/artifact/diff contexts — all labeled with source plugin badges and user visibility/pinning controls.
+  - **External-agent UI parity:** Native plugin seams, custom `/` commands, `@` mentions, zero-WebView declarative fence cards, and persistent docks now work across Claude Code, Codex, and ACP agent chats.
+  - **Effects, hooks, KV storage, theme packs & sandbox canvases:** Added `attach`, parameterized `open`, and `prompt` effects, lifecycle hooks, opt-in `beforeSend` guards (off by default, fail-open with marketplace risk badges), private KV storage, desktop file capabilities, declarative theme packs with WCAG 4.5:1 contrast guards, and offline sandboxed canvases with automatic non-WebView fallback and web-slot deduplication.
+- **Multi-backend MCP sharing & plugin-gated Android Root foundation.**
+  - **Shared MCP across all Agent backends:** External backends (Claude Code, Codex, Antigravity, Gemini, OpenCode, Qwen, and custom ACP) can now access the Android phone-control MCP (`phone`) and plugin-registered MCP servers through `dsh-go-bridge`.
+  - **Plugin-gated Android Root foundation (restricted & off by default):** KH Go itself **does not bundle or enable Root access**, and strictly restricts Root permissions on the app side behind neutral plugin capability gating (immediately tearing down active processes and sessions when a plugin is disabled/uninstalled or Safe Mode is entered). This release only provides the underlying gated infrastructure for advanced users to explore at their own discretion after understanding the risks.
+
+#### Fixes
+
+- **Keep active external turns stoppable.** Fixed an issue where streaming external Agent turns (especially Claude Code) could drop back to `idle` and hide the stop button due to feed compaction or state sync gaps, ensuring reliable live status and cancellation.
+- **Desktop workspace folder picker fallback.** Fixed adding a workspace on local Desktop engines stalling on `pickerUnavailable`; local hosts now fall back to the native system folder picker and allow direct typed path creation.
+- **One-tap DeepSeek account switch on missing API key.** When signed into a DeepSeek account while an older chat remains on the API key route, the missing-credential notice now offers a one-tap switch to the DeepSeek account route and retries automatically.
+
 ## 2.1.2 · 2026-12-19
 
 ### 中文

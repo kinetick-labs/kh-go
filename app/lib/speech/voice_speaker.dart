@@ -43,7 +43,7 @@ class VoiceOutputEvent {
   final int? end;
 
   /// For [VoiceOutputEventType.start] of fetched WAV audio: how open her
-  /// mouth should be every 40 ms (companionLoudness).
+  /// mouth should be every 40 ms (voiceLoudness).
   final List<double>? loudness;
 }
 
@@ -222,7 +222,7 @@ class VoiceSpeaker {
   // The room and shared voice settings use the same native player and cache.
   static int _previews = 0;
   // Private native receipts distinguish the parts of a single failed external line.
-  static const _fallbackPrefix = 'companion-fallback-';
+  static const _fallbackPrefix = 'voice-fallback-';
   static int _fallbackSerial = 0;
   void Function(VoiceOutputEvent)? _fallbackReceipt;
   bool _pumping = false;
@@ -384,7 +384,7 @@ class VoiceSpeaker {
   }
 
   Future<File> _write(String id, VoiceAudioChannelAudio audio) async {
-    final file = File('${(await _folder()).path}/companion-voice-$id.${audio.ext}');
+    final file = File('${(await _folder()).path}/voice-$id.${audio.ext}');
     await file.writeAsBytes(audio.bytes, flush: true);
     return file;
   }

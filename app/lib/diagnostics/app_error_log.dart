@@ -19,6 +19,11 @@ class AppErrorRecord {
   final String message;
   final String stack;
 
+  static final _location = RegExp(
+    r'\((package:(?:kh_app|flutter)/[A-Za-z0-9_/.-]{1,120}\.dart:[0-9]{1,7}:[0-9]{1,7})\)',
+  );
+  Iterable<String> get sourceLocations => _location.allMatches(stack).map((m) => m[1]!);
+
   Map<String, Object?> toJson() => {
     'at': at.toUtc().toIso8601String(),
     'source': source.name,

@@ -275,6 +275,7 @@
   "remoteErrHostsRetry": "호스트 목록을 불러오지 못했어요 · 탭하여 다시 시도",
   "remoteNoHosts": "아직 호스트가 없어요",
   "remoteRelaySetupHelp": "호스트의 KH Go에 원격 플러그인을 설치하고 로그인하세요",
+  "remoteRelayHostsTitle": "KH Go Remote",
   "remoteRelaySignOutTitle": "KH Go Remote에서 로그아웃할까요?",
   "remoteRelaySignOutBody": "계정에서 이 휴대폰이 제거돼요. 호스트의 KH Go와 대화에는 영향이 없으며 언제든 다시 로그인할 수 있어요.",
   "remoteRelaySignInTitle": "KH Go Remote 로그인",
@@ -570,5 +571,18 @@
   "remoteHarnessLoginRequired": "Paste a login link from Kinetick Harness or enter its token",
   "remoteHarnessSignInAgain": "Sign in again",
   "remoteHarnessSaved": "Saved",
-  "remoteConnectedDirect": "Connected directly"
+  "remoteConnectedDirect": "Connected directly",
+  "remoteConsole": "원격 콘솔",
+  "remoteWebConsole": "웹 원격 콘솔",
+  "remoteSshConnectionMode": "연결 방식",
+  "remoteSshModeAgentHostHelp": "KH 설치 없이 호스트에 Node 22+만 있으면 에이전트를 자동 관리하고 하이브에도 합류해요",
+  "remoteSshAgentHostFooter": "호스트에 Node 22+만 있으면 첫 연결 시 경량 에이전트 호스트를 자동으로 배치해요.",
+  "remoteSshJoinHive": "하이브 자동 합류",
+  "remoteSshJoinHiveHelp": "호스트를 전환하지 않고도 하이브에서 이 호스트의 에이전트를 바로 호출할 수 있어요",
+  "remoteRemoveHost": "호스트 제거",
+  "remoteRemoveHostTitle": "‘{name}’을(를) 제거할까요?",
+  "remoteRemoveHostBody": "이 기기와 호스트 간의 연결 권한을 해제합니다. 계정의 다른 기기에는 영향을 주지 않습니다. 다시 연결하려면 재페어링하거나 로그인하세요.",
+  "remoteHostRemoved": "‘{name}’을(를) 제거했습니다",
+  "remoteErrRemoveHostUnsupported": "이 서버는 아직 호스트 직접 제거를 지원하지 않습니다. 웹 콘솔에서 관리해 주세요.",
+  "remoteOpenConsoleShort": "웹 콘솔"
 }

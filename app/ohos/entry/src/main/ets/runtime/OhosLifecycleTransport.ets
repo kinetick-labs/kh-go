@@ -82,7 +82,7 @@ export class OhosLifecycleTransport implements LifecycleTransport {
         cookies = typeof value === 'string' ? [value] : value;
       });
       const matches = cookies.map((value: string): string => value.split(';')[0])
-        .filter((value: string): boolean => /^dsh-auth-[A-Za-z0-9_-]+=[A-Za-z0-9_.-]+$/.test(value));
+        .filter((value: string): boolean => /^(?:kh|dsh)-auth-[A-Za-z0-9_-]+=[A-Za-z0-9_.-]+$/.test(value));
       if (login.responseCode !== 303 || matches.length !== 1) throw new LifecycleFailure('ohos_lifecycle_auth');
       this.cookie = matches[0];
     }

@@ -71,5 +71,98 @@
   "marketFlagCanvasBody": "Includes a custom local canvas view with bundled static assets and no network access",
   "marketFeatureNativeCanvas": "Offline canvas",
   "marketFeatureNativeTheme": "Themes",
-  "marketFeatureNativeHooks": "Lifecycle hooks"
+  "marketFeatureNativeHooks": "Lifecycle hooks",
+  "@plugslotsPluginSource": {
+    "placeholders": {
+      "plugin": {
+        "type": "String"
+      }
+    }
+  },
+  "@plugslotsTerminalRunConfirmBody": {
+    "placeholders": {
+      "plugin": {
+        "type": "String"
+      },
+      "cwd": {
+        "type": "String"
+      },
+      "command": {
+        "type": "String"
+      }
+    }
+  },
+  "@plugslotsWantsDiff": {
+    "placeholders": {
+      "plugin": {
+        "type": "String"
+      }
+    }
+  },
+  "@plugslotsFenceExpand": {
+    "placeholders": {
+      "plugin": {
+        "type": "String"
+      }
+    }
+  },
+  "@plugslotsPinLimit": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "@plugslotsAttachFailed": {
+    "placeholders": {
+      "plugin": {
+        "type": "String"
+      }
+    }
+  },
+  "@plugslotsAttachLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@plugslotsBeforeSendBlocked": {
+    "placeholders": {
+      "plugin": {
+        "type": "String"
+      },
+      "warning": {
+        "type": "String"
+      }
+    }
+  },
+  "@plugslotsBeforeSendConfirmTitle": {
+    "placeholders": {
+      "plugin": {
+        "type": "String"
+      }
+    }
+  },
+  "@plugslotsBeforeSendModifiedToast": {
+    "placeholders": {
+      "plugin": {
+        "type": "String"
+      }
+    }
+  },
+  "@plugslotsCanvasCircuitOpen": {
+    "placeholders": {
+      "plugin": {
+        "type": "String"
+      }
+    }
+  },
+  "@plugslotsCanvasOpenLinkTitle": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  }
 }

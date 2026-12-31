@@ -96,6 +96,8 @@ versionCode = (年 - 2026) × 10^8 + MMDDhhmm      时钟固定按 UTC+8
    python3 tooling/release_assets.py --notes notes.md      # 产物在 dist/
    ```
 
+   桌面安装包一起收录：Windows 加 `--desktop-setup <-setup.exe 或 .zip>`；macOS 加两次 `--desktop-macos kh-go-macos-<arm64|x64>-<版本>.dmg`（来自发版提交上「Desktop macOS」工作流的产物，或本机 `tooling/build-desktop-macos.sh`），分别写进 `assets["macos-arm64"]`、`assets["macos-x64"]`，Mac 上的应用内更新按芯片取自己那份。
+
    顺带为最近 3 个已发布版本各做一个增量补丁（`--delta-from N`，`0` 不做、不联网）：用 `gh` 取各版的 arm64 APK（缓存在 `~/.cache/dshgo-release/apk/`，按该版的 `SHA256SUMS` 核对），只留不到整包 60 % 的，写进 `dist/`、`SHA256SUMS` 和 `update.json` 的 `patches`。换了运行时的版本补丁接近整包，会全部被丢掉，正常。格式、App 端回落规则和实测大小见 `docs/design/delta-update.md`。
 
 5. **上传并上线**：用 `release_assets.py` 打印的 `gh release create …` 把 `dist/` 挂到 GitHub Release。测试版（版本名带 `-`）加 `--prerelease`。KH Go 的更新检查读发行列表，预发布也会被看到。

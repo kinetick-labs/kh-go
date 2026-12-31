@@ -275,6 +275,7 @@
   "remoteErrHostsRetry": "ホスト一覧を取得できませんでした · タップで再試行",
   "remoteNoHosts": "ホストはまだありません",
   "remoteRelaySetupHelp": "ホストの KH Go に Remote プラグインをインストールしてログインしてください",
+  "remoteRelayHostsTitle": "KH Go Remote",
   "remoteRelaySignOutTitle": "KH Go Remote からログアウトしますか？",
   "remoteRelaySignOutBody": "このスマホをアカウントから解除します。ホスト上の KH Go とチャットには影響せず、いつでも再ログインできます。",
   "remoteRelaySignInTitle": "KH Go Remote にログイン",
@@ -570,5 +571,18 @@
   "remoteHarnessLoginRequired": "Paste a login link from Kinetick Harness or enter its token",
   "remoteHarnessSignInAgain": "Sign in again",
   "remoteHarnessSaved": "Saved",
-  "remoteConnectedDirect": "Connected directly"
+  "remoteConnectedDirect": "Connected directly",
+  "remoteConsole": "リモートコンソール",
+  "remoteWebConsole": "Web リモートコンソール",
+  "remoteSshConnectionMode": "接続モード",
+  "remoteSshModeAgentHostHelp": "KH のインストール不要。ホストに Node 22+ があればエージェントを自動管理し、ハイブにも参加できます",
+  "remoteSshAgentHostFooter": "ホストに Node 22+ があれば、初回接続時に軽量なエージェントホストを自動配置します。",
+  "remoteSshJoinHive": "ハイブに自動参加",
+  "remoteSshJoinHiveHelp": "ホストを切り替えずにハイブからこのホストのエージェントを直接呼び出せます",
+  "remoteRemoveHost": "ホストを削除",
+  "remoteRemoveHostTitle": "「{name}」を削除しますか？",
+  "remoteRemoveHostBody": "この端末とホスト間の接続許可を解除します。アカウント内の他の端末には影響しません。再接続する場合は再度ペアリングまたはログインしてください。",
+  "remoteHostRemoved": "「{name}」を削除しました",
+  "remoteErrRemoveHostUnsupported": "このサーバーはホストの直接削除にまだ対応していません。Web コンソールで管理してください。",
+  "remoteOpenConsoleShort": "Web コンソール"
 }

@@ -15,9 +15,9 @@ HttpOverrides? _http;
 void _freshBinding() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
   final current = HttpOverrides.current;
-  if (current != null) {
-    HttpOverrides.global = _http ??= _WidgetTestHttp(current);
-  }
+  // A previous file may have disabled HTTP overrides for its real sockets.
+  // Restore the binding's mock before the next file's widget tests.
+  HttpOverrides.global = _http ??= _WidgetTestHttp(current);
   binding.platformDispatcher.clearAllTestValues();
   for (final view in binding.platformDispatcher.views) {
     view.reset();
@@ -34,10 +34,21 @@ void _freshBinding() {
 class _WidgetTestHttp extends HttpOverrides {
   _WidgetTestHttp(this.refusing);
 
-  final HttpOverrides refusing;
+  final HttpOverrides? refusing;
 
   @override
-  HttpClient createHttpClient(SecurityContext? context) => TestWidgetsFlutterBinding.instance.inTest
-      ? refusing.createHttpClient(context)
-      : super.createHttpClient(context);
+  HttpClient createHttpClient(SecurityContext? context) {
+    if (!TestWidgetsFlutterBinding.instance.inTest) {
+      return super.createHttpClient(context);
+    }
+    final refusing = this.refusing;
+    if (refusing != null) {
+      return refusing.createHttpClient(context);
+    }
+    // A bundled file may have cleared the overrides at load time. Never fall
+    // back to a real socket client in a widget test; plain tests keep real I/O.
+    return super.createHttpClient(context)
+      ..connectionFactory = (uri, proxyHost, proxyPort) =>
+          Future<ConnectionTask<Socket>>.error(const SocketException('widget test network disabled'));
+  }
 }

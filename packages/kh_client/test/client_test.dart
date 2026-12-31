@@ -80,6 +80,19 @@ void main() {
       );
     });
 
+    test('login accepts the current KH cookie and legacy DSH cookie', () async {
+      for (final name in ['kh-auth-test', 'dsh-auth-test']) {
+        host.loginCookieName = name;
+        final connection = DshConnection(host.baseUri);
+        addTearDown(connection.close);
+        final cookie = await connection.login(FakeDsh.token);
+        expect(cookie.name, name);
+        expect(cookie.header, '$name=${FakeDsh.cookieValue}');
+        expect(await connection.checkHealth(), DshHealth.ok);
+        connection.close();
+      }
+    });
+
     test('remote failures, void results and carrier refusals are typed', () async {
       host.handlers['session/selectModel'] = (_) => {
         'ok': false,

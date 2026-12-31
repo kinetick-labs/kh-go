@@ -9,7 +9,7 @@ const speak = (f, id, text = '这是一句系统朗读。', extra = {}) => call(
 const phases = f => f.events.filter(e => e.channel === 'dsh/companion_voice').map(e => [e.type, e.id]);
 const pcm = (f, id = 'pcm') => f.call(f.pcm, 'open', { id, rate: 24000, call: false, levels: false }).done;
 
-test('actual EntryAbility registers Android companion-voice contract and offline system TTS', async () => {
+test('actual EntryAbility registers the independent system TTS contract', async () => {
   const f = systemTtsFixture();
   assert.deepEqual(await ready(f), { value: true }, 'SYSTEM_TTS_UNAVAILABLE');
   assert.equal(f.channels.filter(c => c.name === 'dsh/companion_voice').length, 1);
@@ -24,12 +24,11 @@ test('actual EntryAbility registers Android companion-voice contract and offline
   assert.deepEqual(await call(f, 'stop'), { value: null });
 });
 
-test('channel method names and argument keys agree with unchanged Android source', () => {
-  const android = fs.readFileSync(new URL('../../../app/android/app/src/main/kotlin/io/github/ccch1mneyyy/kh_app/companion/CompanionVoicePlugin.kt', import.meta.url), 'utf8');
-  for (const method of ['ready', 'speak', 'play', 'stop']) assert(android.includes('"' + method + '" ->'));
-  for (const key of ['language', 'id', 'text', 'rate', 'pitch', 'flush', 'path']) assert(android.includes('("' + key + '")'));
-  for (const type of ['start', 'range', 'done', 'stopped', 'error']) assert(android.includes('send("' + type + '"'));
-  assert(android.includes('CHANNEL = "dsh/companion_voice"'));
+test('channel method names and argument keys agree with the independent Dart voice contract', () => {
+  const dart = fs.readFileSync(new URL('../../../app/lib/speech/voice_speaker.dart', import.meta.url), 'utf8');
+  for (const method of ['ready', 'speak', 'play', 'stop']) assert(dart.includes("invokeMethod") && dart.includes("'" + method + "'"));
+  for (const key of ['language', 'id', 'text', 'rate', 'pitch', 'flush', 'path']) assert(dart.includes("'" + key + "'"));
+  assert(dart.includes("MethodChannel('dsh/companion_voice')"));
 });
 
 test('queued sentences use unique legal native IDs and wait for audible completion', async () => {

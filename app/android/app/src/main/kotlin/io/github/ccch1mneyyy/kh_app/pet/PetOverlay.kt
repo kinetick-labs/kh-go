@@ -52,11 +52,13 @@ import io.github.ccch1mneyyy.kh_app.MainActivity
 import io.github.ccch1mneyyy.kh_app.R
 import io.github.ccch1mneyyy.kh_app.nativemedia.MicArbiter
 import io.github.ccch1mneyyy.kh_app.phone.PhoneControl
+import io.github.ccch1mneyyy.kh_app.phone.a11y.IslandStage
 import io.github.ccch1mneyyy.kh_app.phone.a11y.PhoneA11yService
 import io.github.ccch1mneyyy.kh_app.runtime.DshService
 import io.github.ccch1mneyyy.kh_app.runtime.RuntimeController
 import io.github.ccch1mneyyy.kh_app.shortcuts.EntryActivity
 import io.github.ccch1mneyyy.kh_app.voice.WavRecorder
+
 import java.util.Calendar
 import java.util.IdentityHashMap
 import java.util.concurrent.Executors
@@ -119,6 +121,7 @@ internal object PetOverlay {
     /** 问一句's bar: as wide as there is room beside the pet, within these. */
     private const val ASK_MIN_DP = 240f
     private const val ASK_MAX_DP = 360f
+
     /** Less than this much recording is nothing heard (the composer's rule, 0.3 s at 16 kHz). */
     private const val MIN_WAV_BYTES = 44 + 9_600
     /** A recording held this long without the system silencing it is a real one. */
@@ -985,7 +988,7 @@ internal object PetOverlay {
 
     private fun update(v: View, p: WindowManager.LayoutParams) {
         if (!alive(windowTickets[v])) return
-        try { wm?.updateViewLayout(v, p) } catch (e: Exception) { Log.w(TAG, "overlay update failed", e) }
+        try { if (v is IslandStage) v.update(p) else wm?.updateViewLayout(v, p) } catch (e: Exception) { Log.w(TAG, "overlay update failed", e) }
     }
 
     private fun remove(v: View) {
@@ -1057,7 +1060,7 @@ internal object PetOverlay {
                 } else {
                     false
                 }
-            }, add = { manager.addView(v, p) })
+            }, add = { if (v is IslandStage) v.attach(manager, p) else manager.addView(v, p) })
         } finally {
             scheduleCleanup()
         }
@@ -1836,11 +1839,9 @@ internal object PetOverlay {
         val body = f.body.at(at)
         val pet = ScreenRect(at.x + pv.reach.left, body.top, at.x + pv.reach.right, body.bottom)
         val w = AskPlace.width(pet, dock.side, area, gap, margin, ctx.dp(ASK_MIN_DP), ctx.dp(ASK_MAX_DP))
-        // The card is placed; its window is the card and the shadow round it.
         val s = view.shadePx
         val (_, h) = view.measureFor(w + 2 * s)
         val pos = AskPlace.beside(pet, dock.side, w, h - 2 * s, area, gap, margin)
-        // The one window that takes focus, and only while it is open: the keyboard needs it.
         val params = baseParams(w + 2 * s, WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH).apply {
             flags = flags and WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE.inv()
             softInputMode = WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE or WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING
@@ -1869,7 +1870,6 @@ internal object PetOverlay {
         val request = ++askRequest
         callDart("askTarget", mapOf("fresh" to fresh)) { raw ->
             if (request != askRequest || askView !== view) return@callDart
-            // No answer: nothing known to stand in the way; a send hands the text to the app.
             askTarget = AskTarget.fromMap(raw) ?: AskTarget(null, null, null, AskTarget.VOICE_OFF)
             showTarget(view)
         }
@@ -1883,7 +1883,7 @@ internal object PetOverlay {
         view.setState(problem = t.problem != null)
     }
 
-    private fun askListener(ticket: OverlayWindowOwner.Ticket) = object : AskBarView.Listener {
+    private fun askListener(ticket: OverlayWindowOwner.Ticket) = object : AskListener {
         override fun onSend(text: String) {
             if (alive(ticket)) sendAsk(text)
         }
@@ -1922,7 +1922,6 @@ internal object PetOverlay {
         val v = askView ?: return
         val p = askParams ?: return
         val ctx = hostContext ?: return
-        // Use the laid-out position, not params.y (which may already contain a pending move).
         val location = IntArray(2).also(v::getLocationOnScreen)
         val gap = ctx.dp(8f)
         val y = when {
@@ -1935,11 +1934,6 @@ internal object PetOverlay {
         update(v, p)
     }
 
-    /**
-     * Sends through Dart's own send path. Sent: the bar goes and the pet thinks. Refused (the
-     * engine is off, no host, the send failed): the bar says why and keeps the text. No Dart to
-     * answer: the app comes up with the text in a new chat's composer, unsent.
-     */
     private fun sendAsk(text: String) {
         val view = askView ?: return
         val send = askDraftState.beginSend(text) ?: return
@@ -1959,20 +1953,15 @@ internal object PetOverlay {
                 r?.get("sent") == true -> {
                     Log.i(TAG, "ask sent (${if (chat?.sessionId == null) "new chat" else "same chat"})")
                     if (completion.cleared) {
-                        // A reopened bar shares this draft. Clear its copy too so closing it
-                        // cannot resurrect text the host already accepted.
                         askView?.input?.setText("")
                         prefs.edit().remove("ask_draft").apply()
                     }
-                    if (current && completion.cleared) {
-                        removeAsk()
-                    }
+                    if (current && completion.cleared) removeAsk()
                 }
                 r != null -> if (current) {
                     view.setState(sending = false)
                     view.setStatus((r["problem"] as? String) ?: AppStrings.get(app, R.string.pet_ask_failed), error = true)
                 }
-                // Closed meanwhile, the text stays the bar's draft (removeAsk kept it).
                 current -> {
                     removeAsk()
                     openIntent(EntryActivity.newChat(app).putExtra(EntryActivity.EXTRA_TEXT, text), null)
@@ -2013,13 +2002,13 @@ internal object PetOverlay {
         }
     }
 
-    private fun startRecording(view: AskBarView) {
+    private fun startRecording(view: AskSurface) {
         stopRecording()
         val gen = ++recording
         lateinit var r: WavRecorder
         r = WavRecorder(
             maxSeconds = 60,
-            onLevel = {},
+            onLevel = { value -> main.post { if (gen == recording) askView?.level(value) } },
             onLimit = { main.post { if (gen == recording) micUp(cancelled = false) } },
             onError = { main.post {
                 if (gen == recording && recorder === r) {
@@ -2045,7 +2034,7 @@ internal object PetOverlay {
      * Android hands a background app silence instead of the microphone (while-in-use, docs/design/
      * pets.md §6.3): the recording then goes to the app, brought to the front with the text so far.
      */
-    private fun checkSilenced(r: WavRecorder, view: AskBarView) {
+    private fun checkSilenced(r: WavRecorder, view: AskSurface) {
         if (Build.VERSION.SDK_INT < 29) return
         val am = app.getSystemService(AudioManager::class.java) ?: return
         val mine = am.activeRecordingConfigurations.filter { it.clientAudioSessionId == r.sessionId }
@@ -2055,7 +2044,7 @@ internal object PetOverlay {
         foregroundVoice(view)
     }
 
-    private fun foregroundVoice(view: AskBarView) {
+    private fun foregroundVoice(view: AskSurface) {
         if (askView !== view) return
         stopRecording()
         // Keep the overlay draft until the app accepts the handoff. A vendor

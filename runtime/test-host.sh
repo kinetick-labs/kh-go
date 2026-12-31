@@ -2,7 +2,7 @@
 # Smoke-tests a built x86_64 rootfs on an x86_64 Linux host with bubblewrap (no proot: the
 # Termux proot is a bionic binary). Runs the guest half of manifest.launch.argv (from
 # `/usr/bin/env -i` on) exactly as the app would, then checks: pnpm and its registry plus a
-# real `dsh plugin` add/remove, token line, auth exchange, static health URL, graceful SIGTERM
+# real `kh plugin` add/remove, token line, auth exchange, static health URL, graceful SIGTERM
 # via the pid file, an offline start, and the route guard patch plus dsh-go-bridge
 # (runtime/tests/route-guard.mjs against every registered route), and the native plugin protocol
 # end to end (runtime/tests/native-bridge.mjs --shipped) and its v1.2 capabilities
@@ -63,7 +63,7 @@ PY
 run() {  # run [extra bwrap args...] -- argv...
   local -a extra=()
   while [[ "$1" != "--" ]]; do extra+=("$1"); shift; done; shift
-  bwrap --bind "$ROOT" / --dev /dev --proc /proc --bind "$ROOT/var/lib/dsh-app/shm" /dev/shm \
+  bwrap --bind "$ROOT" / --dev /dev --proc /proc --bind "$ROOT/var/lib/kh-app/shm" /dev/shm \
     --unshare-user --uid 0 --gid 0 --unshare-ipc --unshare-uts --die-with-parent --chdir /root \
     "${extra[@]}" "$@"
 }
@@ -74,7 +74,7 @@ FAILED=0
 trap 'kill $(jobs -pr) 2>/dev/null || true; wait' EXIT
 
 echo "== versions"
-run -- "${GUEST[@]:0:${#GUEST[@]}-3}" /bin/bash -c 'set -eo pipefail; node --version; npm --version; dsh --version 2>&1 | sed -n "1,3p"; head -2 /etc/os-release' || fail versions
+run -- "${GUEST[@]:0:${#GUEST[@]}-3}" /bin/bash -c 'set -eo pipefail; node --version; npm --version; kh --version 2>&1 | sed -n "1,3p"; head -2 /etc/os-release' || fail versions
 
 if [[ "$NETWORK" == 1 ]]; then
 echo "== python / pip / venv / git / certificates / dpkg consistency (network)"
@@ -98,21 +98,21 @@ run --share-net -- "${GUEST[@]:0:${#GUEST[@]}-3}" /bin/bash -c '
 else echo "  (skipped: NETWORK=0)"; fi
 
 if [[ "$NETWORK" == 1 ]]; then
-echo "== pnpm, registries and a real plugin add/remove through dsh plugin (network)"
+echo "== pnpm, registries and a real plugin add/remove through kh plugin (network)"
 # A tiny published bundle (one dependency, no install scripts, older than pnpm's 24 h release cooldown).
 PLUGIN="${PLUGIN:-dsh-git-badge@0.20.1}"
 run --share-net -- "${GUEST[@]:0:${#GUEST[@]}-3}" /bin/bash -c '
   set -e
   echo "pnpm $(pnpm --version); pnpm registry: $(pnpm config get registry); npm registry: $(npm config get registry)"
   test "$(pnpm config get registry)" = https://registry.npmmirror.com/
-  export DSH_HOME=/tmp/dsh-plugin-test; rm -rf "$DSH_HOME"
-  SECONDS=0; dsh plugin --profile web add "$1" > /tmp/plugin-add.log 2>&1 || { tail -30 /tmp/plugin-add.log; exit 1; }
-  echo "added $1 in ${SECONDS}s; profile $(du -sh "$DSH_HOME/profiles/web" | cut -f1), store $(du -sh "$(pnpm store path)" | cut -f1)"
-  grep -q "\"${1%@*}\"" "$DSH_HOME/profiles/web/package.json"
-  dsh plugin --profile web remove "${1%@*}" > /tmp/plugin-remove.log 2>&1 || { tail -30 /tmp/plugin-remove.log; exit 1; }
-  if grep -q "\"${1%@*}\"" "$DSH_HOME/profiles/web/package.json"; then echo "still a dependency after remove"; exit 1; fi
-  rm -rf "$DSH_HOME"
-' _ "$PLUGIN" && pass "pnpm on PATH, npmmirror registry, dsh plugin add/remove $PLUGIN" || fail "pnpm / plugin install"
+  export KH_HOME=/tmp/kh-plugin-test; rm -rf "$KH_HOME"
+  SECONDS=0; kh plugin --profile web add "$1" > /tmp/plugin-add.log 2>&1 || { tail -30 /tmp/plugin-add.log; exit 1; }
+  echo "added $1 in ${SECONDS}s; profile $(du -sh "$KH_HOME/profiles/web" | cut -f1), store $(du -sh "$(pnpm store path)" | cut -f1)"
+  grep -q "\"${1%@*}\"" "$KH_HOME/profiles/web/package.json"
+  kh plugin --profile web remove "${1%@*}" > /tmp/plugin-remove.log 2>&1 || { tail -30 /tmp/plugin-remove.log; exit 1; }
+  if grep -q "\"${1%@*}\"" "$KH_HOME/profiles/web/package.json"; then echo "still a dependency after remove"; exit 1; fi
+  rm -rf "$KH_HOME"
+  ' _ "$PLUGIN" && pass "pnpm on PATH, npmmirror registry, kh plugin add/remove $PLUGIN" || fail "pnpm / plugin install"
 else echo "  (skipped: NETWORK=0)"; fi
 
 echo "== dsh web (online, port $PORT)"; SECONDS=0
@@ -120,44 +120,45 @@ LOG="$HERE/.work/$ABI/dsh-web.log"
 run --share-net -- "${GUEST[@]}" > "$LOG" 2>&1 &
 BG=$!
 token=""; for _ in $(seq 1 240); do
-  token="$(sed -n 's#^dsh web: http://127\.0\.0\.1:[0-9]*/?token=\([A-Za-z0-9_-]*\).*#\1#p' "$LOG" | head -1)"
+  token="$(sed -n 's#^\(dsh\|kh\) web: http://127\.0\.0\.1:[0-9]*/?token=\([A-Za-z0-9_-]*\).*#\2#p' "$LOG" | head -1)"
   [[ -n "$token" ]] && break; sleep 0.5
 done
-if [[ -n "$token" ]]; then pass "token line after ${SECONDS}s: $(grep -m1 '^dsh web:' "$LOG" | sed 's/token=.*/token=<redacted>/')"; else fail "no token line"; cat "$LOG"; fi
+if [[ -n "$token" ]]; then pass "token line after ${SECONDS}s: $(grep -m1 -E '^(dsh|kh) web:' "$LOG" | sed 's/token=.*/token=<redacted>/')"; else fail "no token line"; cat "$LOG"; fi
 B="http://127.0.0.1:$PORT"
 code="$(curl -s -o /dev/null -w '%{http_code}' "$B/")"; [[ "$code" == 401 ]] && pass "GET / without cookie -> 401" || fail "GET / -> $code"
 hdr="$(curl -s -D - -o /dev/null "$B/?token=$token")"
 cookie="$(sed -n 's/^[Ss]et-[Cc]ookie: \([^;]*\).*/\1/p' <<<"$hdr" | head -1)"
-grep -q '^HTTP/1.1 303' <<<"$hdr" && [[ "$cookie" == dsh-auth-* ]] && pass "token exchange -> 303 + ${cookie%%=*}=…" || fail "token exchange: $hdr"
+grep -q '^HTTP/1.1 303' <<<"$hdr" && [[ "$cookie" == kh-auth-* || "$cookie" == dsh-auth-* ]] && pass "token exchange -> 303 + ${cookie%%=*}=…" || fail "token exchange: $hdr"
 code="$(curl -s -o /dev/null -w '%{http_code}' -H "Cookie: $cookie" "$B/")"; [[ "$code" == 200 ]] && pass "GET / with cookie -> 200" || fail "GET / with cookie -> $code"
 asset="$(curl -s -H "Cookie: $cookie" "$B/" | grep -oE '(src|href)="\./[^"]+\.(js|css|svg|ico|png)"' | head -1 | sed -E 's/^(src|href)="\.//; s/"$//')"
 if [[ -n "$asset" ]]; then
   code="$(curl -s -o /dev/null -w '%{http_code}' "$B$asset")"; [[ "$code" == 200 ]] && pass "static $asset without cookie -> 200" || fail "static $asset -> $code"
 fi
-pid="$(cat "$ROOT/tmp/dsh-web.pid" 2>/dev/null || true)"
+pid="$(cat "$ROOT/tmp/kh-web.pid" "$ROOT/tmp/dsh-web.pid" 2>/dev/null || true)"
+pid="${pid%%$'\n'*}"
 if [[ -n "$pid" ]] && grep -q 'lib/bin.js' "/proc/$pid/cmdline" 2>/dev/null; then
-  pass "pid file names the dsh node process ($pid)"
-  kill -TERM "$pid"     # what the app does: SIGTERM the pid from {ROOTFS}/tmp/dsh-web.pid
+  pass "pid file names the web node process ($pid)"
+  kill -TERM "$pid"     # what the app does: SIGTERM the pid from the runtime's web.pid file
 else
-  fail "pid file missing or not the dsh process"; kill -TERM "$BG" 2>/dev/null || true
+  fail "pid file missing or not the web process"; kill -TERM "$BG" 2>/dev/null || true
 fi
 for _ in $(seq 1 40); do kill -0 "$BG" 2>/dev/null || break; sleep 0.25; done
 if kill -0 "$BG" 2>/dev/null; then fail "still running 10s after SIGTERM"; kill -KILL "$BG"
 else
   rc=0; wait "$BG" || rc=$?
-  [[ $rc == 0 ]] && pass "dsh exited after SIGTERM (rc=$rc)" || fail "dsh exited after SIGTERM (rc=$rc)"
+  [[ $rc == 0 ]] && pass "web exited after SIGTERM (rc=$rc)" || fail "web exited after SIGTERM (rc=$rc)"
 fi
 
 echo "== dsh web offline (no network namespace access)"
 LOG2="$HERE/.work/$ABI/dsh-web-offline.log"
 run --unshare-net -- "${GUEST[@]}" > "$LOG2" 2>&1 &
 BG=$!
-ok=0; for _ in $(seq 1 240); do grep -q '^dsh web: http' "$LOG2" && { ok=1; break; }; kill -0 "$BG" 2>/dev/null || break; sleep 0.5; done
+  ok=0; for _ in $(seq 1 240); do grep -q -E '^(dsh|kh) web: http' "$LOG2" && { ok=1; break; }; kill -0 "$BG" 2>/dev/null || break; sleep 0.5; done
 [[ $ok == 1 ]] && pass "starts and prints the token line without network" || { fail "offline start"; tail -20 "$LOG2"; }
 kill -TERM "$BG" 2>/dev/null || true; wait "$BG" 2>/dev/null || true
 
-echo "== route guard patch and dsh-go-bridge (port $((PORT + 1)))"
-python3 -I - "$ROOT" "$HERE/patches/pins.json" "$MANIFEST" "$HERE" <<'PY' && pass "patched webserver matches pins.json; bridge at /opt/dsh-go; overlay loads it" || fail "patch / bridge layout"
+echo "== route guard patch and KH bridge (port $((PORT + 1)))"
+python3 -I - "$ROOT" "$HERE/patches/pins.json" "$MANIFEST" "$HERE" <<'PY' && pass "patched webserver matches pins.json; bridge at /opt/kh-go; overlay loads it" || fail "patch / bridge layout"
 import hashlib, importlib.util, json, os, sys
 root, pins, manifest, runtime = sys.argv[1:5]
 spec = importlib.util.spec_from_file_location('rtbuild', os.path.join(runtime, 'lib/rtbuild.py'))
@@ -174,11 +175,17 @@ for name in m["dshPatches"]:
         if rel in terminal:
             assert terminal[rel] == pin["before"], (name, rel, 'broken ordered hash chain')
         terminal[rel] = pin["after"]
+prefix = next(path for path in ("opt/kh", "opt/dsh") if os.path.isdir(os.path.join(root, path)))
 for rel, expected in terminal.items():
-    got = hashlib.sha256(open(os.path.join(root, "opt/dsh", rel), "rb").read()).hexdigest()
+    got = hashlib.sha256(open(os.path.join(root, prefix, rel), "rb").read()).hexdigest()
     assert got == expected, (rel, got)
-assert os.path.isfile(os.path.join(root, "opt/dsh-go/dsh-go-bridge/lib/client.js"))
-assert "/opt/dsh-go/dsh-go-bridge/lib/index.js" in open(os.path.join(root, "etc/dsh-app/dsh-web.patch.yml")).read()
+bridge = next(path for path in ("opt/kh-go/dsh-go-bridge", "opt/dsh-go/dsh-go-bridge")
+              if os.path.isdir(os.path.join(root, path)))
+assert os.path.isfile(os.path.join(root, bridge, "lib/client.js"))
+overlay = next(path for path in ("etc/kh-app/kh-web.patch.yml", "etc/dsh-app/dsh-web.patch.yml")
+               if os.path.isfile(os.path.join(root, path)))
+assert "/opt/kh-go/dsh-go-bridge/lib/index.js" in open(os.path.join(root, overlay)).read() or \
+       "/opt/dsh-go/dsh-go-bridge/lib/index.js" in open(os.path.join(root, overlay)).read()
 PY
 rm -rf "$ROOT/tmp/route-probe"; mkdir -p "$ROOT/tmp/route-probe"
 cp "$HERE/tests/route-probe/"* "$HERE/tests/route-guard.mjs" "$ROOT/tmp/route-probe/"
@@ -187,12 +194,12 @@ GPORT=$((PORT + 1))
 GUARD_GUEST=("${GUEST[@]}")   # same launch, another port, plus the test-only probe plugin
 GUARD_GUEST[-1]="${GUARD_GUEST[-1]/--port $PORT/--port $GPORT}"
 # extra overlays go right after the shipped one: options after the app's own flags reach the app
-GUARD_GUEST[-1]="${GUARD_GUEST[-1]/dsh-web.patch.yml/dsh-web.patch.yml --patch /tmp/route-probe/probe.patch.yml}"
+GUARD_GUEST[-1]="${GUARD_GUEST[-1]/.patch.yml/.patch.yml --patch /tmp/route-probe/probe.patch.yml}"
 LOG3="$HERE/.work/$ABI/dsh-web-guard.log"
 run --share-net -- "${GUARD_GUEST[@]}" > "$LOG3" 2>&1 &
 BG=$!
 token=""; for _ in $(seq 1 240); do
-  token="$(sed -n 's#^dsh web: http://127\.0\.0\.1:[0-9]*/?token=\([A-Za-z0-9_-]*\).*#\1#p' "$LOG3" | head -1)"
+  token="$(sed -n 's#^\(dsh\|kh\) web: http://127\.0\.0\.1:[0-9]*/?token=\([A-Za-z0-9_-]*\).*#\2#p' "$LOG3" | head -1)"
   [[ -n "$token" ]] && break; kill -0 "$BG" 2>/dev/null || break; sleep 0.5
 done
 if [[ -n "$token" ]]; then
@@ -202,7 +209,8 @@ if [[ -n "$token" ]]; then
 else
   fail "dsh web with the route probe did not start"; tail -20 "$LOG3"
 fi
-pid="$(cat "$ROOT/tmp/dsh-web.pid" 2>/dev/null || true)"
+pid="$(cat "$ROOT/tmp/kh-web.pid" "$ROOT/tmp/dsh-web.pid" 2>/dev/null || true)"
+pid="${pid%%$'\n'*}"
 [[ -n "$pid" ]] && kill -TERM "$pid" 2>/dev/null || kill -TERM "$BG" 2>/dev/null || true
 wait "$BG" 2>/dev/null || true
 
@@ -215,23 +223,24 @@ printf -- '- insert:\n    - id: fx-usage\n      name: /tmp/native-test/fixtures/
 NPORT=$((PORT + 2))
 NATIVE_GUEST=("${GUEST[@]}")
 NATIVE_GUEST[-1]="${NATIVE_GUEST[-1]/--port $PORT/--port $NPORT}"
-NATIVE_GUEST[-1]="${NATIVE_GUEST[-1]/dsh-web.patch.yml/dsh-web.patch.yml --patch /tmp/native-test/fixtures.patch.yml}"
+NATIVE_GUEST[-1]="${NATIVE_GUEST[-1]/.patch.yml/.patch.yml --patch /tmp/native-test/fixtures.patch.yml}"
 LOG4="$HERE/.work/$ABI/dsh-web-native.log"
 run --share-net -- "${NATIVE_GUEST[@]}" > "$LOG4" 2>&1 &
 BG=$!
 token=""; for _ in $(seq 1 240); do
-  token="$(sed -n 's#^dsh web: http://127\.0\.0\.1:[0-9]*/?token=\([A-Za-z0-9_-]*\).*#\1#p' "$LOG4" | head -1)"
+  token="$(sed -n 's#^\(dsh\|kh\) web: http://127\.0\.0\.1:[0-9]*/?token=\([A-Za-z0-9_-]*\).*#\2#p' "$LOG4" | head -1)"
   [[ -n "$token" ]] && break; kill -0 "$BG" 2>/dev/null || break; sleep 0.5
 done
 if [[ -n "$token" ]]; then
-  run --share-net --setenv DSH_GO_BRIDGE_LIB /opt/dsh-go/dsh-go-bridge/lib/native -- \
+  run --share-net --setenv DSH_GO_BRIDGE_LIB /opt/kh-go/dsh-go-bridge/lib/native -- \
     /opt/node/bin/node /tmp/native-test/native-bridge.mjs "http://127.0.0.1:$NPORT" "$token" --shipped \
     && pass "native plugin protocol: contributions, views, stream, invoke, deferred results, guard, degrade, reload" \
     || fail "native plugin protocol checks (see above)"
 else
   fail "dsh web with the native fixtures did not start"; tail -20 "$LOG4"
 fi
-pid="$(cat "$ROOT/tmp/dsh-web.pid" 2>/dev/null || true)"
+pid="$(cat "$ROOT/tmp/kh-web.pid" "$ROOT/tmp/dsh-web.pid" 2>/dev/null || true)"
+pid="${pid%%$'\n'*}"
 [[ -n "$pid" ]] && kill -TERM "$pid" 2>/dev/null || kill -TERM "$BG" 2>/dev/null || true
 wait "$BG" 2>/dev/null || true
 rm -rf "$ROOT/tmp/native-test"
@@ -245,28 +254,29 @@ printf -- '- insert:\n    - id: fx-voice\n      name: /tmp/native-test/fixtures/
 VPORT=$((PORT + 3))
 VOICE_GUEST=("${GUEST[@]}")
 VOICE_GUEST[-1]="${VOICE_GUEST[-1]/--port $PORT/--port $VPORT}"
-VOICE_GUEST[-1]="${VOICE_GUEST[-1]/dsh-web.patch.yml/dsh-web.patch.yml --patch /tmp/native-test/voice.patch.yml}"
+VOICE_GUEST[-1]="${VOICE_GUEST[-1]/.patch.yml/.patch.yml --patch /tmp/native-test/voice.patch.yml}"
 LOG5="$HERE/.work/$ABI/dsh-web-native-v12.log"
 run --share-net -- "${VOICE_GUEST[@]}" > "$LOG5" 2>&1 &
 BG=$!
 token=""; for _ in $(seq 1 240); do
-  token="$(sed -n 's#^dsh web: http://127\.0\.0\.1:[0-9]*/?token=\([A-Za-z0-9_-]*\).*#\1#p' "$LOG5" | head -1)"
+  token="$(sed -n 's#^\(dsh\|kh\) web: http://127\.0\.0\.1:[0-9]*/?token=\([A-Za-z0-9_-]*\).*#\2#p' "$LOG5" | head -1)"
   [[ -n "$token" ]] && break; kill -0 "$BG" 2>/dev/null || break; sleep 0.5
 done
 if [[ -n "$token" ]]; then
-  run --share-net --setenv DSH_GO_BRIDGE_LIB /opt/dsh-go/dsh-go-bridge/lib/native -- \
+  run --share-net --setenv DSH_GO_BRIDGE_LIB /opt/kh-go/dsh-go-bridge/lib/native -- \
     /opt/node/bin/node /tmp/native-test/native-capabilities-live.mjs "http://127.0.0.1:$VPORT" "$token" \
     && pass "native plugins v1.2: declarations, negotiation, media, micro, capability events, leases" \
     || fail "native plugins v1.2 checks (see above)"
 else
   fail "dsh web with the v1.2 fixture did not start"; tail -20 "$LOG5"
 fi
-pid="$(cat "$ROOT/tmp/dsh-web.pid" 2>/dev/null || true)"
+pid="$(cat "$ROOT/tmp/kh-web.pid" "$ROOT/tmp/dsh-web.pid" 2>/dev/null || true)"
+pid="${pid%%$'\n'*}"
 [[ -n "$pid" ]] && kill -TERM "$pid" 2>/dev/null || kill -TERM "$BG" 2>/dev/null || true
 wait "$BG" 2>/dev/null || true
 rm -rf "$ROOT/tmp/native-test"
 
-echo "== dsh home after runs"; ls -A "$ROOT/root/.dsh" | head -20
+echo "== KH home after runs"; ls -A "$ROOT/root/.kh" | head -20
 echo "== direct glibc launch (Linux source build; Android permission/lifecycle still needs a device)"
 if [[ -n "${DIRECT_PROOT:-}" ]]; then
   # Earlier plugin/route tests exercise mutable profile state. Use another

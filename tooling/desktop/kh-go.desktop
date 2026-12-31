@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=KH Go
+Comment=KH Go desktop client
+Exec=kh_go
+Icon=kh-go
+Terminal=false
+Categories=Development;Utility;Network;
+StartupNotify=true
+StartupWMClass=com.kineticklabs.khgo

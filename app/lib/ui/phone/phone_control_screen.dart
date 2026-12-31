@@ -17,6 +17,7 @@ import '../../state/phone_overlay_prefs.dart';
 import '../../state/phone_skills_state.dart';
 import '../../state/phone_state.dart';
 import '../../state/phone_turn_end.dart';
+import '../../state/skydive_state.dart';
 import '../common/app_sheet.dart';
 import '../common/app_dialog.dart';
 import '../common/ask_ai.dart';
@@ -27,6 +28,7 @@ import '../settings/background_guide_page.dart';
 import '../settings/index/spots.dart';
 import '../settings/index/spot_anchor.dart';
 import '../common/list_page_row.dart';
+import '../common/status_chip.dart';
 import '../common/overview_card.dart';
 import '../features/feature_kit.dart';
 import '../shell/page_frame.dart';
@@ -50,6 +52,7 @@ import 'phone_skills_page.dart';
 import 'phone_widgets.dart';
 import 'restricted_settings_guide.dart';
 import 'screen_text_sheet.dart';
+import 'skydive/skydive_lab_page.dart';
 
 extension PhoneConfirmModeText on PhoneConfirmMode {
   String get label => switch (this) {
@@ -71,16 +74,16 @@ extension PhoneConfirmModeText on PhoneConfirmMode {
   };
 }
 
-/// Where a row of 确认方式's 「这些由你来操作」 goes.
+/// Where a row of confirmation modes and the user-controlled actions goes.
 enum _ConfirmLink { appRules, unlocks }
 
-/// 设置 → 手机操控: the master switch behind
-/// the 显著披露, permission status with fixes, a test read, 不打扰模式, the app
+/// Settings → Phone control: the master switch behind
+/// the disclosure, permission status with fixes, a test read, Do Not Disturb mode, the app
 /// list and the action log.
 class PhoneControlScreen extends ConsumerStatefulWidget {
   const PhoneControlScreen({super.key});
 
-  /// Entries shown in 「最近操作」 on this page.
+  /// Entries shown in Recent actions on this page.
   static const recentCount = 3;
 
   @override
@@ -123,7 +126,7 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen> {
 
   Future<void> _onResume() async {
     unawaited(ref.read(phoneLinkProvider.notifier).refresh());
-    // Notifications, 实时活动 or the vendor's permission may have changed in the system settings.
+    // Notifications, live activity or the vendor's permission may have changed in system settings.
     ref.invalidate(phoneSystemIslandProvider);
     final read = ++_resumeRead;
     await _phone.refreshStatus();
@@ -171,8 +174,8 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen> {
       ..showSnackBar(SnackBar(content: Text(text)));
   }
 
-  /// 确认方式: the three ways, then what stays with the person whichever is
-  /// picked (so 全程自动 stopping at a password isn't taken for a fault),
+  /// Confirmation modes: the three ways, then what stays with the person whichever is
+  /// picked (so Full automatic stopping at a password isn't taken for a fault),
   /// with the two places those are changed.
   Future<void> _pickConfirmMode(PhoneConfirmMode current) async {
     final picked = await showAppSheet<Object>(
@@ -226,7 +229,7 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen> {
     }
     final next = picked is PhoneConfirmMode ? picked : null;
     if (next == null || next == current) return;
-    // 本任务免确认 needs no notice: each task still asks once, at its start.
+    // Per-task confirmation needs no notice: each task still asks once, at its start.
     if (next == PhoneConfirmMode.always) {
       final ok = await confirmRisk(context, RiskNotices.phoneConfirmAlways);
       if (!ok || !mounted) return;
@@ -519,6 +522,10 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen> {
           const QuietSpinner(padding: EdgeInsets.symmetric(vertical: 32))
         else if (ready) ...[
           if (status.enabled) ..._setup(status) else const _WhatItDoes(),
+          if (ref.watch(operatingSystemProvider) == 'android') ...[
+            gap,
+            _SkydiveEntryCard(onTap: () => _push(const SkydiveLabPage())),
+          ],
           gap,
           ..._rules(state),
           gap,
@@ -831,7 +838,7 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen> {
 
   Future<void> _setSystemIsland(bool on) => ref.read(phoneOverlayPrefsProvider.notifier).setSystemIsland(on);
 
-  /// 悬浮条: 闲置时不透明度, 闲置时自动收起, 屏幕边缘光效, 用系统灵动岛显示, 完成后返回 dsh-go.
+  /// Floating bar: idle opacity, auto-collapse, edge glow, system island, return to KH Go when done.
   Widget _floatingBar() {
     final overlay = ref.watch(phoneOverlayPrefsProvider);
     final returnAfterDone = ref.watch(phoneReturnPrefProvider);
@@ -1109,8 +1116,8 @@ class _WhatItDoes extends StatelessWidget {
   }
 }
 
-/// 确认方式's 「这些由你来操作」: the hard rules still in place (a lifted one
-/// drops out), the 不碰 list, and where each is changed. The lines start where
+/// Confirmation modes and user-controlled actions: the hard rules still in place (a lifted one
+/// drops out), the do-not-touch list, and where each is changed. The lines start where
 /// the rows' titles do.
 class _YoursGroup extends ConsumerWidget {
   const _YoursGroup({required this.onLink});
@@ -1184,7 +1191,7 @@ class _YoursGroup extends ConsumerWidget {
   }
 }
 
-/// 手机技能 · 已学会 6 项 · 2 份待确认 (docs/design/phone-control.md).
+/// Phone skills: learned items and drafts awaiting confirmation (docs/design/phone-control.md).
 class _SkillsRow extends ConsumerWidget {
   const _SkillsRow();
 
@@ -1208,6 +1215,49 @@ class _SkillsRow extends ConsumerWidget {
       onTap: () =>
           Navigator.of(context)
               .push(MaterialPageRoute<void>(builder: (_) => PhoneSkillsPage(drafts: drafts > 0 && skills == 0))),
+    );
+  }
+}
+
+class _SkydiveEntryCard extends ConsumerWidget {
+  const _SkydiveEntryCard({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final (creds, enabled, active, voiceEnabled, activeVoice) = ref.watch(
+      skydiveStateProvider.select(
+        (s) => (s.credentials, s.useAsExperimentalChannel, s.sessionActive, s.voiceEnabled, s.activeVoiceEnabled),
+      ),
+    );
+    final showVoiceIcon = active ? activeVoice : voiceEnabled;
+    final subtitle = active
+        ? (activeVoice ? 'Live voice control is running · Tap to control' : 'Live session is running · Tap to view and control')
+        : enabled && creds != null
+        ? '${voiceEnabled ? 'Live voice is ready' : 'Experimental channel enabled'} · ${creds.email ?? creds.planLabel}'
+        : creds != null
+        ? 'Signed in (${creds.planLabel}) · Tap to open the lab'
+        : 'Not signed in to ChatGPT · Tap to open the lab';
+    final (chipTone, chipLabel) = active
+        ? (StatusTone.ok, 'Running')
+        : enabled && creds != null
+        ? (StatusTone.ok, voiceEnabled ? 'Voice on' : 'Enabled')
+        : creds != null
+        ? (StatusTone.idle, creds.planLabel)
+        : (StatusTone.idle, 'Experimental');
+    return ListPageCard(
+      children: [
+        ListPageRow(
+          key: const ValueKey('phone-skydive-entry'),
+          icon: showVoiceIcon ? AppIcons.voice : AppIcons.running,
+          title: 'Skydive live vision channel',
+          subtitle: subtitle,
+          trailing: StatusChip(tone: chipTone, label: chipLabel),
+          chevron: true,
+          onTap: onTap,
+        ),
+      ],
     );
   }
 }

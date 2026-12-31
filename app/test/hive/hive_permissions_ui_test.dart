@@ -20,6 +20,7 @@ import 'package:kh_app/ui/hive/hive_panel.dart';
 import 'package:kh_app/ui/hive/hive_recipient.dart' show HiveDial;
 import 'package:kh_app/ui/hive/room_page.dart';
 import 'package:kh_app/ui/hive/room_side.dart';
+import 'package:kh_app/ui/theme/app_icons.dart';
 import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,6 +28,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../chat/support/harness.dart';
 import 'hive_sample.dart';
+import 'hive_seats.dart';
 
 class _TestRiskStore implements RiskNoticeStore {
   @override
@@ -52,7 +54,8 @@ class _RecordingHiveWatch extends HiveWatch {
   @override
   Future<String> openRoom({
     required String text,
-    required List<String> agents,
+    List<String> agents = const [],
+    List<RoomMemberSpec>? members,
     String? title,
     String? cwd,
     Map<String, String> folders = const {},
@@ -60,7 +63,11 @@ class _RecordingHiveWatch extends HiveWatch {
     bool each = false,
     List<String> first = const [],
   }) async {
-    opened.add((agents: agents, modes: Map<String, String>.from(modes), each: each));
+    final effectiveAgents = members != null && members.isNotEmpty ? [for (final m in members) m.agent] : agents;
+    final effectiveModes = members != null && members.isNotEmpty
+        ? {for (final m in members) m.agent: ?m.mode}
+        : Map<String, String>.from(modes);
+    opened.add((agents: effectiveAgents, modes: effectiveModes, each: each));
     return 'r9';
   }
 
@@ -138,7 +145,8 @@ void main() {
     // Switch to "各想各的" (each mode): per-agent badges remain visible and interactive!
     await tester.tap(find.text('Each alone'));
     await pumpFrames(tester);
-    expect(find.byKey(const ValueKey('new-room-modes')), findsOneWidget);
+    expect(claudeBadge, findsOneWidget);
+    expect(codexBadge, findsOneWidget);
 
     // Toggle off Antigravity and toggle on phone DSH so we have Claude, Codex, DSH.
     Finder joins(String name) => find.descendant(of: find.byKey(const ValueKey('new-room-who')), matching: find.text(name));
@@ -225,11 +233,13 @@ void main() {
     await pumpFrames(tester);
 
     // Open RoomSide by tapping the room title pill.
-    await tester.tap(find.text('登录重构'));
+    await tester.tap(find.text('Login refactor'));
     await pumpFrames(tester);
     expect(find.byType(RoomSide), findsOneWidget);
 
-    // Member rows show their live permission badges.
+    // Member rows unfold to their live permission badges; what asks nothing at all is marked without that.
+    expect(find.byIcon(AppIcons.permissionRisky), findsOneWidget);
+    await unfoldSeats(tester);
     expect(find.descendant(of: find.byType(RoomSide), matching: find.byType(HiveModeBadge)), findsNWidgets(3));
     expect(find.descendant(of: find.byType(RoomSide), matching: find.text('Auto')), findsOneWidget);
     expect(find.descendant(of: find.byType(RoomSide), matching: find.text('Bypass')), findsOneWidget);
@@ -237,7 +247,13 @@ void main() {
 
     // Failure case: setSeatMode error stays inline inside showHiveSeatModeSheet.
     watch.seatModeError = const DshRemoteException('failed', 'seat offline');
-    await tester.tap(find.descendant(of: find.byType(RoomSide), matching: find.text('Auto')));
+    final claudeBadge = find.descendant(
+      of: find.descendant(of: find.byType(RoomSide), matching: find.byKey(const ValueKey('claude'))),
+      matching: find.byType(HiveModeBadge),
+    );
+    await tester.ensureVisible(claudeBadge);
+    await tester.pump();
+    await tester.tap(claudeBadge);
     await pumpFrames(tester);
     expect(find.text('Claude permissions'), findsOneWidget);
     await tester.tap(find.text('Plan mode'));
@@ -430,6 +446,11 @@ void main() {
     );
     await pumpFrames(tester);
 
+    // For good, and why not, are a step beyond once and no.
+    expect(find.text('允许此类 · git status'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('hive-ask-more')).first);
+    await pumpFrames(tester);
+
     // 1) Preserves real narrow backend rule label instead of overwriting with "总是允许".
     expect(find.text('Allow similar · git status'), findsOneWidget);
     expect(find.text('Always allow'), findsNothing);
@@ -450,8 +471,9 @@ void main() {
     await pumpFrames(tester);
     expect(find.text('发布渠道？'), findsOneWidget);
     expect(find.text('Less'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('hive-asks-toggle-more')));
     await tester.tap(find.byKey(const ValueKey('hive-asks-toggle-more')));
-    await pumpFrames(tester);
+    await pumpFrames(tester, 10);
     expect(find.text('发布渠道？'), findsNothing);
 
     // 4) Unobtrusive reject-reason toggle passes text + option to watch.answerAsk.
@@ -560,6 +582,7 @@ void main() {
     await tester.tap(find.byType(HiveDial));
     await pumpFrames(tester);
     expect(find.byType(RoomMemberRow), findsNWidgets(2));
+    await unfoldSeats(tester);
     expect(find.text('Bypass'), findsOneWidget);
     expect(find.text('Read-only'), findsOneWidget);
     expect(find.text('Ask'), findsNothing);
@@ -570,6 +593,7 @@ void main() {
     await tester.tap(find.text('待唤醒房间'));
     await pumpFrames(tester);
     expect(find.byType(RoomSide), findsOneWidget);
+    await unfoldSeats(tester);
     expect(find.descendant(of: find.byType(RoomSide), matching: find.text('Bypass')), findsOneWidget);
     expect(find.descendant(of: find.byType(RoomSide), matching: find.text('Read-only')), findsOneWidget);
     expect(find.descendant(of: find.byType(RoomSide), matching: find.text('Ask')), findsNothing);
@@ -628,7 +652,7 @@ void main() {
     ];
 
     final model = HiveModel.of(sources);
-    final claudeCell = model.cells.values.firstWhere((c) => c.agent == 'claude' && !c.isYou);
+    final claudeCell = model.who(model.room('r-sleep')!.cells['claude'])!;
     await tester.pumpWidget(
       testApp(
         overrides: [

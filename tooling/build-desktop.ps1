@@ -58,7 +58,8 @@ $buildArgs = @(
   'build', 'windows', '--release', '--no-pub',
   '--build-name', $version,
   '--build-number', "$code",
-  "--dart-define=KH_APP_VERSION=$appVersion"
+  "--dart-define=KH_APP_VERSION=$appVersion",
+  "--dart-define=DSH_APP_VERSION=$appVersion"
 ) + $entryArgs
 
 if ($DryRun) {
@@ -141,7 +142,7 @@ try {
   "version $appVersion"
 
   if (-not $NoZip) {
-    $target = Join-Path $outAbs "dsh-go-windows-x64-$version$(if ($Entry) { '-entry' }).zip"
+    $target = Join-Path $outAbs "kh-go-windows-x64-$version$(if ($Entry) { '-entry' }).zip"
     if (Test-Path -LiteralPath $target) { Remove-Item -LiteralPath $target -Force }
     Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $target
     "built $target"
@@ -171,7 +172,7 @@ try {
       if ($LASTEXITCODE -ne 0) { throw 'make-installer-art.py failed' }
 
       $iss = Join-Path $PSScriptRoot 'desktop/installer.iss'
-      $setupBase = "dsh-go-windows-x64-$version-setup"
+      $setupBase = "kh-go-windows-x64-$version-setup"
       & $isccExe `
         "/DAppVersion=$version" `
         "/DStageDir=$stage" `

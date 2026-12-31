@@ -516,7 +516,7 @@ jobs:
           node="$(ls -d "$KH_IOS_ENGINE_WORK"/node-v*-darwin-arm64/bin/node)"
           "$node" tooling/ios/engine-smoke/tools-check.mjs --simulator "$KH_SIMULATOR" --app app/build/ios/iphonesimulator/Runner.app --work "$RUNNER_TEMP/tools-check"
 
-      - name: Exercise Swift phone and companion voice contracts
+      - name: Exercise Swift phone contracts
         id: swift
         if: ${{ !inputs.regression_only && !inputs.archive_only && !cancelled() && steps.prepare.outcome == 'success' }}
         working-directory: app
@@ -524,7 +524,7 @@ jobs:
           suites="IOSPhoneSelfRunnerTests IOSPhonePairingStoreTests IOSPhoneCoreDeviceTests IOSPhoneScreenTests
             IOSPhoneDDIBackgroundTests IOSPhoneOperationTests IOSPhoneApprovalTests IOSPhoneClipboardTests
             IOSPhoneXCTestObservationTests IOSPhoneRPCDispatchTests IOSPhoneTaskConsentTests
-            IOSPhoneResultEnvelopeTests IOSCompanionVoiceTests IOSAudioSessionCoordinatorTests"
+            IOSPhoneResultEnvelopeTests IOSAudioSessionCoordinatorTests"
           only=(); for suite in $suites; do only+=("-only-testing:RunnerTests/$suite"); done
           bundle="$RUNNER_TEMP/swift-contracts.xcresult"
           status=0

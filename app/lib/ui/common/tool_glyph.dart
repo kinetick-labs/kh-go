@@ -16,10 +16,10 @@ import '../theme/semantic_colors.dart';
 /// -present、-ralph。MCP 工具形如 `mcp__server__tool`。
 abstract final class ToolGlyphs {
   static ToolTone toneFor(String name) => switch (name) {
-    'bash' || 'pwsh' || 'job_output' || 'job_list' || 'job_kill' => ToolTone.terminal,
+    'bash' || 'pwsh' || 'job_output' || 'job_list' || 'job_kill' || 'forget' => ToolTone.terminal,
     'read' || 'read_image' || 'present' => ToolTone.read,
     'write' || 'edit' || 'str_replace_editor' => ToolTone.edit,
-    'grep' || 'glob' => ToolTone.search,
+    'grep' || 'glob' || 'recall' => ToolTone.search,
     'web_fetch' || 'web_search' => ToolTone.web,
     'subagent' ||
     'send_message' ||
@@ -33,7 +33,7 @@ abstract final class ToolGlyphs {
     'peers_wait' ||
     'peers_read' ||
     'peers_work' => ToolTone.agent,
-    'todo_write' || 'create_goal' || 'get_goal' || 'update_goal' || 'ask_user_question' => ToolTone.plan,
+    'todo_write' || 'create_goal' || 'get_goal' || 'update_goal' || 'ask_user_question' || 'remember' => ToolTone.plan,
     _ => ToolTone.neutral,
   };
 
@@ -61,6 +61,7 @@ abstract final class ToolGlyphs {
     'todo_write' => AppIcons.todo,
     'create_goal' || 'get_goal' || 'update_goal' => AppIcons.goal,
     'ask_user_question' => AppIcons.question,
+    'remember' || 'recall' || 'forget' => AppIcons.bookmark,
     _ when name.startsWith('mcp__') => AppIcons.plugin,
     _ => AppIcons.tool,
   };
@@ -97,6 +98,8 @@ abstract final class ToolGlyphs {
     'peers_wait' => appL10n.peersToolWait,
     'peers_read' => appL10n.peersToolRead,
     'peers_work' => appL10n.peersWorkLook,
+    'remember' || 'forget' => appL10n.botsToolMemory,
+    'recall' => appL10n.botsToolRecall,
     _ when name.startsWith('mcp__') => name.split('__').last,
     _ => name,
   };

@@ -374,7 +374,7 @@ test('unknown price needs exact approval and request exposes no fake estimate', 
   const f = await fixture(t, 'ark-image'); let reason;
   f.context.approve = async text => { reason = text; return 'rejected'; };
   await assert.rejects(admitGeneration(request('ark-image', { refs: [join(f.workspace, 'private.png')] }), f.context), { code: 'approval_required' });
-  assert.ok(reason.includes('private.png')); assert.ok(reason.includes('https://ark.cn-beijing.volces.com')); assert.ok(reason.includes('不是报价'));
+  assert.ok(reason.includes('private.png')); assert.ok(reason.includes('https://ark.cn-beijing.volces.com')); assert.ok(reason.includes('not a quote or provider charge limit'));
   assert.equal(f.wires.length, 0);
   assert.equal((await createBudgetLedger(join(f.context.hostStateDir, 'budget')).snapshot()).requests.length, 0);
 });

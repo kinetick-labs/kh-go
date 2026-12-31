@@ -3613,18 +3613,12 @@ class L10nEs extends L10n {
 
   @override
   String peersCut(int count, String agent) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return '$countString caracteres más en el chat de $agent';
+    return '$count caracteres más en el chat de $agent';
   }
 
   @override
   String peersWhole(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return 'Ver completo · $countString caracteres';
+    return 'Ver completo · $count caracteres';
   }
 
   @override
@@ -8451,6 +8445,83 @@ class L10nEs extends L10n {
   String get computerRename => 'Nombre';
 
   @override
+  String get computerScanConnectSubtitle => 'Detecta automáticamente códigos QR de KH Go de escritorio y KH Go Remote';
+
+  @override
+  String computerErrRelayAuth(String name) {
+    return 'El relé rechazó el token de acceso para $name. Comprueba el token y vuelve a vincular.';
+  }
+
+  @override
+  String computerErrRelayBusy(String name) {
+    return 'El relé de $name está ocupado. Inténtalo de nuevo en unos momentos.';
+  }
+
+  @override
+  String get computerPairRelay => 'Relé';
+
+  @override
+  String get computerPairRelayTokenTitle => 'Se requiere token de acceso del relé';
+
+  @override
+  String get computerPairRelayTokenBody =>
+      'Este relé propio requiere un token de acceso. Introdúcelo para continuar; solo se guarda en el almacenamiento seguro de este dispositivo.';
+
+  @override
+  String get computerPairRelayTokenHint => 'Introduce el token de acceso del relé';
+
+  @override
+  String get computerPairRelayTokenSubmit => 'Continuar vinculación';
+
+  @override
+  String get computerPairErrRelayAuthInvalid => 'Token de acceso del relé no válido. Compruébalo e inténtalo de nuevo.';
+
+  @override
+  String get computerPairErrRelayBusy => 'El relé está ocupado en este momento. Inténtalo de nuevo en breve.';
+
+  @override
+  String get computerPairErrRelayUnreachable =>
+      'No se puede conectar con este equipo. Comprueba que esté en línea y que el relé esté disponible.';
+
+  @override
+  String get computerRelayUrlLabel => 'URL de relé propio (opcional)';
+
+  @override
+  String get computerRelayUrlHelp => 'Déjalo vacío para usar solo LAN — sin cuenta ni KH Go Remote';
+
+  @override
+  String get computerRelayTokenLabel => 'Token de acceso del relé (opcional)';
+
+  @override
+  String get computerScopeLanOnly => 'Solo LAN';
+
+  @override
+  String get computerScopeCrossNetwork => 'Fuera de LAN';
+
+  @override
+  String get computerScopeRelay => 'Relevo propio';
+
+  @override
+  String get computerPairScope => 'Alcance';
+
+  @override
+  String get computerPairLanOnlyHint =>
+      'Este código QR solo funciona en la misma red local. Para acceso remoto o por datos móviles, activa el relevo propio (sin inicio de sesión) o inicia sesión en KH Go Remote desde Dispositivos en tu ordenador.';
+
+  @override
+  String get computerPairRelayCrossNetHint =>
+      'Conecta directamente en la misma LAN y cambia automáticamente a tu relevo cifrado propio fuera de casa.';
+
+  @override
+  String get computerSectionLanOnlyFooter =>
+      'Los ordenadores marcados como Solo LAN requieren el mismo Wi-Fi que este teléfono. Para acceso remoto, activa el relevo propio (sin inicio de sesión) o KH Go Remote en Dispositivos del ordenador, o edita el relevo a la derecha.';
+
+  @override
+  String computerPairedLanOnlyNotice(String name) {
+    return 'Conectado a «$name» (solo LAN) · Activa el relevo propio o KH Go Remote en el ordenador para acceso remoto';
+  }
+
+  @override
   String get desktopChats => 'Chats';
 
   @override
@@ -8724,12 +8795,14 @@ class L10nEs extends L10n {
   String get desktopTipCopyPath => 'Haz clic derecho en un archivo de una tarjeta de cambios para copiar su ruta';
 
   @override
-  String get desktopTipShortcuts =>
-      'Enter envía y Shift+Enter inserta un salto de línea; presiona Ctrl+/ para ver todos los atajos';
+  String desktopTipShortcuts(String keys) {
+    return 'Enter envía y Shift+Enter inserta un salto de línea; presiona $keys para ver todos los atajos';
+  }
 
   @override
-  String get desktopTipSearch =>
-      'Presiona Ctrl+K para buscar chats, selecciona con las flechas y presiona Enter para abrir';
+  String desktopTipSearch(String keys) {
+    return 'Presiona $keys para buscar chats, selecciona con las flechas y presiona Enter para abrir';
+  }
 
   @override
   String get desktopAgentRunningHintBusy => 'Generando · clic derecho en Enviar para interrumpir';
@@ -8747,10 +8820,14 @@ class L10nEs extends L10n {
   String get desktopActivityTipEditResend => 'Clic derecho en el mensaje para editar y reenviar';
 
   @override
-  String get desktopActivityTipSearch => 'Presiona Ctrl+K para buscar chats';
+  String desktopActivityTipSearch(String keys) {
+    return 'Presiona $keys para buscar chats';
+  }
 
   @override
-  String get desktopActivityTipShortcuts => 'Presiona Ctrl+/ para ver todos los atajos';
+  String desktopActivityTipShortcuts(String keys) {
+    return 'Presiona $keys para ver todos los atajos';
+  }
 
   @override
   String get desktopFirewallMissingTitle => 'Permitir acceso en la red local';
@@ -8839,14 +8916,13 @@ class L10nEs extends L10n {
   String get desktopAutoStart => 'Iniciar al encender';
 
   @override
-  String get desktopAutoStartHint =>
-      'Abrir minimizado en la bandeja al iniciar sesión en Windows para mantener el host listo';
+  String get desktopAutoStartHint => 'Abrir minimizado en la bandeja al iniciar sesión para mantener el host listo';
 
   @override
   String get desktopReopenWizard => 'Volver a abrir el asistente';
 
   @override
-  String get desktopReopenWizardHint => 'Revisar de nuevo agentes locales, preferencias, vinculación móvil y firewall';
+  String get desktopReopenWizardHint => 'Revisar de nuevo agentes locales, preferencias y vinculación móvil';
 
   @override
   String get desktopPrefsTitle => 'Adapta el escritorio a tu ritmo';
@@ -8886,7 +8962,8 @@ class L10nEs extends L10n {
   String get desktopPhoneStep2 => 'Pulsa Escanear y apunta al código QR de la izquierda';
 
   @override
-  String get desktopPhoneStep3 => 'Conexión directa en red local y relevo cifrado automático fuera de casa';
+  String get desktopPhoneStep3 =>
+      'Conexión inmediata en la misma LAN; activa el relevo propio o KH Go Remote en Dispositivos para acceso remoto';
 
   @override
   String get desktopFirewallAllowed => 'Regla de entrada LAN permitida';
@@ -8915,6 +8992,263 @@ class L10nEs extends L10n {
   String desktopUpdateReadyPill(String version) {
     return 'Actualización $version lista';
   }
+
+  @override
+  String get desktopCrossNetworkSection => 'Entre redes';
+
+  @override
+  String get desktopRelayTitle => 'Relé propio';
+
+  @override
+  String get desktopRelayNoLoginBadge => 'Sin cuenta';
+
+  @override
+  String get desktopRelayHint => 'Sin cuenta: introduce la URL de tu relé para conectar cifrado entre redes';
+
+  @override
+  String get desktopRelayDeployNote =>
+      'Despliegue independiente con Docker o Cloudflare Workers, sin depender de KH Go Remote';
+
+  @override
+  String get desktopRelayStatusOff => 'Desactivado';
+
+  @override
+  String get desktopRelayStatusStandby => 'En espera';
+
+  @override
+  String get desktopRelayStatusConnecting => 'Conectando…';
+
+  @override
+  String get desktopRelayStatusConnected => 'Conectado';
+
+  @override
+  String get desktopRelayStatusError => 'Error';
+
+  @override
+  String get desktopRelayConfigure => 'Configurar';
+
+  @override
+  String get desktopRelayUrlLabel => 'URL del relé';
+
+  @override
+  String get desktopRelayUrlHint => 'https://relay.example.com';
+
+  @override
+  String get desktopRelayInvalidUrl =>
+      'Introduce una URL https:// válida (http:// solo se permite en redes locales o privadas)';
+
+  @override
+  String get desktopRelayTokenLabel => 'Token de acceso (opcional)';
+
+  @override
+  String get desktopRelayTokenHint => 'Solo si el relé requiere RELAY_TOKEN';
+
+  @override
+  String get desktopRelayTokenKeepHint => 'Configurado — deja vacío para mantenerlo';
+
+  @override
+  String get desktopRelayTokenConfigured => 'Token configurado';
+
+  @override
+  String get desktopRelayTokenClear => 'Borrar token';
+
+  @override
+  String get desktopRelayTokenWillClear => 'El token se borrará al guardar';
+
+  @override
+  String get desktopRelaySaveFailed => 'No se pudo guardar la configuración del relé. Inténtalo de nuevo.';
+
+  @override
+  String get desktopJoinRelayTokenBody =>
+      'El relé de este enlace requiere un token de acceso. Introdúcelo para continuar.';
+
+  @override
+  String get desktopJoinRelayAuthFailed => 'No se pudo unir; el relé rechazó el token de acceso';
+
+  @override
+  String get desktopRemoteAccountTitle => 'Self-hosted remote';
+
+  @override
+  String get desktopRemoteOptionalBadge => 'Opcional';
+
+  @override
+  String get desktopRemoteAccountHint =>
+      'Conecta varios equipos entre redes con una sola cuenta, o usa un servidor propio';
+
+  @override
+  String get desktopRemoteHostOnline => 'Host en línea';
+
+  @override
+  String get desktopRemoteHostOnlyBadge => 'Modo host vinculado';
+
+  @override
+  String get desktopRemoteHostOnlyHint =>
+      'Conectado por QR móvil; los teléfonos pueden acceder de forma remota. Inicia sesión con una cuenta para unirte a otros hosts.';
+
+  @override
+  String get desktopRemoteServerLabel => 'URL del servidor';
+
+  @override
+  String get desktopRemoteServerApply => 'Aplicar';
+
+  @override
+  String get desktopRemoteInvalidServer =>
+      'Introduce una URL https:// válida (http:// solo se permite en redes locales o privadas)';
+
+  @override
+  String get desktopRemoteOAuthWaiting => 'Completa el inicio de sesión en tu navegador…';
+
+  @override
+  String get desktopRemotePairStart => 'Vincular con QR del teléfono';
+
+  @override
+  String get desktopRemotePairQrHint => 'Escanea con KH Go en tu teléfono e introduce el código de 8 dígitos';
+
+  @override
+  String desktopRemotePairClaimedBy(String name) {
+    return 'Escaneado por “$name”';
+  }
+
+  @override
+  String get desktopRemotePairCodeHint => 'Introduce el código de 8 dígitos';
+
+  @override
+  String get desktopRemotePairConfirm => 'Confirmar vinculación';
+
+  @override
+  String get desktopRemotePasswordLogin => 'Correo y contraseña';
+
+  @override
+  String get desktopRemote2faHint => 'Introduce el código de verificación en dos pasos';
+
+  @override
+  String get desktopRemote2faSubmit => 'Verificar e iniciar sesión';
+
+  @override
+  String get desktopRemoteSiblingHosts => 'Otros hosts en esta cuenta';
+
+  @override
+  String get desktopRemoteNoSiblingHosts => 'Aún no hay otros hosts — pulsa actualizar para comprobar';
+
+  @override
+  String get desktopRemoteJoinHive => 'Unir a Colmena';
+
+  @override
+  String get desktopRemoteDisconnectHive => 'Desconectar';
+
+  @override
+  String get desktopRemoteInHive => 'En Colmena';
+
+  @override
+  String get desktopRemoteActionFailed => 'No se pudo completar la acción. Inténtalo de nuevo.';
+
+  @override
+  String get desktopRemoteCollapse => 'Ocultar';
+
+  @override
+  String get desktopSshTitle => 'Hosts SSH';
+
+  @override
+  String get desktopSshHint => 'Conecta directo a tus servidores — sin relé y sin instalar KH';
+
+  @override
+  String get desktopSshLeaveHive => 'Salir de Colmena';
+
+  @override
+  String get desktopSshHiveEnabled => 'Colmena activa';
+
+  @override
+  String get desktopSshHiveUnverified => 'Huella sin verificar';
+
+  @override
+  String get desktopPairScopeLanOnly =>
+      'QR solo LAN · Activa el relevo propio o KH Go Remote a la derecha para acceso remoto';
+
+  @override
+  String get desktopPairScopeRelay => 'Incluye relevo propio · Listo para acceso remoto';
+
+  @override
+  String get desktopPairScopeLanWithRemote => 'QR de LAN · Acceso remoto activo vía KH Go Remote';
+
+  @override
+  String get macAutoStartHint =>
+      'Iniciar al acceder al sistema sin abrir una ventana para que este host esté siempre listo';
+
+  @override
+  String get macCloseToMenuBar => 'Seguir en ejecución al cerrar la ventana';
+
+  @override
+  String get macCloseToMenuBarHint =>
+      'El host sigue en segundo plano; vuelve a abrirlo desde el Dock o la barra de menús. Si lo desactivas, cerrar la ventana cierra la app';
+
+  @override
+  String get macMenuAbout => 'Acerca de KH Go';
+
+  @override
+  String get macMenuBringAllToFront => 'Traer todo al frente';
+
+  @override
+  String get macMenuCloseWindow => 'Cerrar ventana';
+
+  @override
+  String get macMenuCopy => 'Copiar';
+
+  @override
+  String get macMenuCut => 'Cortar';
+
+  @override
+  String get macMenuEdit => 'Edición';
+
+  @override
+  String get macMenuFile => 'Archivo';
+
+  @override
+  String get macMenuFullScreen => 'Usar pantalla completa';
+
+  @override
+  String get macMenuHelp => 'Ayuda';
+
+  @override
+  String get macMenuHide => 'Ocultar KH Go';
+
+  @override
+  String get macMenuHideOthers => 'Ocultar otros';
+
+  @override
+  String get macMenuMinimize => 'Minimizar';
+
+  @override
+  String get macMenuPaste => 'Pegar';
+
+  @override
+  String get macMenuQuit => 'Salir de KH Go';
+
+  @override
+  String get macMenuRedo => 'Rehacer';
+
+  @override
+  String get macMenuSelectAll => 'Seleccionar todo';
+
+  @override
+  String get macMenuServices => 'Servicios';
+
+  @override
+  String get macMenuSettings => 'Configuración…';
+
+  @override
+  String get macMenuShowAll => 'Mostrar todo';
+
+  @override
+  String get macMenuUndo => 'Deshacer';
+
+  @override
+  String get macMenuView => 'Visualización';
+
+  @override
+  String get macMenuWindow => 'Ventana';
+
+  @override
+  String get macMenuZoom => 'Zoom';
 
   @override
   String get desktopWindowTrayHardwareRender => 'Restaurar renderizado por hardware y reiniciar';
@@ -12256,6 +12590,16 @@ class L10nEs extends L10n {
   String get harmonyPluginVoiceUnavailable => 'Este dispositivo no puede escucharte';
 
   @override
+  String get hiveDesktopChat => 'Abre el chat en KH Desktop o envía un mensaje al grupo de la colmena.';
+
+  @override
+  String get hiveUseCurrentDsh => 'Usar el chat actual de KH';
+
+  @override
+  String get hiveUseCurrentDshAbout =>
+      'Conserva el contexto y los ajustes. Los demás miembros podrán leer los mensajes nuevos.';
+
+  @override
   String get hiveTitle => 'Colmena';
 
   @override
@@ -12304,9 +12648,7 @@ class L10nEs extends L10n {
   String get hiveLastHour => 'Última hora';
 
   @override
-  String hiveBackToNow(String time) {
-    return '$time · Volver al presente';
-  }
+  String get hiveBackToNow => 'Volver al presente';
 
   @override
   String get hiveJustNow => 'Ahora mismo';
@@ -12619,6 +12961,36 @@ class L10nEs extends L10n {
   String get roomLess => 'Contraer';
 
   @override
+  String roomAsks(String who, String to) {
+    return '$who pregunta a $to';
+  }
+
+  @override
+  String roomReplies(String who, String to) {
+    return '$who responde a $to';
+  }
+
+  @override
+  String roomTells(String who, String to) {
+    return '$who a $to';
+  }
+
+  @override
+  String roomAsksYou(String who) {
+    return '$who te pregunta';
+  }
+
+  @override
+  String roomRepliesYou(String who) {
+    return '$who te responde';
+  }
+
+  @override
+  String roomTellsYou(String who) {
+    return '$who para ti';
+  }
+
+  @override
   String roomWorking(String agent, String task) {
     return '$agent: $task';
   }
@@ -12698,7 +13070,7 @@ class L10nEs extends L10n {
 
   @override
   String hiveNewRoomSplit(String agent) {
-    return '$agent divide el trabajo y los demás toman las tareas. Puedes ajustar los permisos por agente ahora o dentro de la sala.';
+    return '$agent divide el trabajo y los demás toman las tareas.';
   }
 
   @override
@@ -12706,12 +13078,12 @@ class L10nEs extends L10n {
 
   @override
   String hiveNewRoomSplitWith(String agent, String others) {
-    return '$agent divide el trabajo mientras $others revisan el contexto; los demás toman el resto. Puedes ajustar los permisos por agente ahora o dentro de la sala.';
+    return '$agent divide el trabajo mientras $others revisan el contexto; los demás toman el resto.';
   }
 
   @override
   String hiveNewRoomEach(String agent) {
-    return 'Ninguno ve a los demás; al terminar, $agent sintetiza una conclusión. Puedes ajustar los permisos por agente.';
+    return 'Ninguno ve a los demás; al terminar, $agent sintetiza una conclusión.';
   }
 
   @override
@@ -12813,6 +13185,15 @@ class L10nEs extends L10n {
   }
 
   @override
+  String get roomLatest => 'Ir a lo último';
+
+  @override
+  String roomMadeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count archivos', one: '1 archivo');
+    return '$_temp0';
+  }
+
+  @override
   String get roomMade => 'Resultados';
 
   @override
@@ -12825,12 +13206,6 @@ class L10nEs extends L10n {
   String get hiveNowTitle => 'En curso';
 
   @override
-  String hiveLastHourCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count novedades', one: '1 novedad');
-    return '$_temp0';
-  }
-
-  @override
   String get roomDigestProgress => 'Progreso';
 
   @override
@@ -12838,9 +13213,6 @@ class L10nEs extends L10n {
 
   @override
   String get roomDigestYours => 'Te toca';
-
-  @override
-  String get roomDigestNothing => 'Aún no hay tareas completadas';
 
   @override
   String roomDigestSilent(String agent, String task, int minutes) {
@@ -13055,6 +13427,79 @@ class L10nEs extends L10n {
   @override
   String hivePairSshNodeDone(String name) {
     return '$name emparejado';
+  }
+
+  @override
+  String get roomAddMember => 'Añadir miembro';
+
+  @override
+  String get roomAddMemberAction => 'Añadir a la sala';
+
+  @override
+  String get roomNoMembers => 'No hay miembros activos';
+
+  @override
+  String get roomNoMembersAbout => 'Añade un agente para seguir trabajando juntos';
+
+  @override
+  String get roomSeatConfigure => 'Configurar miembro';
+
+  @override
+  String get roomSeatConfigureAbout => 'Ajustar nombre, modelo, nivel de razonamiento, carpeta y permisos';
+
+  @override
+  String roomSeatConfigureTitle(String name) {
+    return 'Configurar $name';
+  }
+
+  @override
+  String get roomMemberBackend => 'Agente';
+
+  @override
+  String get roomMemberBackendHint => 'Puedes añadir varias instancias del mismo agente con ajustes propios';
+
+  @override
+  String get roomMemberNameLabel => 'Nombre visible';
+
+  @override
+  String get roomMemberNameHint => 'Déjalo vacío para un nombre automático';
+
+  @override
+  String get roomMemberNameInvalidAt => 'El nombre no puede contener @';
+
+  @override
+  String get roomMemberModelCustomHint => 'Vacío para predeterminado o escribe el ID del modelo';
+
+  @override
+  String get roomMemberModelCustom => 'ID de modelo personalizado';
+
+  @override
+  String get roomMemberCwdFollowRoom => 'Usar carpeta de la sala';
+
+  @override
+  String get roomMemberCwdBrowse => 'Explorar';
+
+  @override
+  String get roomMemberCwdPathHint => 'Vacío para carpeta de la sala, o escribe una ruta';
+
+  @override
+  String get roomMemberCwdResetNote =>
+      'Cambiar la carpeta inicia una sesión nueva para este miembro manteniendo el contexto de la sala.';
+
+  @override
+  String get roomMemberSave => 'Guardar cambios';
+
+  @override
+  String get roomMemberRemoveFromDraft => 'Quitar de la lista';
+
+  @override
+  String hiveNewRoomAddAnother(String name) {
+    return 'Añadir otro $name';
+  }
+
+  @override
+  String hiveRoomSeatLimitReached(int count) {
+    return 'Hasta $count miembros por sala';
   }
 
   @override
@@ -22984,6 +23429,9 @@ class L10nEs extends L10n {
   String get remoteRelaySetupHelp => 'Instala el plugin remoto en el KH Go del host e inicia sesión';
 
   @override
+  String get remoteRelayHostsTitle => 'KH Go Remote';
+
+  @override
   String get remoteRelaySignOutTitle => '¿Cerrar sesión en KH Go Remote?';
 
   @override
@@ -24065,14 +24513,54 @@ class L10nEs extends L10n {
   String get remoteConnectedDirect => 'Connected directly';
 
   @override
+  String get remoteConsole => 'Consola remota';
+
+  @override
+  String get remoteWebConsole => 'Consola remota web';
+
+  @override
+  String get remoteSshConnectionMode => 'Modo de conexión';
+
+  @override
+  String get remoteSshModeAgentHostHelp =>
+      'Sin instalar KH: solo requiere Node 22+ en el host, gestiona agentes automáticamente y puede unirse a Colmena';
+
+  @override
+  String get remoteSshAgentHostFooter =>
+      'Solo requiere Node 22+ en el host; instala el host de agentes ligero al conectar por primera vez.';
+
+  @override
+  String get remoteSshJoinHive => 'Unirse a Colmena automáticamente';
+
+  @override
+  String get remoteSshJoinHiveHelp => 'Usa sus agentes directamente en Colmena sin cambiar de host';
+
+  @override
+  String get remoteRemoveHost => 'Quitar host';
+
+  @override
+  String remoteRemoveHostTitle(String name) {
+    return '¿Quitar «$name»?';
+  }
+
+  @override
+  String get remoteRemoveHostBody =>
+      'Esto revoca la autorización entre este dispositivo y el host sin afectar a otros dispositivos de tu cuenta. Podrás volver a emparejar o iniciar sesión más adelante.';
+
+  @override
+  String remoteHostRemoved(String name) {
+    return 'Se quitó «$name»';
+  }
+
+  @override
+  String get remoteErrRemoveHostUnsupported =>
+      'Este servidor aún no admite quitar hosts directamente. Adminístralo en la consola web.';
+
+  @override
+  String get remoteOpenConsoleShort => 'Consola web';
+
+  @override
   String get remotePairEntry => 'Emparejar equipo con QR';
-
-  @override
-  String get remotePairEntryHint =>
-      'Escanea el código QR del plugin Remote en tu equipo; sin cuenta Remote (inicia sesión en DeepSeek primero).';
-
-  @override
-  String get remotePairAddComputer => 'Añadir equipo con QR';
 
   @override
   String get remotePairTitle => 'Emparejar un equipo';
@@ -26520,6 +27008,421 @@ class L10nEs extends L10n {
   String get autoResumeUntitled => 'Sesión sin título';
 
   @override
+  String get skydiveTitle => 'Skydive';
+
+  @override
+  String get skydiveSignIn => 'Iniciar sesión en ChatGPT';
+
+  @override
+  String get skydiveLoginHint =>
+      'Necesita un plan con Skydive. Las credenciales se guardan cifradas en este dispositivo';
+
+  @override
+  String get skydiveLoginWaiting => 'Esperando la autorización del navegador';
+
+  @override
+  String get skydiveLoginOk => 'Sesión iniciada en ChatGPT';
+
+  @override
+  String get skydiveLoginFailed => 'No se pudo iniciar sesión';
+
+  @override
+  String get skydiveLoggedOut => 'Sesión de ChatGPT cerrada';
+
+  @override
+  String get skydiveAccount => 'Cuenta de ChatGPT';
+
+  @override
+  String skydiveAccountId(String id) {
+    return 'Cuenta $id';
+  }
+
+  @override
+  String skydiveExpires(String date) {
+    return 'Válido hasta el $date';
+  }
+
+  @override
+  String get skydiveExpiring => 'Caduca pronto';
+
+  @override
+  String get skydiveFree => 'El plan gratuito puede no incluir Skydive';
+
+  @override
+  String get skydiveLoginAgain => 'Volver a iniciar sesión en el navegador';
+
+  @override
+  String get skydivePasteCallback => 'Pegar enlace de retorno';
+
+  @override
+  String get skydivePasteCallbackHint => 'Por si el navegador no vuelve solo a la app';
+
+  @override
+  String get skydiveCopyAuth => 'Copiar enlace de inicio de sesión';
+
+  @override
+  String get skydiveCopyAuthHint => 'Para usar otro navegador';
+
+  @override
+  String get skydiveCopySuccess => 'Enlace copiado';
+
+  @override
+  String get skydivePasteHelp =>
+      'Tras iniciar sesión, copia de la barra de direcciones el enlace que empieza por localhost:1455';
+
+  @override
+  String get skydivePaste => 'Pegar';
+
+  @override
+  String get skydivePasteEmpty => 'Pega primero el enlace de retorno';
+
+  @override
+  String get skydiveLoginFinish => 'Terminar inicio de sesión';
+
+  @override
+  String get skydivePickScreen => 'Dónde actúa';
+
+  @override
+  String get skydiveBackground => 'Pantalla en segundo plano';
+
+  @override
+  String get skydivePrivileged => 'Pantalla principal';
+
+  @override
+  String get skydiveAccessibility => 'Principal · Accesibilidad';
+
+  @override
+  String get skydiveBackgroundHint => 'Actúa en otra pantalla mientras usas el teléfono';
+
+  @override
+  String get skydiveMainHint => 'Actúa en la pantalla que tienes delante';
+
+  @override
+  String get skydiveAccessHint => 'La misma pantalla, sin Shizuku';
+
+  @override
+  String get skydiveNeedsChannel => 'Conecta antes Shizuku, ADB inalámbrico o root';
+
+  @override
+  String get skydiveNeedsAccess => 'Activa primero el servicio de accesibilidad';
+
+  @override
+  String get skydiveConnect => 'Conectar';
+
+  @override
+  String get skydiveEnable => 'Activar';
+
+  @override
+  String get skydiveOpenSettings => 'Ajustes';
+
+  @override
+  String get skydiveTaskHint => '¿Qué quieres que haga Skydive?';
+
+  @override
+  String get skydiveVoiceHintText => 'Escribe una tarea o déjalo en blanco y habla';
+
+  @override
+  String get skydivePromptBattery => 'Abre Ajustes y mira la batería';
+
+  @override
+  String get skydiveBrowser => 'Navegador';
+
+  @override
+  String get skydivePromptBrowser => 'Ve al inicio y abre el navegador';
+
+  @override
+  String get skydiveVersion => 'Versión del sistema';
+
+  @override
+  String get skydivePromptVersion => 'Abre Ajustes y mira la versión del sistema';
+
+  @override
+  String get skydiveVoice => 'Voz en directo';
+
+  @override
+  String get skydiveMicBlocked => 'El micrófono está bloqueado';
+
+  @override
+  String get skydiveMicDenied => 'No se permitió el micrófono';
+
+  @override
+  String get skydiveStart => 'Empezar';
+
+  @override
+  String get skydiveSubtitle => 'Al empezar, la pantalla elegida se comparte con ChatGPT';
+
+  @override
+  String get skydiveVoiceSubtitle => 'Al empezar, la pantalla y el micrófono se comparten con ChatGPT';
+
+  @override
+  String get skydiveSharing => 'Compartiendo la pantalla elegida con ChatGPT';
+
+  @override
+  String get skydiveVoiceSharing => 'Compartiendo la pantalla y el micrófono con ChatGPT';
+
+  @override
+  String get skydiveConnecting => 'Conectando';
+
+  @override
+  String get skydiveReconnecting => 'Reconectando';
+
+  @override
+  String get skydiveApproval => 'Espera tu visto bueno';
+
+  @override
+  String get skydivePaused => 'En pausa por seguridad';
+
+  @override
+  String get skydiveMic => 'Micrófono';
+
+  @override
+  String get skydiveSpeaker => 'Altavoz';
+
+  @override
+  String get skydiveListening => 'Di lo que necesitas';
+
+  @override
+  String get skydiveInterrupt => 'Interrumpir la voz';
+
+  @override
+  String skydiveClearDrawings(int count) {
+    return 'Borrar marcas $count';
+  }
+
+  @override
+  String get skydiveFollowUp => 'Añade una indicación…';
+
+  @override
+  String get skydiveResume => 'Escribe una indicación para reanudar…';
+
+  @override
+  String get skydiveDraft => 'Podrás enviarlo al conectar…';
+
+  @override
+  String get skydiveBlocked => 'Bloqueado';
+
+  @override
+  String get skydiveHandoff => 'Pasar a la pantalla principal';
+
+  @override
+  String get skydiveDeny => 'Rechazar';
+
+  @override
+  String get skydiveApprove => 'Permitir';
+
+  @override
+  String skydiveLastStop(String reason) {
+    return 'Detenido · $reason';
+  }
+
+  @override
+  String get skydiveSendFailed => 'No se pudo enviar. El texto sigue aquí';
+
+  @override
+  String get skydiveStopFailed => 'No se pudo detener la sesión. Inténtalo de nuevo';
+
+  @override
+  String get skydiveHandoffFailed => 'No se pudo pasar a la pantalla principal. Inténtalo de nuevo';
+
+  @override
+  String get skydiveTranscript => 'Registro de la sesión';
+
+  @override
+  String skydiveHistory(int count) {
+    return 'Registro · $count';
+  }
+
+  @override
+  String get skydiveLatest => 'Volver a lo último';
+
+  @override
+  String get skydiveSpeed => 'Velocidad';
+
+  @override
+  String get skydiveStandard => 'Estándar';
+
+  @override
+  String get skydiveFast => 'Rápida';
+
+  @override
+  String get skydiveCost => 'La rápida gasta más cuota';
+
+  @override
+  String get skydiveReasoning => 'Razonamiento';
+
+  @override
+  String get skydiveLow => 'Bajo';
+
+  @override
+  String get skydiveMedium => 'Medio';
+
+  @override
+  String get skydiveHigh => 'Alto';
+
+  @override
+  String get skydiveDraw => 'Marcas';
+
+  @override
+  String get skydiveOverlay => 'Cápsula';
+
+  @override
+  String get skydivePointer => 'Puntero';
+
+  @override
+  String get skydivePointerFast => 'Más rápido';
+
+  @override
+  String get skydivePointerSmooth => 'Más fluido';
+
+  @override
+  String get skydiveGlow => 'Brillo';
+
+  @override
+  String get skydiveSketchCaption => 'El ahorro de batería está activado';
+
+  @override
+  String get skydiveOverlayMissing => 'Sin accesibilidad ni ventana flotante, solo se ve dentro de la app';
+
+  @override
+  String get skydiveLocked => 'Detén la sesión para cambiarlo';
+
+  @override
+  String get skydivePlayback => 'Reproducir respuestas de voz';
+
+  @override
+  String get skydiveExperiment => 'Preferir Skydive para tareas del teléfono';
+
+  @override
+  String get skydiveOptions => 'Opciones avanzadas';
+
+  @override
+  String get skydiveSettings => 'Permitir actuar en Ajustes';
+
+  @override
+  String get skydivePermissions => 'Permisos de control';
+
+  @override
+  String get skydivePermissionsHint => 'KH Go, ajustes, avisos de permisos y más';
+
+  @override
+  String get skydiveLiveGrants => 'Se guarda automáticamente para la próxima sesión en vivo';
+
+  @override
+  String get skydiveOwnAppHint => 'Puede leer chats, cambiar ajustes y pulsar Detener o Confirmar.';
+
+  @override
+  String get skydiveSystemUi => 'Permisos y seguridad del sistema';
+
+  @override
+  String get skydiveProtectedHint =>
+      'Permite apps protegidas de fábrica. Puede causar pérdidas económicas. Se mantienen los bloqueos personalizados.';
+
+  @override
+  String get skydiveSecretsHint =>
+      'Permite escribir en campos sensibles solo en la pantalla principal con accesibilidad.';
+
+  @override
+  String get skydiveAccessDisconnected => 'La accesibilidad está activada. El servicio aún no se ha conectado.';
+
+  @override
+  String get skydiveSettingsHint => 'Permite usar Ajustes. Los avisos de permisos se habilitan por separado.';
+
+  @override
+  String get skydiveContext => 'Ayuda inteligente de interfaz';
+
+  @override
+  String get skydiveContextHint =>
+      'Localiza y comprueba los controles con lo que hay en pantalla. Solo se envía con tus indicaciones escritas';
+
+  @override
+  String get skydiveInitialApp => 'App que se abre primero en segundo plano';
+
+  @override
+  String get skydiveInitialAppHint => 'Busca una app o escribe el nombre del paquete';
+
+  @override
+  String get skydivePickApp => 'Elegir una app';
+
+  @override
+  String get skydiveAppMissing => 'No se encontró la app. Elige otra.';
+
+  @override
+  String get skydiveAppLaunchFailed =>
+      'No se pudo abrir la app en segundo plano. Elige otra o usa la pantalla principal.';
+
+  @override
+  String get skydiveFloatingPreview => 'Vista flotante';
+
+  @override
+  String get skydivePreview => 'Vista previa en segundo plano';
+
+  @override
+  String get skydivePreviewWaiting => 'Esperando imagen…';
+
+  @override
+  String get skydivePreviewFailed => 'Vista previa no disponible. La sesión en segundo plano sigue activa.';
+
+  @override
+  String get skydiveAppNoResults => 'No se encontraron apps. Escribe el nombre completo del paquete y pulsa Intro.';
+
+  @override
+  String get skydiveAppListFailed => 'No se cargaron las apps. Escribe el nombre completo del paquete y pulsa Intro.';
+
+  @override
+  String get skydiveTest => 'Prueba de conexión';
+
+  @override
+  String get skydiveTesting => 'Probando';
+
+  @override
+  String get skydiveCheck => 'Probar';
+
+  @override
+  String get skydivePassed => 'Conexión correcta';
+
+  @override
+  String get skydiveFailed => 'La prueba falló';
+
+  @override
+  String skydiveHandshake(int time) {
+    return 'Enlace $time ms';
+  }
+
+  @override
+  String skydiveReady(int time) {
+    return 'Listo $time ms';
+  }
+
+  @override
+  String get skydiveUnknownError => 'Error desconocido';
+
+  @override
+  String get skydiveHintForbidden =>
+      'El servidor rechazó la conexión (403). Puede deberse a la versión de la aplicación, los permisos de la cuenta o la región.';
+
+  @override
+  String get skydiveHintAuth => 'La sesión ha caducado. Vuelve a iniciarla en el navegador.';
+
+  @override
+  String get skydiveHintRtc => 'No se pudo abrir el canal en directo. Si usas proxy, revisa el reenvío UDP.';
+
+  @override
+  String skydiveFrames(int count) {
+    return 'Fotogramas: $count';
+  }
+
+  @override
+  String skydiveForeground(String name) {
+    return 'En primer plano · $name';
+  }
+
+  @override
+  String get skydiveActions => 'Acciones recientes';
+
+  @override
+  String get skydiveClearActions => 'Vaciar';
+
+  @override
   String get slimTitle => 'Modo simple';
 
   @override
@@ -26973,7 +27876,9 @@ class L10nEs extends L10n {
   String get voiceOutputBody => 'Cuerpo';
 
   @override
-  String get voiceOutputBodyHelper => '{text} se reemplaza por lo que va a decir';
+  String voiceOutputBodyHelper(String text) {
+    return '$text se reemplaza por lo que va a decir';
+  }
 
   @override
   String get voiceOutputCustom => 'HTTP personalizado';
@@ -27093,7 +27998,9 @@ class L10nEs extends L10n {
   String get voiceOutputUrl => 'URL de solicitud';
 
   @override
-  String get voiceOutputUrlHelper => '{text} también funciona en la URL';
+  String voiceOutputUrlHelper(String text) {
+    return '$text también funciona en la URL';
+  }
 
   @override
   String get voiceOutputVoice => 'Voz';

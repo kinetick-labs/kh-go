@@ -4,7 +4,7 @@ import UIKit
 
 /// The pet's live activity on the lock screen and in the Dynamic Island: the LivePush
 /// Android turns into a promoted notification (lib/state/live_activity_state.dart),
-/// drawn by CompanionWidget/LiveActivityWidget.swift. Reached through `dsh/notify`.
+/// drawn by LiveActivityWidget/LiveActivityWidget.swift. Reached through `dsh/notify`.
 ///
 /// - One activity, following the pet's conversation. iOS lets an app start one only
 ///   while it is in front, so one that couldn't start waits for the app to come back.

@@ -89,8 +89,8 @@ const probePath = (kind, path) => (kind === "prefix" ? `${path}/dsh-go-probe` : 
 
 console.log("== login (what the WebView and the Dart client do)");
 const login = await request("GET", `/?token=${encodeURIComponent(token)}`);
-const setCookie = [].concat(login.headers["set-cookie"] ?? []).find((c) => c.startsWith("dsh-auth-"));
-check(login.status === 303 && setCookie, `GET /?token -> ${login.status} + dsh-auth cookie`);
+const setCookie = [].concat(login.headers["set-cookie"] ?? []).find((c) => c.startsWith("kh-auth-") || c.startsWith("dsh-auth-"));
+check(login.status === 303 && setCookie, `GET /?token -> ${login.status} + KH or legacy DSH auth cookie`);
 if (!setCookie) process.exit(1);
 const cookie = setCookie.split(";")[0];
 const C = { cookie };

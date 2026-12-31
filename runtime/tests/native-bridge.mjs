@@ -134,7 +134,7 @@ const withTimeout = (p, ms, fallback) => Promise.race([p, sleep(ms).then(() => f
 // ------------------------------------------------------------------ login
 section("login");
 const login = await request("GET", `/?token=${encodeURIComponent(token)}`);
-const setCookie = [].concat(login.headers["set-cookie"] ?? []).find((c) => c.startsWith("dsh-auth-"));
+const setCookie = [].concat(login.headers["set-cookie"] ?? []).find((c) => c.startsWith("kh-auth-") || c.startsWith("dsh-auth-"));
 check(login.status === 303 && setCookie, `GET /?token -> ${login.status} + cookie`);
 if (!setCookie) process.exit(1);
 const C = { cookie: setCookie.split(";")[0] };

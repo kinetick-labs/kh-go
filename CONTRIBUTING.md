@@ -30,8 +30,10 @@ Follow [README.md](README.md) to prepare the toolchain and runtime. Ordinary app
 - Android: use JDK 17 and match the runtime ABI to the APK flavor.
 - Plugin SDK: use Node.js 22.19 or later. The SDK is used from `sdk/plugin-kit/` and is not published to npm.
 - HarmonyOS: the public OpenHarmony SDK (API 26) and JDK 17 compile the ArkTS on Linux; Actions builds the Dart code on macOS. See [app/ohos/README.md](app/ohos/README.md).
+- Linux Desktop (x64): on Ubuntu/Debian install `clang`, `cmake`, `ninja-build`, `pkg-config`, `libgtk-3-dev`, `liblzma-dev`, `libayatana-appindicator3-dev`, `libsecret-1-dev`, `libpulse-dev`, `patchelf`, `squashfs-tools`, and `desktop-file-utils` (or the corresponding development packages on other distributions). The packaging script downloads and verifies Node.js `22.24.0` (`linux-x64`) and the static AppImage Runtime SHA-256.
+- macOS Desktop: use a Mac with a full Xcode installation (macOS 13 or later). The packaging script downloads and verifies the Node.js `22.24.0` (`darwin-arm64`, `darwin-x64`) SHA-256.
 
-The bundled runtime uses KH `0.2.3-alpha.6`, with Node.js `24.22.3` on Android. Runtime builds and CI select the lock from `KH_VERSION` in `runtime/build-runtime.sh`; `runtime/locks/` and `runtime/locks/dsh-0.2.2-rc.1/` remain as baselines for compatibility tests against older hosts.
+The bundled runtime uses KH `0.4.0-rc.1`, with Node.js `24.22.3` on Android. Runtime builds and CI select the lock from `KH_VERSION` in `runtime/build-runtime.sh`; `runtime/locks/` and `runtime/locks/dsh-0.2.2-rc.1/` remain as baselines for compatibility tests against older hosts.
 
 ## Keep changes focused
 
@@ -101,6 +103,15 @@ node sdk/plugin-kit/scripts/sync-skill.mjs --check
 
 ```bash
 python3 tooling/check_docs_hygiene.py
+```
+
+**Linux Desktop (x64):** on a Linux `x86_64` host, use `tooling/build-desktop-linux.sh` to build the single-file `AppImage` (static FUSE3 Type 2 Runtime) and portable `tar.gz` (with SHA-256-verified Node.js `22.24.0` `linux-x64`, non-default plugin libraries, `AppRun`, `kh-go.desktop`, and `install-linux.sh`). It supports `--out`, `--format all|appimage|tar`, `--dry-run`, `--build-name`, `--build-number`, `--entry`, and `--flutter`. The Ubuntu 22.04 (glibc 2.35 baseline) build and artifact acceptance flow is in `.github/workflows/desktop-linux.yml`.
+
+**macOS Desktop:** on a Mac with Xcode installed, use `tooling/build-desktop-macos.sh` to build `kh-go-macos-<arm64|x64>-<version>.dmg` (one universal build split by chip, each with SHA-256-verified Node.js `22.24.0` and npm). It supports `--out`, `--arch all|arm64|x64`, `--dry-run`, `--build-name`, `--build-number`, `--entry`, and `--flutter`; signing and notarization environment variables are in [docs/release.md](docs/release.md). Without a Mac, push to the `macos/**` branch (manually trigger only when files outside Desktop changed), and `.github/workflows/desktop-macos.yml` builds, installs, and walks through it; installers and screenshots are in the artifacts.
+
+```bash
+tooling/build-desktop-linux.sh --dry-run
+tooling/build-desktop-linux.sh --out dist
 ```
 
 **HarmonyOS:** after changing `app/ohos/`, run the strict ArkTS compile; after changing `runtime/ohos/`, an engine patch or a HarmonyOS channel, run the full gate (inputs and results are described in [GATES.zh.md](tooling/ohos/GATES.zh.md)). HarmonyOS changes must not change Android's behavior or runtime bytes.

@@ -184,8 +184,8 @@ try {
   launchToken = launch.searchParams.get('token');
   const login = await exchange(launch);
   if (login.status !== 303) throw new Error(`launch token exchange returned ${login.status}`);
-  cookie = login.headers['set-cookie']?.find((item) => item.startsWith('dsh-auth-'))?.split(';')[0];
-  if (!cookie) throw new Error('launch exchange did not return dsh-auth cookie');
+  cookie = login.headers['set-cookie']?.find((item) => item.startsWith('kh-auth-') || item.startsWith('dsh-auth-'))?.split(';')[0];
+  if (!cookie) throw new Error('launch exchange did not return a KH or legacy DSH auth cookie');
   const base = launch.origin;
   const rpc = async (endpoint, args = {}) => {
     const rpcId = randomUUID();

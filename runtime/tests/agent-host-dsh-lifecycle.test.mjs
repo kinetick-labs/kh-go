@@ -61,6 +61,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const args = process.argv.slice(2);
 if (args[0] === '--version') { console.log('0.3.0-lifecycle'); process.exit(0); }
+if (args[1] === '--patch' && fs.existsSync(args[2])) args.splice(1, 2);
 if (args.join(' ') !== 'web --host 127.0.0.1 --port 0 --no-open') process.exit(2);
 const statePath = ${JSON.stringify(stateFile)};
 let state = { count: 0, pids: [] };
@@ -72,7 +73,7 @@ const token = 'launch-token-' + state.count + '-' + process.pid;
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://127.0.0.1');
   if (req.method === 'GET' && url.pathname === '/' && url.searchParams.get('token') === token) {
-    res.writeHead(303, { location: './', 'set-cookie': 'dsh-auth-test=v1.ok; Path=/; HttpOnly' });
+    res.writeHead(303, { location: './', 'set-cookie': 'kh-auth-test=v1.ok; Path=/; HttpOnly' });
     res.end();
     return;
   }
@@ -110,7 +111,7 @@ const token = ${JSON.stringify(token)};
 const s = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://127.0.0.1');
   if (req.method === 'GET' && url.pathname === '/' && url.searchParams.get('token') === token) {
-    res.writeHead(303, { location: './', 'set-cookie': 'dsh-auth-ext=v1.ok; Path=/; HttpOnly' });
+    res.writeHead(303, { location: './', 'set-cookie': 'kh-auth-ext=v1.ok; Path=/; HttpOnly' });
     res.end();
     return;
   }
@@ -224,6 +225,7 @@ test('server.close({ restart: true }) keeps managed dsh web alive for handover w
   assert.equal(existsSync(join(dataRoot, 'dsh', 'web.pid')), true);
   const probe = await fetch(`http://127.0.0.1:${port}/?token=${encodeURIComponent(token)}`, { redirect: 'manual' });
   assert.equal(probe.status, 303);
+  assert.match(probe.headers.get('set-cookie') ?? '', /^kh-auth-test=/);
 
   // Replacement host reuses the preserved managed dsh web, then real stop terminates it.
   host2 = await startAgentHost({ host: '127.0.0.1', dataRoot, gateway: gwOpts, dsh: dshOpts });
@@ -341,13 +343,13 @@ test('parseWindowsDshProcesses separates external Desktop and web instances from
   const known = new Set([managedPid]);
   const rows = [
     // Our own managed `dsh web` child under cmd.exe (web.pid = 4000): excluded.
-    { ProcessId: 4010, ParentProcessId: 4000, CommandLine: '"C:\\Program Files\\DeepSeek Harness\\DeepSeek Harness.exe" "C:\\ProgramData\\dsh-cli\\cli.js" web --host 127.0.0.1 --port 0 --no-open' },
-    // Official DSH Desktop main process + Electron child processes.
-    { ProcessId: 1200, ParentProcessId: 500, CommandLine: '"C:\\Users\\demo\\AppData\\Local\\Programs\\DeepSeek Harness\\DeepSeek Harness.exe"' },
-    { ProcessId: 1201, ParentProcessId: 1200, CommandLine: '"C:\\Users\\demo\\AppData\\Local\\Programs\\DeepSeek Harness\\DeepSeek Harness.exe" --type=gpu-process' },
-    { ProcessId: 1202, ParentProcessId: 1200, CommandLine: '"C:\\Users\\demo\\AppData\\Local\\Programs\\DeepSeek Harness\\DeepSeek Harness.exe" --type=renderer' },
+    { ProcessId: 4010, ParentProcessId: 4000, CommandLine: '"C:\\Program Files\\Kinetick Harness\\Kinetick Harness.exe" "C:\\ProgramData\\dsh-cli\\cli.js" web --host 127.0.0.1 --port 0 --no-open' },
+    // Official KH Desktop main process + Electron child processes.
+    { ProcessId: 1200, ParentProcessId: 500, CommandLine: '"C:\\Users\\demo\\AppData\\Local\\Programs\\Kinetick Harness\\Kinetick Harness.exe"' },
+    { ProcessId: 1201, ParentProcessId: 1200, CommandLine: '"C:\\Users\\demo\\AppData\\Local\\Programs\\Kinetick Harness\\Kinetick Harness.exe" --type=gpu-process' },
+    { ProcessId: 1202, ParentProcessId: 1200, CommandLine: '"C:\\Users\\demo\\AppData\\Local\\Programs\\Kinetick Harness\\Kinetick Harness.exe" --type=renderer' },
     // Another unrelated user-launched `dsh web`.
-    { ProcessId: 7777, ParentProcessId: 7700, CommandLine: '"C:\\Users\\demo\\AppData\\Local\\Programs\\DeepSeek Harness\\DeepSeek Harness.exe" "cli.js" web --port 9392' },
+    { ProcessId: 7777, ParentProcessId: 7700, CommandLine: '"C:\\Users\\demo\\AppData\\Local\\Programs\\Kinetick Harness\\Kinetick Harness.exe" "cli.js" web --port 9392' },
   ];
   assert.deepEqual(parseWindowsDshProcesses(JSON.stringify(rows), known), [
     { kind: 'desktop', pid: 1200 },
@@ -356,14 +358,14 @@ test('parseWindowsDshProcesses separates external Desktop and web instances from
 
   // PowerShell ConvertTo-Json emits a single object when only one row matches.
   assert.deepEqual(
-    parseWindowsDshProcesses(JSON.stringify({ ProcessId: 2222, ParentProcessId: 1, CommandLine: '"DeepSeek Harness.exe"' }), known),
+    parseWindowsDshProcesses(JSON.stringify({ ProcessId: 2222, ParentProcessId: 1, CommandLine: '"Kinetick Harness.exe"' }), known),
     [{ kind: 'desktop', pid: 2222 }],
   );
   assert.deepEqual(parseWindowsDshProcesses('', known), []);
   assert.deepEqual(parseWindowsDshProcesses('not-json', known), []);
 });
 
-test('GET /dsh-go/v1/dsh exposes externalInstances and dualInstance when another DSH Desktop or web instance runs concurrently', TIMEOUT, async t => {
+test('GET /dsh-go/v1/dsh exposes externalInstances and dualInstance when another KH Desktop or web instance runs concurrently', TIMEOUT, async t => {
   const undo = cleanup(t);
   const { root, home, dataRoot } = makeWorkspace(undo);
   const { bin } = writeCountingFakeDsh(root);

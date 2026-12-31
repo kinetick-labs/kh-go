@@ -376,6 +376,8 @@ class ToolView {
           _ => const <Object>[],
         };
         return headlineOf(arg('title') ?? arg('done') ?? arg('ask') ?? arg('drop') ?? titles.join(' · '));
+      case 'remember' || 'recall' || 'forget':
+        return oneLine(arg('content') ?? arg('text') ?? arg('query') ?? arg('summary') ?? arg('topic') ?? '');
     }
     for (final key in const [
       'command',

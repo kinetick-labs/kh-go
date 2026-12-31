@@ -67,7 +67,11 @@ Future<void> main(List<String> args) async {
     );
     return;
   }
-  final server = _option(args, '--server') ?? defaultRemoteServer.toString();
+  final server = _option(args, '--server');
+  if (server == null) {
+    stderr.writeln('error: --server is required');
+    exit(64);
+  }
   final statePath = _option(args, '--state');
   final email = _option(args, '--email');
   final hostSelector = _option(args, '--host');

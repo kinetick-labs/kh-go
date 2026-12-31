@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:collection';
 
 import 'package:kh_client/kh_client.dart';
-import 'package:kh_remote/kh_remote.dart' show GatewayException;
+import 'package:kh_remote/kh_remote.dart' show GatewayException, GatewaySession, RemoteDshClient;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../desktop/kh_presence.dart' show dshPresenceProvider;
@@ -10,6 +10,7 @@ import '../l10n/l10n.dart';
 import '../remote/computer/computer_link.dart';
 import '../remote/computer/computer_road.dart';
 import '../remote/harness/harness_link.dart';
+import '../remote/computer/unified_computer_link.dart';
 import '../remote/link_status.dart';
 import '../remote/network_watch.dart';
 import '../remote/relay/relay_backend.dart';
@@ -28,6 +29,7 @@ import 'permission_default_repair.dart';
 import 'provider_backend.dart';
 import 'provider_keys.dart';
 import 'settings_state.dart';
+import 'unified_hosts.dart';
 
 /// A connected DSH host: the on-device engine, an SSH host or a relay device.
 class HostConnection {
@@ -95,11 +97,11 @@ class LocalConnectionController extends AsyncNotifier<HostConnection?> {
       final mux = state.value?.client.mux;
       if (state.hasError && !state.isLoading) {
         r.invalidateSelf();
-      } else if (mux?.state == DshConnectionState.reconnecting) {
+      } else if (mux != null && mux.state == DshConnectionState.reconnecting && mux.waitingToRetry) {
         // Back on screen (after a phone task, say) while the link waits out a
         // backoff of up to 10 s: try now, on the same client, so the chat and
         // the chat just catch up instead of sitting on 「重新连接中」.
-        mux!.reconnect();
+        mux.reconnect();
       }
     });
     r.onDispose(() => unawaited(kicks.cancel()));
@@ -255,13 +257,24 @@ final computerRoadProvider = Provider.autoDispose.family<ComputerRoad?, HostRef>
   if (host.isThisComputer) {
     final place = ref.watch(thisHostPlaceProvider);
     if (place != null) road = LoopbackRoad(place);
-  } else if (ref.watch(computersProvider.select((s) => s.byId(host.id)?.key)) != null) {
-    final computers = ref.read(computersProvider.notifier);
-    road = GatewayRoad(() {
-      final computer = ref.read(computersProvider).byId(host.id);
-      if (computer == null) throw const GatewayException('unknown');
-      return computers.dial(computer);
-    });
+  } else {
+    final (key, _) = ref.watch(computersProvider.select((s) => (s.byId(host.id)?.key, s.relayRevision(host.id))));
+    if (key != null) {
+      final computers = ref.read(computersProvider.notifier);
+      road = GatewayRoad(
+        () {
+          final computer = ref.read(computersProvider).byId(host.id);
+          if (computer == null) throw const GatewayException('unknown');
+          return computers.dial(computer);
+        },
+        upgradeToP2p: (relaySession) {
+          if (!ref.mounted) return Future<GatewaySession?>.value(null);
+          final computer = ref.read(computersProvider).byId(host.id);
+          if (computer == null) return Future<GatewaySession?>.value(null);
+          return computers.upgradeToP2p(computer, relaySession);
+        },
+      );
+    }
   }
   return road;
 });
@@ -295,15 +308,14 @@ final hostLinkProvider = Provider.autoDispose.family<HostLink?, HostRef>((ref, h
       }
       final road = ref.watch(computerRoadProvider(host));
       if (road == null) return null;
-      final link = ComputerLink(
-        road: road,
-        name: ref.read(hostNameProvider(host)) ?? '',
-        kicks: ref.read(networkKicksProvider),
-        autoStartDsh: !host.isThisComputer || ref.read(agentBackendChoiceProvider) == null,
-        shouldStartDsh: host.isThisComputer ? () => ref.read(agentBackendChoiceProvider) == null : null,
-      );
-      StreamSubscription<HostLinkStatus>? dshStartSub;
       if (host.isThisComputer) {
+        final link = ComputerLink(
+          road: road,
+          name: ref.read(hostNameProvider(host)) ?? '',
+          kicks: ref.read(networkKicksProvider),
+          autoStartDsh: ref.read(agentBackendChoiceProvider) == null,
+          shouldStartDsh: () => ref.read(agentBackendChoiceProvider) == null,
+        );
         void maybeStartDsh({required bool onlyIfSkipped}) {
           if (ref.read(agentBackendChoiceProvider) == null &&
               link.status.isConnected &&
@@ -316,14 +328,55 @@ final hostLinkProvider = Provider.autoDispose.family<HostLink?, HostRef>((ref, h
         ref.listen(agentBackendChoiceProvider, (_, next) {
           if (next == null) maybeStartDsh(onlyIfSkipped: false);
         });
-        dshStartSub = link.statuses.listen((status) {
+        final dshStartSub = link.statuses.listen((status) {
           if (status.isConnected) maybeStartDsh(onlyIfSkipped: true);
         });
+        ref.onDispose(() {
+          unawaited(dshStartSub.cancel());
+          unawaited(link.close());
+        });
+        return link;
       }
-      ref.onDispose(() {
-        unawaited(dshStartSub?.cancel());
-        unawaited(link.close());
-      });
+      final computerKey = ref.read(computersProvider).byId(host.id)?.key ?? '';
+      final primary = ComputerLink(
+        road: road,
+        name: ref.read(hostNameProvider(host)) ?? '',
+        retryFirstOpen: false,
+        backoff: Backoff(maxAttempts: 1),
+      );
+      final link = UnifiedComputerLink(
+        primary: primary,
+        computerKey: computerKey,
+        resolveFallback: () async {
+          if (!ref.mounted) return null;
+          final computer = ref.read(computersProvider).byId(host.id);
+          if (computer == null) return null;
+          final backend = ref.read(relayBackendProvider);
+          if (!backend.available) return null;
+          final RelayAccountState account;
+          if (ref.read(relayAccountProvider).value case final loaded?) {
+            account = loaded;
+          } else {
+            account = await ref
+                .read(relayAccountProvider.future)
+                .timeout(const Duration(seconds: 5), onTimeout: () => const RelayAccountState())
+                .catchError((Object _) => const RelayAccountState());
+          }
+          if (!ref.mounted || !account.signedIn) return null;
+          final cached = matchingRelayHost(computer, account.hosts);
+          if (cached != null && cached.online && cached.trust != RelayTrust.keyChanged) {
+            return (backend: backend, host: cached);
+          }
+          try {
+            final fresh = matchingRelayHost(computer, await backend.listHosts(refresh: true));
+            if (fresh != null && fresh.online) return (backend: backend, host: fresh);
+          } catch (_) {}
+          if (cached != null && cached.online) return (backend: backend, host: cached);
+          return null;
+        },
+        kicks: ref.read(networkKicksProvider),
+      );
+      ref.onDispose(() => unawaited(link.close()));
       return link;
     case HostKind.relay:
       final backend = ref.watch(relayBackendProvider);
@@ -402,8 +455,10 @@ class RemoteConnectionController extends AsyncNotifier<HostConnection?> {
       hostId: host.id,
       workingDirectory: link is SshHostLink ? link.resolvedWorkingDirectory : null,
       hasDsh: switch (link) {
+        UnifiedComputerLink() => link.hasDsh,
         ComputerLink() => link.hasDsh,
         SshHostLink() => link.hasDsh,
+        _ when host.kind == HostKind.relay => client.remoteCarrier?.hasDsh ?? true,
         _ => true,
       },
     );

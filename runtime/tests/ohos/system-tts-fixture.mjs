@@ -1,4 +1,4 @@
-// Actual EntryAbility, companion TTS plugin and playback lane; HMS/Flutter/audio are boundaries.
+// Actual EntryAbility, independent system TTS plugin and playback lane; HMS/Flutter/audio are boundaries.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -79,7 +79,7 @@ export function systemTtsFixture(options = {}) {
     onDestroy() {}
   }
   const overrides = { '../runtime/NativeHost': () => ({ loadNativeHost() { throw Error('unrelated host'); } }) };
-  for (const name of ['CompanionVoicePlugin', 'SpeechPlugin']) {
+  for (const name of ['SystemVoicePlugin', 'SpeechPlugin']) {
     const specifier = '../plugins/' + name;
     if (Object.hasOwn(entryAbilityImports, specifier)) overrides[specifier] = () => load(resolve(ets, 'plugins/' + name + '.ets'));
   }
@@ -131,7 +131,7 @@ export function systemTtsFixture(options = {}) {
     return { ui, engine, ability, messenger, plugins,
       methods: channels.findLast(c => c.messenger === messenger && c.name === 'dsh/companion_voice'),
       pcm: channels.findLast(c => c.messenger === messenger && c.name === 'dsh/speech'),
-      plugin: plugins.find(p => p.getUniqueClassName?.() === 'DshCompanionVoicePlugin'),
+      plugin: plugins.find(p => p.getUniqueClassName?.() === 'DshSystemVoicePlugin'),
       background: () => ui.onBackground(), foreground: () => ui.onForeground(), destroy: () => ui.onDestroy() };
   }
   function call(channel, method, args = {}) {

@@ -37,7 +37,7 @@ class DshCookie {
     expiresAt: asEpochMs(json['expiresAt']),
   );
 
-  /// `dsh-auth-<base64url(sha256(authority))>`.
+  /// `kh-auth-<base64url(sha256(authority))>` or legacy `dsh-auth-...`.
   final String name;
 
   /// `v1.<payload>.<signature>`; opaque to the client.
@@ -323,7 +323,7 @@ class DshConnection {
   ///
   /// The token is only accepted on `GET /` (a single `token` parameter); the
   /// Host answers `303 Location: ./` with
-  /// `Set-Cookie: dsh-auth-...=v1....; Max-Age=2592000; Path=/; HttpOnly; SameSite=Strict`.
+  /// `Set-Cookie: kh-auth-...=v1....; Max-Age=2592000; Path=/; HttpOnly; SameSite=Strict`.
   /// A wrong token, a token from another process, or a token sent on another
   /// path answers 401.
   Future<DshCookie> login(String token) async {
@@ -340,10 +340,10 @@ class DshConnection {
     final minted = response.setCookies
         .map((raw) => _parseSetCookie(raw, authority))
         .whereType<DshCookie>()
-        .where((c) => c.name.startsWith('dsh-auth-'))
+        .where((c) => c.name.startsWith('kh-auth-') || c.name.startsWith('dsh-auth-'))
         .firstOrNull;
     if (minted == null) {
-      throw const DshProtocolException('login redirect carried no dsh-auth cookie');
+      throw const DshProtocolException('login redirect carried no KH or legacy DSH auth cookie');
     }
     cookie = minted;
     return minted;

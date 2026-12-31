@@ -222,9 +222,9 @@ for i in "${!flavors[@]}"; do
   (cd "$APP" && eval "${commands[$i]}")
   apk="$OUT/app-$f-$mode.apk"
   [[ -f $apk ]] || die "$f: no APK at $apk"
-  # R8 renaming what ONNX Runtime's JNI looks up by name aborts the app when a call starts.
+  # A missing Flutter registrant crashes startup; renamed ONNX JNI classes crash calls.
   if [[ $mode == release ]]; then
-    python3 -I "$ROOT/tooling/check_apk_jni.py" "$apk" || die "$f: see proguard-rules.pro"
+    python3 -I "$ROOT/tooling/check_apk_jni.py" "$apk" || die "$f: check flutter pub get and proguard-rules.pro"
   fi
   if [[ -n $aapt2 ]]; then
     badge=$("$aapt2" dump badging "$apk" 2>/dev/null | sed -n '/^package:/p' || true)

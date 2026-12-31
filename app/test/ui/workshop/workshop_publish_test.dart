@@ -32,7 +32,6 @@ import '../../state/workshop_auth_test_support.dart';
 import '../../state/workshop_publish_test_support.dart';
 import '../../workshop/support.dart' show workshopCaps, workshopPng;
 
-const _companion = WorkshopPublishSource(kind: 'companion', localId: 'companion');
 const _theme = WorkshopPublishSource(kind: 'theme', localId: 'user-buddy', name: 'Buddy');
 
 /// The page's world: a signed-in GitHub account that has already agreed to
@@ -65,10 +64,10 @@ class _World {
 
   /// [previews]: the pictures this workshop takes with a submission; null
   /// for a workshop from before there were any.
-  void capabilities({bool uploads = true, bool companion = true, List<String>? previews}) =>
+  void capabilities({bool uploads = true, List<String>? kinds, List<String>? previews}) =>
       client.value = WorkshopCapabilities.fromJson({
-        ...workshopCaps(uploads: uploads, companion: companion, account: authAccount.toString()),
-        'kinds': ['pet', 'theme'],
+        ...workshopCaps(uploads: uploads, account: authAccount.toString()),
+        'kinds': kinds ?? ['pet', 'theme'],
         if (previews != null)
           'preview': {
             'schema': 1,
@@ -519,22 +518,22 @@ void main() {
     });
     testWidgets('lists what can be sent, and why something cannot', (tester) async {
       final world = _World()
-        ..capabilities()
-        ..sources = [publishSource, _companion];
+        ..capabilities(kinds: ['pet'])
+        ..sources = [publishSource, _theme];
       await _open(tester, world);
 
       expect(find.text('Cat'), findsOneWidget);
       expect(find.text('Pixel pets'), findsOneWidget);
-      expect(find.text('companion'), findsOneWidget);
+      expect(find.text('Buddy'), findsOneWidget);
       expect(find.textContaining('This app version doesn’t support this item type.'), findsOneWidget);
       _expectWords(tester);
 
-      await tester.tap(find.text('companion'));
+      await tester.tap(find.text('Buddy'));
       await _settle(tester);
       expect(find.text('Next'), findsNothing, reason: 'a source the workshop will not take is not picked');
     });
 
-    testWidgets('no companion on the phone is a quiet line, not an error', (tester) async {
+    testWidgets('no theme on the phone is a quiet line, not an error', (tester) async {
       final world = _World()..issues = {'theme': const WorkshopException('workshop_storage')};
       await _open(tester, world);
 
@@ -794,7 +793,7 @@ void main() {
     });
 
     testWidgets('refused before it was sent: the reason, a locked submission, and one way on', (tester) async {
-      final world = _World()..sources = [publishSource, _companion];
+      final world = _World()..sources = [publishSource, _theme];
       world.client.creating = (_) async => throw const WorkshopException('workshop_unsupported_kind');
       await _open(tester, world);
       await _toReview(tester);

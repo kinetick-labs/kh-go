@@ -4,6 +4,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:kh_remote/src/account/remote_account.dart';
+import 'package:kh_remote/src/account/secret_store.dart';
 import 'package:kh_remote/src/protocol/control.dart';
 import 'package:kh_remote/src/protocol/messages.dart';
 import 'package:kh_remote/src/server/server_api.dart';
@@ -277,6 +279,10 @@ void main() {
   });
 
   group('server url', () {
+    test('RemoteAccount requires an explicit server URL', () {
+      expect(() => RemoteAccount(secrets: MemorySecretStore()), throwsArgumentError);
+    });
+
     test('normalizes origins and refuses plain HTTP to public hosts', () {
       expect(normalizeServerUrl('dsh.r2049.cn/').toString(), 'https://dsh.r2049.cn');
       expect(normalizeServerUrl('http://127.0.0.1:8080').toString(), 'http://127.0.0.1:8080');

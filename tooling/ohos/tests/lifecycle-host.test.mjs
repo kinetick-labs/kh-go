@@ -1,6 +1,8 @@
 import test, { after, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
 import { loadHostModules, timers, tickRetry, permission } from './lifecycle-host-fixture.mjs';
+import { loadHttpTransport, listen } from './lifecycle-http-fixture.mjs';
 
 const modules = await loadHostModules(process.env.DSH_LIFECYCLE_ETS_SOURCE);
 const { RuntimeLifecycle, LifecycleFailure, agentReminderAccess, backgroundComputePermission, backgroundComputeStatus } = modules;
@@ -151,4 +153,35 @@ test('native acknowledgement callback failure is consumed and reported', async (
   const model = new RuntimeLifecycle(transport, () => 'unknown', () => {}, () => { throw Error('native unavailable'); });
   models.push(model); start(model); await flush();
   assert.equal(model.failureCode(), 'ohos_lifecycle_native');
+});
+
+test('production lifecycle transport accepts current and legacy auth cookies', async t => {
+  const source = process.env.DSH_LIFECYCLE_ETS_SOURCE ?? fileURLToPath(
+    new URL('../../../app/ohos/entry/src/main/ets/runtime/', import.meta.url));
+  const { OhosLifecycleTransport } = await loadHttpTransport(source, modules.directory);
+  for (const prefix of ['kh', 'dsh']) {
+    const server = await listen(t, async (req, res) => {
+      if (req.method === 'GET') {
+        res.writeHead(303, { location: '/', 'set-cookie': `${prefix}-auth-test=fake.cookie; Path=/` });
+        res.end();
+        return;
+      }
+      const chunks = [];
+      for await (const chunk of req) chunks.push(chunk);
+      const data = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ v: 1, host: {
+        revision: data.revision, foreground: false, computePermission: 'unknown',
+      }, observationRevision: data.revision, nativeHost: {
+        version: 1, engineGeneration: 1, ownerGeneration: 1, revision: 1, grantGeneration: 0,
+        nowMs: 1000, deadlineMs: 0, drainAtMs: 0, phase: 0, available: 1, foreground: 0, clockFailed: 0,
+      }, busy: false, manualPaused: false, confirmedPause: true, closed: false, blocked: false }));
+    });
+    const client = new OhosLifecycleTransport();
+    const ack = await client.send(server.origin, 'fixture-token', {
+      revision: 1, foreground: false, computePermission: 'denied',
+    });
+    assert.equal(ack.confirmedPause, true);
+    client.cancel();
+  }
 });

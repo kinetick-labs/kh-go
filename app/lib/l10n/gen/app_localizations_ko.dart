@@ -3456,18 +3456,12 @@ class L10nKo extends L10n {
 
   @override
   String peersCut(int count, String agent) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return '$agent의 대화에 $countString자가 더 있어요';
+    return '$agent의 대화에 $count자가 더 있어요';
   }
 
   @override
   String peersWhole(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return '원문 보기 · $countString자';
+    return '원문 보기 · $count자';
   }
 
   @override
@@ -7977,6 +7971,80 @@ class L10nKo extends L10n {
   String get computerRename => '이름';
 
   @override
+  String get computerScanConnectSubtitle => '데스크톱 페어링 코드와 KH Go Remote QR 코드를 자동으로 인식해요';
+
+  @override
+  String computerErrRelayAuth(String name) {
+    return '$name의 릴레이 액세스 토큰이 유효하지 않거나 누락되었어요. 토큰을 확인하고 다시 페어링해 주세요.';
+  }
+
+  @override
+  String computerErrRelayBusy(String name) {
+    return '$name의 릴레이가 혼잡해요. 잠시 후 다시 시도해 주세요.';
+  }
+
+  @override
+  String get computerPairRelay => '릴레이';
+
+  @override
+  String get computerPairRelayTokenTitle => '릴레이 액세스 토큰 필요';
+
+  @override
+  String get computerPairRelayTokenBody => '이 자체 호스팅 릴레이는 액세스 토큰이 필요해요. 페어링을 계속하려면 입력하세요. 토큰은 이 기기의 보안 저장소에만 저장돼요.';
+
+  @override
+  String get computerPairRelayTokenHint => '릴레이 액세스 토큰 입력';
+
+  @override
+  String get computerPairRelayTokenSubmit => '페어링 계속';
+
+  @override
+  String get computerPairErrRelayAuthInvalid => '릴레이 액세스 토큰이 올바르지 않아요. 확인 후 다시 시도해 주세요.';
+
+  @override
+  String get computerPairErrRelayBusy => '릴레이 연결 수가 한도에 도달했어요. 잠시 후 다시 시도해 주세요.';
+
+  @override
+  String get computerPairErrRelayUnreachable => '이 컴퓨터에 연결할 수 없어요. 온라인 상태이고 릴레이 서비스에 연결 가능한지 확인해 주세요.';
+
+  @override
+  String get computerRelayUrlLabel => '자체 릴레이 URL (선택)';
+
+  @override
+  String get computerRelayUrlHelp => '비워 두면 LAN만 사용해요 — 로그인 불필요, KH Go Remote와 무관해요';
+
+  @override
+  String get computerRelayTokenLabel => '릴레이 액세스 토큰 (선택)';
+
+  @override
+  String get computerScopeLanOnly => 'LAN 전용';
+
+  @override
+  String get computerScopeCrossNetwork => '원격 지원';
+
+  @override
+  String get computerScopeRelay => '자체 릴레이';
+
+  @override
+  String get computerPairScope => '연결 범위';
+
+  @override
+  String get computerPairLanOnlyHint =>
+      '이 QR 코드는 같은 LAN에서만 연결됩니다. 모바일 네트워크 등 외부에서 접속하려면 PC의 ‘기기’에서 자체 릴레이(로그인 불필요)를 켜거나 KH Go Remote에 로그인하세요.';
+
+  @override
+  String get computerPairRelayCrossNetHint => '같은 LAN에서는 직접 연결되고, 외부 네트워크에서는 암호화된 자체 릴레이로 자동 전환됩니다.';
+
+  @override
+  String get computerSectionLanOnlyFooter =>
+      '‘LAN 전용’ 컴퓨터는 휴대폰과 같은 Wi-Fi가 필요합니다. 외부에서 접속하려면 PC의 ‘기기’에서 자체 릴레이(로그인 불필요)나 KH Go Remote를 켜거나 오른쪽 설정에서 릴레이 주소를 입력하세요.';
+
+  @override
+  String computerPairedLanOnlyNotice(String name) {
+    return '‘$name’ 연결됨(LAN 전용) · 외부 접속은 PC에서 자체 릴레이 또는 KH Go Remote를 켜세요';
+  }
+
+  @override
   String get desktopChats => '채팅';
 
   @override
@@ -8235,10 +8303,14 @@ class L10nKo extends L10n {
   String get desktopTipCopyPath => '변경 카드에서 파일을 우클릭하면 경로를 복사할 수 있어요';
 
   @override
-  String get desktopTipShortcuts => 'Enter로 전송, Shift+Enter로 줄바꿈, Ctrl+/로 전체 단축키를 볼 수 있어요';
+  String desktopTipShortcuts(String keys) {
+    return 'Enter로 전송, Shift+Enter로 줄바꿈, $keys로 전체 단축키를 볼 수 있어요';
+  }
 
   @override
-  String get desktopTipSearch => 'Ctrl+K로 채팅을 검색하고 방향키와 Enter로 바로 열 수 있어요';
+  String desktopTipSearch(String keys) {
+    return '$keys로 채팅을 검색하고 방향키와 Enter로 바로 열 수 있어요';
+  }
 
   @override
   String get desktopAgentRunningHintBusy => '생성 중 · 보내기 우클릭으로 중단';
@@ -8256,10 +8328,14 @@ class L10nKo extends L10n {
   String get desktopActivityTipEditResend => '보낸 메시지 우클릭으로 수정 후 재전송';
 
   @override
-  String get desktopActivityTipSearch => 'Ctrl+K로 이전 채팅 빠르게 검색';
+  String desktopActivityTipSearch(String keys) {
+    return '$keys로 이전 채팅 빠르게 검색';
+  }
 
   @override
-  String get desktopActivityTipShortcuts => 'Ctrl+/로 전체 단축키 보기';
+  String desktopActivityTipShortcuts(String keys) {
+    return '$keys로 전체 단축키 보기';
+  }
 
   @override
   String get desktopFirewallMissingTitle => '로컬 네트워크 액세스 허용';
@@ -8338,13 +8414,13 @@ class L10nKo extends L10n {
   String get desktopAutoStart => '로그인 시 자동 시작';
 
   @override
-  String get desktopAutoStartHint => 'Windows 로그인 시 트레이로 최소화해 실행하여 호스트를 항상 준비합니다';
+  String get desktopAutoStartHint => '시스템 로그인 시 트레이로 최소화해 실행하여 호스트를 항상 준비합니다';
 
   @override
   String get desktopReopenWizard => '설치 마법사 다시 열기';
 
   @override
-  String get desktopReopenWizardHint => '로컬 Agent, 데스크톱 설정, 휴대폰 페어링 및 방화벽을 다시 확인합니다';
+  String get desktopReopenWizardHint => '로컬 Agent, 데스크톱 설정 및 휴대폰 페어링을 다시 확인합니다';
 
   @override
   String get desktopPrefsTitle => '작업 방식에 맞게 데스크톱 설정';
@@ -8383,7 +8459,7 @@ class L10nKo extends L10n {
   String get desktopPhoneStep2 => '스캔을 눌러 왼쪽 QR 코드를 비추세요';
 
   @override
-  String get desktopPhoneStep3 => '같은 LAN에서는 직접 연결되고 외출 시 암호화 릴레이로 자동 전환됩니다';
+  String get desktopPhoneStep3 => '같은 LAN에서는 바로 연결되며, 외부 접속은 ‘기기’에서 자체 릴레이나 KH Go Remote를 켜면 됩니다';
 
   @override
   String get desktopFirewallAllowed => 'LAN 인바운드 규칙이 허용되었습니다';
@@ -8412,6 +8488,254 @@ class L10nKo extends L10n {
   String desktopUpdateReadyPill(String version) {
     return '새 버전 $version 준비됨';
   }
+
+  @override
+  String get desktopCrossNetworkSection => '네트워크 간 연결';
+
+  @override
+  String get desktopRelayTitle => '자체 호스팅 릴레이';
+
+  @override
+  String get desktopRelayNoLoginBadge => '로그인 불필요';
+
+  @override
+  String get desktopRelayHint => '계정 없이 자체 릴레이 URL만 입력하면 다른 네트워크에서도 암호화 연결돼요';
+
+  @override
+  String get desktopRelayDeployNote => 'Docker 또는 Cloudflare Workers로 단독 배포할 수 있으며 KH Go Remote에 의존하지 않아요';
+
+  @override
+  String get desktopRelayStatusOff => '꺼짐';
+
+  @override
+  String get desktopRelayStatusStandby => '대기 중';
+
+  @override
+  String get desktopRelayStatusConnecting => '연결 중…';
+
+  @override
+  String get desktopRelayStatusConnected => '연결됨';
+
+  @override
+  String get desktopRelayStatusError => '오류';
+
+  @override
+  String get desktopRelayConfigure => '설정';
+
+  @override
+  String get desktopRelayUrlLabel => '릴레이 URL';
+
+  @override
+  String get desktopRelayUrlHint => 'https://relay.example.com';
+
+  @override
+  String get desktopRelayInvalidUrl => '올바른 https:// 릴레이 URL을 입력하세요 (http://는 로컬/사설 네트워크에서만 허용)';
+
+  @override
+  String get desktopRelayTokenLabel => '액세스 토큰 (선택)';
+
+  @override
+  String get desktopRelayTokenHint => '릴레이에서 RELAY_TOKEN이 필요한 경우에만 입력';
+
+  @override
+  String get desktopRelayTokenKeepHint => '설정됨 — 비워 두면 유지됩니다';
+
+  @override
+  String get desktopRelayTokenConfigured => '토큰 설정됨';
+
+  @override
+  String get desktopRelayTokenClear => '토큰 지우기';
+
+  @override
+  String get desktopRelayTokenWillClear => '저장 시 설정된 토큰이 삭제됩니다';
+
+  @override
+  String get desktopRelaySaveFailed => '릴레이 설정을 저장하지 못했어요. 다시 시도해 주세요.';
+
+  @override
+  String get desktopJoinRelayTokenBody => '이 링크의 릴레이에는 액세스 토큰이 필요해요. 계속 참여하려면 입력하세요.';
+
+  @override
+  String get desktopJoinRelayAuthFailed => '릴레이 액세스 토큰이 거부되어 참여하지 못했어요';
+
+  @override
+  String get desktopRemoteAccountTitle => 'Self-hosted remote';
+
+  @override
+  String get desktopRemoteOptionalBadge => '선택';
+
+  @override
+  String get desktopRemoteAccountHint => '같은 계정으로 여러 컴퓨터에 다른 네트워크에서 연결하고 자체 서버도 지원해요';
+
+  @override
+  String get desktopRemoteHostOnline => '호스트 온라인';
+
+  @override
+  String get desktopRemoteHostOnlyBadge => '페어링 호스트 모드';
+
+  @override
+  String get desktopRemoteHostOnlyHint => '모바일 QR 페어링으로 온라인 상태예요. 다른 호스트 하이브에 참여하려면 계정으로 로그인하세요.';
+
+  @override
+  String get desktopRemoteServerLabel => '서버 URL';
+
+  @override
+  String get desktopRemoteServerApply => '적용';
+
+  @override
+  String get desktopRemoteInvalidServer => '올바른 https:// 서버 URL을 입력하세요 (http://는 로컬/사설 네트워크에서만 허용)';
+
+  @override
+  String get desktopRemoteOAuthWaiting => '브라우저에서 로그인을 완료해 주세요…';
+
+  @override
+  String get desktopRemotePairStart => '모바일 QR로 페어링';
+
+  @override
+  String get desktopRemotePairQrHint => '모바일 KH Go로 스캔한 뒤 휴대폰에 표시된 8자리 코드를 입력하세요';
+
+  @override
+  String desktopRemotePairClaimedBy(String name) {
+    return '‘$name’에서 스캔함';
+  }
+
+  @override
+  String get desktopRemotePairCodeHint => '8자리 코드 입력';
+
+  @override
+  String get desktopRemotePairConfirm => '페어링 확인';
+
+  @override
+  String get desktopRemotePasswordLogin => '이메일 및 비밀번호';
+
+  @override
+  String get desktopRemote2faHint => '2단계 인증 코드를 입력하세요';
+
+  @override
+  String get desktopRemote2faSubmit => '인증 후 로그인';
+
+  @override
+  String get desktopRemoteSiblingHosts => '같은 계정의 다른 호스트';
+
+  @override
+  String get desktopRemoteNoSiblingHosts => '아직 다른 호스트가 없어요. 새로고침해서 확인하세요';
+
+  @override
+  String get desktopRemoteJoinHive => '하이브 합류';
+
+  @override
+  String get desktopRemoteDisconnectHive => '연결 해제';
+
+  @override
+  String get desktopRemoteInHive => '하이브 연결됨';
+
+  @override
+  String get desktopRemoteActionFailed => '작업을 완료하지 못했어요. 다시 시도해 주세요.';
+
+  @override
+  String get desktopRemoteCollapse => '접기';
+
+  @override
+  String get desktopSshTitle => 'SSH 호스트';
+
+  @override
+  String get desktopSshHint => '직접 서버에 연결해요 — 릴레이 없이, KH를 설치하지 않아도 돼요';
+
+  @override
+  String get desktopSshLeaveHive => '하이브 제외';
+
+  @override
+  String get desktopSshHiveEnabled => '하이브 켜짐';
+
+  @override
+  String get desktopSshHiveUnverified => '지문 미확인';
+
+  @override
+  String get desktopPairScopeLanOnly => 'LAN 전용 QR · 오른쪽에서 자체 릴레이 또는 KH Go Remote를 켜면 원격 연결 가능';
+
+  @override
+  String get desktopPairScopeRelay => '자체 릴레이 포함 · 원격 연결 지원';
+
+  @override
+  String get desktopPairScopeLanWithRemote => 'LAN QR · KH Go Remote로 원격 연결 활성화됨';
+
+  @override
+  String get macAutoStartHint => '로그인할 때 윈도우를 열지 않고 시작해 이 호스트를 항상 준비된 상태로 유지해요';
+
+  @override
+  String get macCloseToMenuBar => '윈도우를 닫아도 계속 실행';
+
+  @override
+  String get macCloseToMenuBarHint => '호스트는 백그라운드에서 계속 실행되고 Dock이나 메뉴 막대에서 다시 열 수 있어요. 끄면 윈도우를 닫을 때 종료돼요';
+
+  @override
+  String get macMenuAbout => 'KH Go에 관하여';
+
+  @override
+  String get macMenuBringAllToFront => '모두 앞으로 가져오기';
+
+  @override
+  String get macMenuCloseWindow => '윈도우 닫기';
+
+  @override
+  String get macMenuCopy => '복사하기';
+
+  @override
+  String get macMenuCut => '오려두기';
+
+  @override
+  String get macMenuEdit => '편집';
+
+  @override
+  String get macMenuFile => '파일';
+
+  @override
+  String get macMenuFullScreen => '전체 화면 시작';
+
+  @override
+  String get macMenuHelp => '도움말';
+
+  @override
+  String get macMenuHide => 'KH Go 가리기';
+
+  @override
+  String get macMenuHideOthers => '기타 가리기';
+
+  @override
+  String get macMenuMinimize => '최소화';
+
+  @override
+  String get macMenuPaste => '붙여넣기';
+
+  @override
+  String get macMenuQuit => 'KH Go 종료';
+
+  @override
+  String get macMenuRedo => '실행 복귀';
+
+  @override
+  String get macMenuSelectAll => '전체 선택';
+
+  @override
+  String get macMenuServices => '서비스';
+
+  @override
+  String get macMenuSettings => '설정…';
+
+  @override
+  String get macMenuShowAll => '모두 보기';
+
+  @override
+  String get macMenuUndo => '실행 취소';
+
+  @override
+  String get macMenuView => '보기';
+
+  @override
+  String get macMenuWindow => '윈도우';
+
+  @override
+  String get macMenuZoom => '확대/축소';
 
   @override
   String get desktopWindowTrayHardwareRender => '하드웨어 렌더링으로 복원 후 다시 시작';
@@ -11594,6 +11918,15 @@ class L10nKo extends L10n {
   String get harmonyPluginVoiceUnavailable => '이 기기에서는 음성 입력을 들을 수 없어요';
 
   @override
+  String get hiveDesktopChat => 'KH Desktop에서 대화를 열거나 하이브 그룹에 메시지를 보내세요.';
+
+  @override
+  String get hiveUseCurrentDsh => '현재 KH 대화 사용';
+
+  @override
+  String get hiveUseCurrentDshAbout => '맥락과 설정을 유지합니다. 참여 후의 메시지는 다른 멤버도 읽을 수 있습니다.';
+
+  @override
   String get hiveTitle => '하이브';
 
   @override
@@ -11628,9 +11961,7 @@ class L10nKo extends L10n {
   String get hiveLastHour => '최근 1시간';
 
   @override
-  String hiveBackToNow(String time) {
-    return '$time · 현재로 돌아가기';
-  }
+  String get hiveBackToNow => '현재로 돌아가기';
 
   @override
   String get hiveJustNow => '방금';
@@ -11936,6 +12267,36 @@ class L10nKo extends L10n {
   String get roomLess => '접기';
 
   @override
+  String roomAsks(String who, String to) {
+    return '$who → $to 질문';
+  }
+
+  @override
+  String roomReplies(String who, String to) {
+    return '$who → $to 답장';
+  }
+
+  @override
+  String roomTells(String who, String to) {
+    return '$who → $to';
+  }
+
+  @override
+  String roomAsksYou(String who) {
+    return '$who → 나에게 질문';
+  }
+
+  @override
+  String roomRepliesYou(String who) {
+    return '$who → 나에게 답장';
+  }
+
+  @override
+  String roomTellsYou(String who) {
+    return '$who → 나에게';
+  }
+
+  @override
   String roomWorking(String agent, String task) {
     return '$agent: $task';
   }
@@ -12015,7 +12376,7 @@ class L10nKo extends L10n {
 
   @override
   String hiveNewRoomSplit(String agent) {
-    return '$agent(이)가 먼저 작업을 나누고 나머지가 맡아 진행해요. 권한은 멤버별로 설정할 수 있고 룸에 들어간 뒤에도 언제든 바꿀 수 있어요.';
+    return '$agent(이)가 먼저 작업을 나누고 나머지가 맡아 진행해요.';
   }
 
   @override
@@ -12023,12 +12384,12 @@ class L10nKo extends L10n {
 
   @override
   String hiveNewRoomSplitWith(String agent, String others) {
-    return '$agent(이)가 먼저 작업을 나누는 동안 $others(은)는 상황을 파악하고, 나머지가 남은 작업을 맡아요. 권한은 멤버별로 설정할 수 있고 룸에 들어간 뒤에도 언제든 바꿀 수 있어요.';
+    return '$agent(이)가 먼저 작업을 나누는 동안 $others(은)는 상황을 파악하고, 나머지가 남은 작업을 맡아요.';
   }
 
   @override
   String hiveNewRoomEach(String agent) {
-    return '서로의 답변을 보지 않고 진행하며, 모두 끝나면 $agent(이)가 하나의 결론으로 종합해요. 권한은 멤버별로 설정할 수 있어요.';
+    return '서로의 답변을 보지 않고 진행하며, 모두 끝나면 $agent(이)가 하나의 결론으로 종합해요.';
   }
 
   @override
@@ -12130,6 +12491,14 @@ class L10nKo extends L10n {
   }
 
   @override
+  String get roomLatest => '최신으로';
+
+  @override
+  String roomMadeCount(int count) {
+    return '파일 $count개';
+  }
+
+  @override
   String get roomMade => '결과물';
 
   @override
@@ -12142,11 +12511,6 @@ class L10nKo extends L10n {
   String get hiveNowTitle => '진행 중';
 
   @override
-  String hiveLastHourCount(int count) {
-    return '활동 $count건';
-  }
-
-  @override
   String get roomDigestProgress => '진행 상황';
 
   @override
@@ -12154,9 +12518,6 @@ class L10nKo extends L10n {
 
   @override
   String get roomDigestYours => '내 확인';
-
-  @override
-  String get roomDigestNothing => '아직 완료된 작업이 없어요';
 
   @override
   String roomDigestSilent(String agent, String task, int minutes) {
@@ -12357,6 +12718,78 @@ class L10nKo extends L10n {
   @override
   String hivePairSshNodeDone(String name) {
     return '$name 페어링 완료';
+  }
+
+  @override
+  String get roomAddMember => '멤버 추가';
+
+  @override
+  String get roomAddMemberAction => '룸에 추가';
+
+  @override
+  String get roomNoMembers => '활성 멤버가 없어요';
+
+  @override
+  String get roomNoMembersAbout => '에이전트를 추가하면 협업을 이어갈 수 있어요';
+
+  @override
+  String get roomSeatConfigure => '멤버 설정';
+
+  @override
+  String get roomSeatConfigureAbout => '이름, 모델, 사고 깊이, 작업 폴더 및 권한 변경';
+
+  @override
+  String roomSeatConfigureTitle(String name) {
+    return '$name 설정';
+  }
+
+  @override
+  String get roomMemberBackend => '에이전트';
+
+  @override
+  String get roomMemberBackendHint => '같은 에이전트를 여러 개 추가해 각자 다르게 설정할 수 있어요';
+
+  @override
+  String get roomMemberNameLabel => '표시 이름';
+
+  @override
+  String get roomMemberNameHint => '비워 두면 자동으로 이름이 지정돼요';
+
+  @override
+  String get roomMemberNameInvalidAt => '이름에는 @를 넣을 수 없어요';
+
+  @override
+  String get roomMemberModelCustomHint => '비워 두면 기본값, 또는 모델 ID 입력';
+
+  @override
+  String get roomMemberModelCustom => '사용자 지정 모델 ID';
+
+  @override
+  String get roomMemberCwdFollowRoom => '룸 폴더 따르기';
+
+  @override
+  String get roomMemberCwdBrowse => '폴더 찾아보기';
+
+  @override
+  String get roomMemberCwdPathHint => '비워 두면 룸 폴더, 또는 경로 입력';
+
+  @override
+  String get roomMemberCwdResetNote => '작업 폴더를 바꾸면 이 멤버는 새 세션으로 시작하지만 룸 맥락은 그대로 유지돼요.';
+
+  @override
+  String get roomMemberSave => '설정 저장';
+
+  @override
+  String get roomMemberRemoveFromDraft => '목록에서 제거';
+
+  @override
+  String hiveNewRoomAddAnother(String name) {
+    return '$name 하나 더 추가';
+  }
+
+  @override
+  String hiveRoomSeatLimitReached(int count) {
+    return '룸당 최대 $count명까지 추가할 수 있어요';
   }
 
   @override
@@ -21806,6 +22239,9 @@ class L10nKo extends L10n {
   String get remoteRelaySetupHelp => '호스트의 KH Go에 원격 플러그인을 설치하고 로그인하세요';
 
   @override
+  String get remoteRelayHostsTitle => 'KH Go Remote';
+
+  @override
   String get remoteRelaySignOutTitle => 'KH Go Remote에서 로그아웃할까요?';
 
   @override
@@ -22781,13 +23217,50 @@ class L10nKo extends L10n {
   String get remoteConnectedDirect => 'Connected directly';
 
   @override
+  String get remoteConsole => '원격 콘솔';
+
+  @override
+  String get remoteWebConsole => '웹 원격 콘솔';
+
+  @override
+  String get remoteSshConnectionMode => '연결 방식';
+
+  @override
+  String get remoteSshModeAgentHostHelp => 'KH 설치 없이 호스트에 Node 22+만 있으면 에이전트를 자동 관리하고 하이브에도 합류해요';
+
+  @override
+  String get remoteSshAgentHostFooter => '호스트에 Node 22+만 있으면 첫 연결 시 경량 에이전트 호스트를 자동으로 배치해요.';
+
+  @override
+  String get remoteSshJoinHive => '하이브 자동 합류';
+
+  @override
+  String get remoteSshJoinHiveHelp => '호스트를 전환하지 않고도 하이브에서 이 호스트의 에이전트를 바로 호출할 수 있어요';
+
+  @override
+  String get remoteRemoveHost => '호스트 제거';
+
+  @override
+  String remoteRemoveHostTitle(String name) {
+    return '‘$name’을(를) 제거할까요?';
+  }
+
+  @override
+  String get remoteRemoveHostBody => '이 기기와 호스트 간의 연결 권한을 해제합니다. 계정의 다른 기기에는 영향을 주지 않습니다. 다시 연결하려면 재페어링하거나 로그인하세요.';
+
+  @override
+  String remoteHostRemoved(String name) {
+    return '‘$name’을(를) 제거했습니다';
+  }
+
+  @override
+  String get remoteErrRemoveHostUnsupported => '이 서버는 아직 호스트 직접 제거를 지원하지 않습니다. 웹 콘솔에서 관리해 주세요.';
+
+  @override
+  String get remoteOpenConsoleShort => '웹 콘솔';
+
+  @override
   String get remotePairEntry => 'QR 코드로 컴퓨터 페어링';
-
-  @override
-  String get remotePairEntryHint => '컴퓨터의 Remote 플러그인 QR 코드를 스캔하세요. Remote 계정이 필요 없어요 (먼저 DeepSeek 로그인 필요).';
-
-  @override
-  String get remotePairAddComputer => 'QR 코드로 컴퓨터 추가';
 
   @override
   String get remotePairTitle => '컴퓨터 페어링';
@@ -25044,6 +25517,414 @@ class L10nKo extends L10n {
   String get autoResumeUntitled => '제목 없는 세션';
 
   @override
+  String get skydiveTitle => 'Skydive';
+
+  @override
+  String get skydiveSignIn => 'ChatGPT 로그인';
+
+  @override
+  String get skydiveLoginHint => 'Skydive를 지원하는 요금제가 필요해요. 로그인 정보는 이 기기에 암호화해 저장돼요';
+
+  @override
+  String get skydiveLoginWaiting => '브라우저 승인을 기다리는 중';
+
+  @override
+  String get skydiveLoginOk => 'ChatGPT에 로그인했어요';
+
+  @override
+  String get skydiveLoginFailed => '로그인하지 못했어요';
+
+  @override
+  String get skydiveLoggedOut => 'ChatGPT에서 로그아웃했어요';
+
+  @override
+  String get skydiveAccount => 'ChatGPT 계정';
+
+  @override
+  String skydiveAccountId(String id) {
+    return '계정 $id';
+  }
+
+  @override
+  String skydiveExpires(String date) {
+    return '$date까지 유효';
+  }
+
+  @override
+  String get skydiveExpiring => '곧 만료돼요';
+
+  @override
+  String get skydiveFree => '무료 요금제에서는 Skydive를 쓰지 못할 수 있어요';
+
+  @override
+  String get skydiveLoginAgain => '브라우저로 다시 로그인';
+
+  @override
+  String get skydivePasteCallback => '콜백 링크 붙여넣기';
+
+  @override
+  String get skydivePasteCallbackHint => '브라우저에서 자동으로 돌아오지 않을 때';
+
+  @override
+  String get skydiveCopyAuth => '로그인 링크 복사';
+
+  @override
+  String get skydiveCopyAuthHint => '다른 브라우저로 로그인';
+
+  @override
+  String get skydiveCopySuccess => '로그인 링크를 복사했어요';
+
+  @override
+  String get skydivePasteHelp => '로그인한 뒤 주소창에서 localhost:1455로 시작하는 링크를 복사하세요';
+
+  @override
+  String get skydivePaste => '붙여넣기';
+
+  @override
+  String get skydivePasteEmpty => '먼저 콜백 링크를 붙여넣으세요';
+
+  @override
+  String get skydiveLoginFinish => '로그인 완료';
+
+  @override
+  String get skydivePickScreen => '조작할 화면';
+
+  @override
+  String get skydiveBackground => '백그라운드 화면';
+
+  @override
+  String get skydivePrivileged => '기본 화면';
+
+  @override
+  String get skydiveAccessibility => '기본 화면 · 접근성';
+
+  @override
+  String get skydiveBackgroundHint => '다른 화면에서 조작하므로 휴대폰은 평소처럼 쓸 수 있어요';
+
+  @override
+  String get skydiveMainHint => '지금 보고 있는 화면을 조작해요';
+
+  @override
+  String get skydiveAccessHint => '같은 화면을 Shizuku 없이 조작해요';
+
+  @override
+  String get skydiveNeedsChannel => '먼저 Shizuku, 무선 ADB 또는 루트에 연결하세요';
+
+  @override
+  String get skydiveNeedsAccess => '먼저 접근성 서비스를 켜 주세요';
+
+  @override
+  String get skydiveConnect => '연결하기';
+
+  @override
+  String get skydiveEnable => '켜기';
+
+  @override
+  String get skydiveOpenSettings => '설정으로';
+
+  @override
+  String get skydiveTaskHint => 'Skydive에게 무엇을 맡길까요?';
+
+  @override
+  String get skydiveVoiceHintText => '할 일을 적거나, 비워 두고 바로 말하세요';
+
+  @override
+  String get skydivePromptBattery => '설정을 열어 배터리를 확인해 줘';
+
+  @override
+  String get skydiveBrowser => '브라우저';
+
+  @override
+  String get skydivePromptBrowser => '홈으로 돌아가 브라우저를 열어 줘';
+
+  @override
+  String get skydiveVersion => '시스템 버전';
+
+  @override
+  String get skydivePromptVersion => '설정을 열어 시스템 버전을 확인해 줘';
+
+  @override
+  String get skydiveVoice => '실시간 음성';
+
+  @override
+  String get skydiveMicBlocked => '마이크 권한이 거부되어 있어요';
+
+  @override
+  String get skydiveMicDenied => '마이크 권한이 허용되지 않았어요';
+
+  @override
+  String get skydiveStart => '시작';
+
+  @override
+  String get skydiveSubtitle => '시작하면 선택한 화면이 ChatGPT와 공유돼요';
+
+  @override
+  String get skydiveVoiceSubtitle => '시작하면 화면과 마이크 소리가 ChatGPT와 공유돼요';
+
+  @override
+  String get skydiveSharing => '선택한 화면을 ChatGPT와 공유하는 중';
+
+  @override
+  String get skydiveVoiceSharing => '화면과 마이크 소리를 ChatGPT와 공유하는 중';
+
+  @override
+  String get skydiveConnecting => '연결 중';
+
+  @override
+  String get skydiveReconnecting => '다시 연결 중';
+
+  @override
+  String get skydiveApproval => '확인을 기다려요';
+
+  @override
+  String get skydivePaused => '안전을 위해 일시 중지';
+
+  @override
+  String get skydiveMic => '마이크';
+
+  @override
+  String get skydiveSpeaker => '스피커';
+
+  @override
+  String get skydiveListening => '하고 싶은 일을 바로 말하세요';
+
+  @override
+  String get skydiveInterrupt => '말 끊기';
+
+  @override
+  String skydiveClearDrawings(int count) {
+    return '표시 지우기 $count';
+  }
+
+  @override
+  String get skydiveFollowUp => '추가로 지시하기…';
+
+  @override
+  String get skydiveResume => '지시를 입력하면 다시 시작해요…';
+
+  @override
+  String get skydiveDraft => '연결되면 보낼 수 있어요…';
+
+  @override
+  String get skydiveBlocked => '차단됨';
+
+  @override
+  String get skydiveHandoff => '기본 화면으로 가져오기';
+
+  @override
+  String get skydiveDeny => '거부';
+
+  @override
+  String get skydiveApprove => '허용';
+
+  @override
+  String skydiveLastStop(String reason) {
+    return '중지됨 · $reason';
+  }
+
+  @override
+  String get skydiveSendFailed => '보내지 못했어요. 입력한 내용은 그대로 있어요';
+
+  @override
+  String get skydiveStopFailed => '세션을 중지하지 못했어요. 다시 시도해 주세요';
+
+  @override
+  String get skydiveHandoffFailed => '기본 화면으로 옮기지 못했어요. 다시 시도해 주세요';
+
+  @override
+  String get skydiveTranscript => '세션 기록';
+
+  @override
+  String skydiveHistory(int count) {
+    return '기록 · $count';
+  }
+
+  @override
+  String get skydiveLatest => '최신으로 돌아가기';
+
+  @override
+  String get skydiveSpeed => '속도';
+
+  @override
+  String get skydiveStandard => '표준';
+
+  @override
+  String get skydiveFast => '빠르게';
+
+  @override
+  String get skydiveCost => '빠르게는 할당량을 더 써요';
+
+  @override
+  String get skydiveReasoning => '추론';
+
+  @override
+  String get skydiveLow => '낮음';
+
+  @override
+  String get skydiveMedium => '중간';
+
+  @override
+  String get skydiveHigh => '높음';
+
+  @override
+  String get skydiveDraw => '표시';
+
+  @override
+  String get skydiveOverlay => '캡슐';
+
+  @override
+  String get skydivePointer => '포인터';
+
+  @override
+  String get skydivePointerFast => '속도 우선';
+
+  @override
+  String get skydivePointerSmooth => '부드러움 우선';
+
+  @override
+  String get skydiveGlow => '가장자리 빛';
+
+  @override
+  String get skydiveSketchCaption => '절전 모드가 켜져 있어요';
+
+  @override
+  String get skydiveOverlayMissing => '접근성과 플로팅 창이 모두 꺼져 있어 이 앱 안에서만 보여요';
+
+  @override
+  String get skydiveLocked => '세션 중이에요. 중지하면 바꿀 수 있어요';
+
+  @override
+  String get skydivePlayback => '음성 답변 재생';
+
+  @override
+  String get skydiveExperiment => '휴대폰 작업에 Skydive 우선 사용';
+
+  @override
+  String get skydiveOptions => '고급 옵션';
+
+  @override
+  String get skydiveSettings => '시스템 설정 조작 허용';
+
+  @override
+  String get skydivePermissions => '제어 권한';
+
+  @override
+  String get skydivePermissionsHint => 'KH Go, 시스템 설정, 권한 요청 등';
+
+  @override
+  String get skydiveLiveGrants => '자동으로 저장되며 다음 실시간 세션부터 적용됩니다';
+
+  @override
+  String get skydiveOwnAppHint => '대화를 읽고 설정을 변경하며 중지 및 확인 버튼을 누를 수 있습니다.';
+
+  @override
+  String get skydiveSystemUi => '시스템 권한 및 보안 화면';
+
+  @override
+  String get skydiveProtectedHint => '기본 보호 목록의 앱을 제어할 수 있어 금전적 손실이 발생할 수 있습니다. 직접 차단한 앱은 제외됩니다.';
+
+  @override
+  String get skydiveSecretsHint => '기본 화면 접근성 모드에서만 민감한 입력란에 문자를 입력할 수 있습니다.';
+
+  @override
+  String get skydiveAccessDisconnected => '접근성이 켜져 있지만 서비스가 아직 연결되지 않았습니다';
+
+  @override
+  String get skydiveSettingsHint => '설정 앱을 조작할 수 있습니다. 시스템 권한 요청은 별도로 허용해야 합니다.';
+
+  @override
+  String get skydiveContext => '스마트 화면 보조';
+
+  @override
+  String get skydiveContextHint => '화면의 컨트롤 정보로 조작 위치를 찾고 확인해요. 글로 쓴 지시에만 함께 보내요';
+
+  @override
+  String get skydiveInitialApp => '백그라운드 화면에서 먼저 열 앱';
+
+  @override
+  String get skydiveInitialAppHint => '앱 검색 또는 패키지 이름 입력';
+
+  @override
+  String get skydivePickApp => '앱 선택';
+
+  @override
+  String get skydiveAppMissing => '앱을 찾을 수 없습니다. 다른 앱을 선택하세요.';
+
+  @override
+  String get skydiveAppLaunchFailed => '백그라운드 화면에서 앱을 열 수 없습니다. 다른 앱을 선택하거나 기본 화면을 사용하세요.';
+
+  @override
+  String get skydiveFloatingPreview => '플로팅 미리보기';
+
+  @override
+  String get skydivePreview => '백그라운드 화면 미리보기';
+
+  @override
+  String get skydivePreviewWaiting => '화면 대기 중…';
+
+  @override
+  String get skydivePreviewFailed => '미리보기를 표시할 수 없습니다. 백그라운드 세션은 계속 실행 중입니다.';
+
+  @override
+  String get skydiveAppNoResults => '앱을 찾을 수 없습니다. 전체 패키지 이름을 입력하고 Enter 키를 누르세요.';
+
+  @override
+  String get skydiveAppListFailed => '앱 목록을 불러올 수 없습니다. 전체 패키지 이름을 입력하고 Enter 키를 누르세요.';
+
+  @override
+  String get skydiveTest => '연결 테스트';
+
+  @override
+  String get skydiveTesting => '확인 중';
+
+  @override
+  String get skydiveCheck => '테스트';
+
+  @override
+  String get skydivePassed => '연결 정상';
+
+  @override
+  String get skydiveFailed => '테스트 실패';
+
+  @override
+  String skydiveHandshake(int time) {
+    return '핸드셰이크 $time ms';
+  }
+
+  @override
+  String skydiveReady(int time) {
+    return '준비 완료 $time ms';
+  }
+
+  @override
+  String get skydiveUnknownError => '알 수 없는 오류';
+
+  @override
+  String get skydiveHintForbidden => '서버가 연결을 거부했습니다(403). 앱 버전, 계정 권한 또는 지역과 관련된 문제일 수 있습니다.';
+
+  @override
+  String get skydiveHintAuth => '로그인이 만료됐어요. 브라우저로 다시 로그인하세요.';
+
+  @override
+  String get skydiveHintRtc => '실시간 채널에 연결하지 못했어요. 프록시를 쓴다면 UDP 전달을 확인하세요.';
+
+  @override
+  String skydiveFrames(int count) {
+    return '$count프레임';
+  }
+
+  @override
+  String skydiveForeground(String name) {
+    return '앞에 있는 앱 · $name';
+  }
+
+  @override
+  String get skydiveActions => '최근 작업';
+
+  @override
+  String get skydiveClearActions => '비우기';
+
+  @override
   String get slimTitle => '간편 모드';
 
   @override
@@ -25479,7 +26360,9 @@ class L10nKo extends L10n {
   String get voiceOutputBody => '요청 본문';
 
   @override
-  String get voiceOutputBodyHelper => '{text} 부분은 그녀가 말할 내용으로 바뀌어요';
+  String voiceOutputBodyHelper(String text) {
+    return '$text 부분은 그녀가 말할 내용으로 바뀌어요';
+  }
 
   @override
   String get voiceOutputCustom => '사용자 지정 HTTP';
@@ -25594,7 +26477,9 @@ class L10nKo extends L10n {
   String get voiceOutputUrl => '요청 URL';
 
   @override
-  String get voiceOutputUrlHelper => 'URL 안에서도 {text} 변수를 사용할 수 있어요';
+  String voiceOutputUrlHelper(String text) {
+    return 'URL 안에서도 $text 변수를 사용할 수 있어요';
+  }
 
   @override
   String get voiceOutputVoice => '음색';

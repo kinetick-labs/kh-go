@@ -46,8 +46,8 @@ def main():
                ('system-tts-fixture.mjs', 'system-tts.test.mjs', 'system-tts-linux.py')]
     sources += [product / 'app/ohos/entry/src/main/ets/entryability/EntryAbility.ets',
                 product / 'runtime/tests/ohos/entry-ability-fixture.mjs',
-                repo / 'app/android/app/src/main/kotlin/io/github/ccch1mneyyy/kh_app/companion/CompanionVoicePlugin.kt']
-    plugins = ('CompanionVoicePlugin', 'HmsTextToSpeechKit', 'OhosSpeechPlayback')
+                repo / 'app/lib/speech/voice_speaker.dart']
+    plugins = ('SystemVoicePlugin', 'HmsTextToSpeechKit', 'OhosSpeechPlayback')
     stubs = ('kits/@kit.CoreSpeechKit.d.ts', 'api/@hms.ai.textToSpeech.d.ts', 'api/@hms.ai.speechRecognizer.d.ts')
     if not args.baseline_root:
         sources.append(repo / 'runtime/tests/ohos/system-tts-init-retry.test.mjs')

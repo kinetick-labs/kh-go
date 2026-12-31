@@ -13,6 +13,7 @@ class FakeDsh {
   static const token = 'launch-token';
   static const cookieName = 'dsh-auth-test';
   static const cookieValue = 'v1.payload.sig';
+  String? loginCookieName;
 
   static Future<FakeDsh> start() async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -73,7 +74,7 @@ class FakeDsh {
 
   bool _cookieOk(HttpRequest request) {
     final raw = request.headers.value(HttpHeaders.cookieHeader) ?? '';
-    return raw.split(';').map((s) => s.trim()).contains('$cookieName=$cookieValue') &&
+    return raw.split(';').map((s) => s.trim()).contains('${loginCookieName ?? cookieName}=$cookieValue') &&
         request.headers.value('host') == (acceptedAuthority ?? '127.0.0.1:$port');
   }
 
@@ -102,7 +103,7 @@ class FakeDsh {
           ..set('location', './')
           ..add(
             'set-cookie',
-            '$cookieName=$cookieValue; Max-Age=2592000; Path=/; '
+            '${loginCookieName ?? cookieName}=$cookieValue; Max-Age=2592000; Path=/; '
                 'Expires=Sat, 21 Nov 2099 19:10:16 GMT; HttpOnly; SameSite=Strict',
           );
         await response.close();

@@ -193,5 +193,47 @@
   "voiceOutputVoiceCustomHelper": "Pick one, or type a voice ID the service gave you",
   "voiceOutputVoiceHelper": "The service's voice name, like alloy, or a speaker on your own server",
   "voiceOutputVoiceJasmine": "Jasmine",
-  "voiceOutputVoiceSoda": "Soda"
+  "voiceOutputVoiceSoda": "Soda",
+  "@voiceCloneReady": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "@voiceCloneSeconds": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@voiceOutputKeyWhere": {
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "@voiceOutputPreviewFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "@voiceOutputBodyHelper": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "@voiceOutputUrlHelper": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  }
 }

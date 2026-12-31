@@ -39,8 +39,8 @@ LOCKS="$HERE/locks"
 PY=(python3 -I "$HERE/lib/rtbuild.py")
 
 # ---- pinned inputs (override via environment; pinned hashes then must be updated too) ----
-RUNTIME_REVISION="${RUNTIME_REVISION:-r19}"  # Kinetick Harness 0.2.3-alpha.6 and Node 24.22.3
-KH_VERSION="${KH_VERSION:-0.2.3-alpha.6}"
+RUNTIME_REVISION="${RUNTIME_REVISION:-r20}"  # Kinetick Harness 0.4.0-rc.1 and Node 24.22.3
+KH_VERSION="${KH_VERSION:-0.4.0-rc.1}"
 # Legacy lock retained for patch and input-store consumers.
 DSH_VERSION="${DSH_VERSION:-0.3.0-rc.2}"
 KH_CHECKOUT="${KH_CHECKOUT:-/opt/data/work/kinetick-harness}"
@@ -316,7 +316,9 @@ install_kh() {  # $1 = npm cpu, $2 = prefix dir
     # pnpm 11 refuses a non-empty deploy directory, so stage the hoisted runtime
     # closure once and lift the KH launcher to the prefix root afterwards.
     pnpm --filter kh-python-runtime-closure deploy --prod \
-      --config.allow-unused-patches=true --config.node-linker=hoisted "$stage"
+      --config.allow-unused-patches=true --config.node-linker=hoisted \
+      --config.pnpmfile="$KH_CHECKOUT/scripts/python-runtime-deploy.pnpmfile.mjs" \
+      --config.link-workspace-packages=true --config.hoist-workspace-packages=false "$stage"
     cp -a "$stage/node_modules/@kinetick-labs/kh/lib" "$stage/lib"
     cp "$stage/node_modules/@kinetick-labs/kh/package.json" "$stage/package.json"
     rm -rf "$prefix"

@@ -275,6 +275,7 @@
   "remoteErrHostsRetry": "No se pudieron cargar los hosts · Toca para reintentar",
   "remoteNoHosts": "Aún no hay hosts",
   "remoteRelaySetupHelp": "Instala el plugin remoto en el KH Go del host e inicia sesión",
+  "remoteRelayHostsTitle": "KH Go Remote",
   "remoteRelaySignOutTitle": "¿Cerrar sesión en KH Go Remote?",
   "remoteRelaySignOutBody": "Quitará este teléfono de tu cuenta. El KH Go y los chats en tus hosts no se ven afectados y puedes volver a iniciar sesión cuando quieras.",
   "remoteRelaySignInTitle": "Iniciar sesión en KH Go Remote",
@@ -570,5 +571,18 @@
   "remoteHarnessLoginRequired": "Paste a login link from Kinetick Harness or enter its token",
   "remoteHarnessSignInAgain": "Sign in again",
   "remoteHarnessSaved": "Saved",
-  "remoteConnectedDirect": "Connected directly"
+  "remoteConnectedDirect": "Connected directly",
+  "remoteConsole": "Consola remota",
+  "remoteWebConsole": "Consola remota web",
+  "remoteSshConnectionMode": "Modo de conexión",
+  "remoteSshModeAgentHostHelp": "Sin instalar KH: solo requiere Node 22+ en el host, gestiona agentes automáticamente y puede unirse a Colmena",
+  "remoteSshAgentHostFooter": "Solo requiere Node 22+ en el host; instala el host de agentes ligero al conectar por primera vez.",
+  "remoteSshJoinHive": "Unirse a Colmena automáticamente",
+  "remoteSshJoinHiveHelp": "Usa sus agentes directamente en Colmena sin cambiar de host",
+  "remoteRemoveHost": "Quitar host",
+  "remoteRemoveHostTitle": "¿Quitar «{name}»?",
+  "remoteRemoveHostBody": "Esto revoca la autorización entre este dispositivo y el host sin afectar a otros dispositivos de tu cuenta. Podrás volver a emparejar o iniciar sesión más adelante.",
+  "remoteHostRemoved": "Se quitó «{name}»",
+  "remoteErrRemoveHostUnsupported": "Este servidor aún no admite quitar hosts directamente. Adminístralo en la consola web.",
+  "remoteOpenConsoleShort": "Consola web"
 }

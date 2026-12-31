@@ -20,12 +20,12 @@ export async function admitGeneration(request, context) {
     }
     const hold = budget.unknownHoldMicros;
     const reason = [
-      request.model.kind === 'video' ? '生成视频会产生服务费用。' : '生成或编辑图片会产生服务费用。',
-      `服务 ${request.service.id}；目标 ${request.service.baseUrl}；模型 ${request.model.label}（${request.model.id}）。`,
-      `尚无覆盖本次输入的可靠价格；本地预留 ¥${hold / 1_000_000}，每日预算 ¥${state.dailyLimitMicros / 1_000_000}。`,
-      '预留不是报价或供应商扣费上限，实际费用以服务账单为准；提交后失败或停止等待也保留预留。',
-      request.model.kind === 'video' ? '仅排队阶段可能取消；开始生成后服务端可能继续并收费。' : '',
-      request.refs?.length ? '将发送以下工作区文件（本次已读取的内容，文件更改后拒绝提交）：\n' + request.refs.join('\n') : '',
+      request.model.kind === 'video' ? 'Video generation will incur provider charges.' : 'Image generation or editing will incur provider charges.',
+      `Service ${request.service.id}; endpoint ${request.service.baseUrl}; model ${request.model.label} (${request.model.id}).`,
+      `No reliable price is available for this input; local hold ¥${hold / 1_000_000}, daily budget ¥${state.dailyLimitMicros / 1_000_000}.`,
+      'The hold is not a quote or provider charge limit; actual charges are determined by the service bill. The hold remains if submission fails or waiting is stopped.',
+      request.model.kind === 'video' ? 'Only the queuing stage can be cancelled; after generation starts, the server may continue and incur charges.' : '',
+      request.refs?.length ? 'The following workspace files will be sent (content read for this request; submission is rejected if the files change):\n' + request.refs.join('\n') : '',
     ].filter(Boolean).join('\n');
     if (!approve || await approve(reason) !== 'allowed-once') fail('approval_required');
     checkAbort(signal);
@@ -95,7 +95,7 @@ export async function recoverAdmission(rid, context) {
         const rel = relative(policy.cwd, item.path);
         if (!isAbsolute(item.path) || isAbsolute(rel) || rel === '..' || rel.startsWith('..' + sep) || await realpath(item.path) !== item.path) fail('permission');
       }
-      completed = { meta: index.media, text: '已恢复此前保存的媒体：\n' + index.media.items.map(item => item.path).join('\n') };
+      completed = { meta: index.media, text: 'Recovered previously saved media:\n' + index.media.items.map(item => item.path).join('\n') };
     } catch (error) {
       if (error?.code !== 'ENOENT') throw error;
       if (handle) fail('storage');

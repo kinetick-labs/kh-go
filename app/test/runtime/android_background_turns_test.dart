@@ -64,8 +64,12 @@ List<SessionSummary> _running(String id) => [
 void main() {
   // The session lifecycle reads the phone channel; without a native host it reports not ready.
   TestWidgetsFlutterBinding.ensureInitialized();
-  // The binding answers every HttpClient request with 400; the local host below is real.
-  HttpOverrides.global = null;
+  setUp(() {
+    // The binding answers every HttpClient request with 400; the local host below is real.
+    final previous = HttpOverrides.current;
+    HttpOverrides.global = null;
+    addTearDown(() => HttpOverrides.global = previous);
+  });
   test('keeps only current local work, never restoring a finished turn from a late snapshot', () async {
     final host = await SignalTestHost.start();
     addTearDown(host.close);
@@ -112,12 +116,23 @@ void main() {
     selected.select(HostRef.local);
     await container.pump();
     expect(client.snapshots, hasLength(2));
-    await host.proof(client, running: true);
-    await client.mux.close();
-    client.snapshots[1].complete(_running('task'));
+    // A completed local turn may have lost its stop event while the remote host was selected.
+    client.snapshots[1].complete([SessionSummary.fromJson({'sessionId': 'task', 'running': false})]);
     await container.pump();
-    expect(bridge.signals, [true, false, true, false, true, false]);
     expect(bridge.localWorkSignals, [true, false, true, false]);
+    expect(bridge.signals, [true, false, true, false, true, false]);
+    bridge.signals.clear();
+    bridge.localWorkSignals.clear();
+
+    await host.proof(client, running: true);
+    selected.select(const HostRef.ssh('remote'));
+    selected.select(HostRef.local);
+    await container.pump();
+    await client.mux.close();
+    client.snapshots[2].complete(_running('task'));
+    await container.pump();
+    expect(bridge.signals, [true, false, true, false]);
+    expect(bridge.localWorkSignals, [true, false]);
   });
 
   test('reports live local turn edges even when audio and location opt-ins are off', () async {

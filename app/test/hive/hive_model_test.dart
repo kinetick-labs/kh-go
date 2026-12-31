@@ -264,7 +264,7 @@ void main() {
 
   test('an earlier moment shows what was in hand then, and nothing from later', () {
     final model = HiveModel.of(hiveSample(), until: hiveNow - 45 * 60000);
-    expect(model.rooms.single.view.title, '登录重构');
+    expect(model.rooms.single.view.title, 'Login refactor');
     expect(model.rooms.single.done, 0);
     expect(model.cells.values.where((cell) => cell.busy).map((cell) => cell.task!.title), ['找出重复提交', '改接口超时']);
     expect(model.events.every((event) => event.time <= hiveNow - 45 * 60000), isTrue);
@@ -404,8 +404,12 @@ void main() {
         ),
       ),
     ]);
-    final codex = model.cells.values.singleWhere((cell) => cell.agent == 'codex');
-    expect((codex.session, codex.busy, codex.task?.title), (null, false, '补登录测试'));
+    final r1 = model.room('r1')!;
+    final codexSeat = model.who(r1.cells['codex'])!;
+    expect(codexSeat.id, 'ssh:pc/room/r1/codex');
+    expect((codexSeat.session, codexSeat.busy, codexSeat.task?.title), (null, false, '补登录测试'));
+    final baseCodex = model.cells.values.singleWhere((cell) => cell.agent == 'codex');
+    expect((baseCodex.session, baseCodex.busy, baseCodex.task), (null, false, null));
   });
 
   test('desktop hiveSourcesProvider surfaces a bridged neighbour phone (2 devices), deduplicates paired computers & gateway devices, and drops on disconnect', () async {

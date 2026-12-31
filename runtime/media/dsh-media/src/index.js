@@ -3,12 +3,12 @@ import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { credentialRef } from '@deepseek-ai/dsh-credentials';
 import { resolveDshHome } from '@deepseek-ai/dsh-home-paths';
 import { defineTool } from '@deepseek-ai/dsh-tools';
-import { Config, catalogModel, runtimeSnapshot } from './config.js';
+import { Config, catalogModel, resolveServiceModel, runtimeSnapshot } from './config.js';
 import { generateMedia, mediaMeta, readReferences, validateReferencePins } from './media-engine.js';
 import { admitGeneration, budgetFailure, recoverAdmission } from './budget.js';
 import { createBudgetLedger } from './budget-ledger.js';
 import { GENERATION_HEADER_INSTRUCTIONS } from './header.js';
-import { MediaError, checkAbort, safeFailure } from './errors.js';
+import { MediaError, abortError, checkAbort, safeFailure } from './errors.js';
 
 export { Config };
 export const name = 'dsh-media';
@@ -18,19 +18,89 @@ export const inject = [
 
 export const SYSTEM_PROMPT = [
   GENERATION_HEADER_INSTRUCTIONS,
-  '仅在当前用户明确要求时使用 generate_image、edit_image 或 generate_video；参考图必须是用户指定的工作区文件。',
-  '视频工具返回真实后台 job；完成通知后使用 get_media_result 获取文件与卡片，不要重复提交生成。',
-  '使用已有 job_kill 停止后台工作。只有供应商确认取消才可称已取消；其他情况服务端可能继续并收费。',
-  '费用审批由主机执行。未知价格不得报零或编造估价；预算预留不是供应商扣费上限。',
-  '工具失败时简短说明失败，不声称已生成；不得编造图片路径。',
-  '密钥、凭据引用和服务地址由主机配置，不能要求模型读取或输出密钥。',
+  'Use generate_image, edit_image, or generate_video only when the current user explicitly requests it; reference images must be local files explicitly specified by the user.',
+  'Video tools return real background jobs; after the completion notification, use get_media_result to retrieve files and cards; do not submit generation again.',
+  'Use the existing job_kill to stop background work. Only call it cancelled when the provider confirms cancellation; otherwise the server may continue and incur charges.',
+  'The host performs fee approval. Never report unknown prices as zero or invent estimates; a budget reservation is not a provider charge limit.',
+  'When a tool fails, briefly explain the failure; do not claim generation succeeded or invent image paths.',
+  'The host configures keys, credential references, and service addresses; never ask the model to read or output keys.',
 ].join('\n');
 
+const APPROVAL_QUESTION_ID = 'dsh-media-approval';
+const APPROVAL_FALLBACK_CODES = new Set(['NO_PROVIDER', 'BAD_INTENT']);
+
+function approvalPrompts(toolName) {
+  if (toolName === 'generate_video') {
+    return { en: 'Allow this video generation request (may incur provider charges)?' };
+  }
+  if (toolName === 'edit_image') {
+    return { en: 'Allow this image edit request (may incur provider charges)?' };
+  }
+  return { en: 'Allow this image generation request (may incur provider charges)?' };
+}
+
+/**
+ * Route billable media confirmation through CUA's interactive userQuestions
+ * approval channel (no wait/timeout, intent.kind='approval'), so generation
+ * still asks the human explicitly even when approval.policy === 'never'
+ * (danger-full-access). Fall back to ctx.approval.request only when
+ * userQuestions is unavailable or lacks an interactive answerer (e.g., 0.2.x
+ * hosts, headless tests, or unit test mocks).
+ */
+async function requestMediaApproval(ctx, { agent, toolName, callId, reason, signal }) {
+  checkAbort(signal);
+  const questions = typeof ctx.get === 'function' ? ctx.get('userQuestions') : ctx.userQuestions;
+  if (questions && typeof questions.ask === 'function') {
+    const prompt = approvalPrompts(toolName);
+    const approve = 'Allow once';
+    const reject = 'Deny';
+    try {
+      const result = await questions.ask({
+        agent,
+        signal,
+        questions: [{
+          id: APPROVAL_QUESTION_ID,
+          header: 'Fee confirmation',
+          question: prompt.en,
+          detail: reason,
+          options: [{ label: approve }, { label: reject }],
+          intent: {
+            kind: 'approval',
+            approve,
+            reject,
+            display: {
+              question: prompt,
+              detail: { en: reason },
+              approve: { en: approve },
+            },
+          },
+        }],
+      });
+      checkAbort(signal);
+      const answers = Array.isArray(result?.answers) ? result.answers : [];
+      const [answer] = answers;
+      const granted = answers.length === 1
+        && answer?.id === APPROVAL_QUESTION_ID
+        && !answer.custom?.trim()
+        && Array.isArray(answer.selected)
+        && answer.selected.length === 1
+        && answer.selected[0] === approve;
+      return granted ? 'allowed-once' : 'rejected';
+    } catch (error) {
+      if (signal?.aborted || error?.code === 'ASK_ABORTED') throw abortError(signal);
+      if (error?.code === 'ASK_CANCELLED') return 'rejected';
+      if (!APPROVAL_FALLBACK_CODES.has(error?.code)) return 'rejected';
+    }
+  }
+  return ctx.approval?.request({ agent, toolName, callId, reason, signal });
+}
+
 function promptFor(services) {
-  const available = services.flatMap(service => service.modelIds.map(id => ({
-    serviceId: service.id, modelId: id, label: catalogModel(id).label, kind: catalogModel(id).kind,
-  })));
-  return SYSTEM_PROMPT + '\n当前已启用且凭据已配置的媒体模型，仅用于精确匹配：\n'
+  const available = services.flatMap(service => service.modelIds.map(id => {
+    const model = resolveServiceModel(service, id);
+    return { serviceId: service.id, modelId: id, label: model.label, kind: model.kind };
+  }));
+  return SYSTEM_PROMPT + '\nEnabled media models with configured credentials, for exact matching only:\n'
     + JSON.stringify(available);
 }
 
@@ -148,7 +218,10 @@ export function selectedRequest(args, snapshot, readyServices, toolName = 'gener
     || Object.keys(args).some(key => !ALLOWED_ARGS.has(key))
     || typeof args.prompt !== 'string' || !args.prompt.trim()
     || Buffer.byteLength(args.prompt, 'utf8') > 4096) throw new MediaError('invalid_request');
-  const candidates = readyServices.filter(service => service.modelIds.some(id => supports(catalogModel(id), toolName)));
+  const candidates = readyServices.filter(service => service.modelIds.some(id => {
+    const model = resolveServiceModel(service, id);
+    return model && supports(model, toolName);
+  }));
   const video = toolName === 'generate_video';
   const kindServiceId = (video ? snapshot.defaults.videoServiceId : snapshot.defaults.imageServiceId) ?? '';
   const kindModelId = (video ? snapshot.defaults.videoModelId : snapshot.defaults.imageModelId) ?? '';
@@ -168,22 +241,26 @@ export function selectedRequest(args, snapshot, readyServices, toolName = 'gener
   }
   const service = candidates.find(item => item.id === serviceId);
   if (!service) throw new MediaError('not_configured');
-  const allowedModels = service.modelIds.filter(id => supports(catalogModel(id), toolName));
+  const allowedModels = service.modelIds.filter(id => {
+    const model = resolveServiceModel(service, id);
+    return model && supports(model, toolName);
+  });
   // Explicit argument, then the kind pair, then the legacy pair, then the
   // service's first supported model. Empty new fields preserve old behavior.
   const modelId = args.modelId
     ?? (kindModelId && allowedModels.includes(kindModelId) ? kindModelId
       : (legacyModelId && allowedModels.includes(legacyModelId) ? legacyModelId : allowedModels[0]));
   if (!allowedModels.includes(modelId)) throw new MediaError('invalid_request');
-  const model = catalogModel(modelId);
+  const model = resolveServiceModel(service, modelId);
   if (!model || model.profile !== service.profile) throw new MediaError('invalid_request');
   const n = args.n ?? 1;
   if (!Number.isSafeInteger(n) || n < 1 || n > Math.min(snapshot.limits.maxImages, model.maxN)) throw new MediaError('invalid_request');
   for (const field of ['aspect', 'size', 'quality', 'resolution']) {
     if (args[field] !== undefined && (typeof args[field] !== 'string' || !args[field])) throw new MediaError('invalid_request');
   }
+  const allowedSizes = toolName === 'edit_image' && Array.isArray(model.editSizes) ? model.editSizes : model.sizes;
   if (args.aspect !== undefined && !model.ratios.includes(args.aspect)) throw new MediaError('invalid_request');
-  if (args.size !== undefined && !model.sizes.includes(args.size)) throw new MediaError('invalid_request');
+  if (args.size !== undefined && !allowedSizes.includes(args.size)) throw new MediaError('invalid_request');
   if (args.quality !== undefined && !model.qualities.includes(args.quality)) throw new MediaError('invalid_request');
   if (args.seconds !== undefined && !model.durations?.includes(args.seconds)) throw new MediaError('invalid_request');
   if (args.resolution !== undefined && !model.resolutions?.includes(args.resolution)) throw new MediaError('invalid_request');
@@ -248,21 +325,31 @@ export function installMedia(ctx, config, { generate, admit = admitGeneration, e
     return operation;
   }
   function capability(toolName, snapshot, readyServices, lease) {
-    const services = readyServices.map(service => ({ ...service, modelIds: service.modelIds.filter(id => supports(catalogModel(id), toolName)) })).filter(s => s.modelIds.length);
+    const services = readyServices.map(service => ({ ...service, modelIds: service.modelIds.filter(id => {
+      const model = resolveServiceModel(service, id);
+      return model && supports(model, toolName);
+    }) })).filter(s => s.modelIds.length);
     if (!services.length) return undefined;
-    const ids = [...new Set(services.flatMap(service => service.modelIds))], models = ids.map(catalogModel);
+    const modelMap = new Map();
+    for (const service of services) {
+      for (const id of service.modelIds) {
+        if (!modelMap.has(id)) modelMap.set(id, resolveServiceModel(service, id));
+      }
+    }
+    const ids = [...modelMap.keys()], models = [...modelMap.values()];
     const optional = {};
-    for (const [field, values] of [['aspect', models.flatMap(m => m.ratios)], ['size', models.flatMap(m => m.sizes)],
+    for (const [field, values] of [['aspect', models.flatMap(m => m.ratios)],
+      ['size', models.flatMap(m => (toolName === 'edit_image' && Array.isArray(m.editSizes) ? m.editSizes : m.sizes))],
       ['quality', models.flatMap(m => m.qualities)], ['seconds', models.flatMap(m => m.durations ?? [])], ['resolution', models.flatMap(m => m.resolutions ?? [])]]) {
       const supported = [...new Set(values)];
       if (supported.length) optional[field] = { type: field === 'seconds' ? 'integer' : 'string', enum: supported };
     }
-    if (toolName !== 'generate_image' && models.some(m => m.maxRefs)) optional.refs = { type: 'array', items: { type: 'string' }, ...(toolName === 'edit_image' ? { required: true } : {}), description: '用户指定的工作区参考图绝对路径，最多一张。图生视频不要指定 aspect。' };
+    if (toolName !== 'generate_image' && models.some(m => m.maxRefs)) optional.refs = { type: 'array', items: { type: 'string' }, ...(toolName === 'edit_image' ? { required: true } : {}), description: 'Absolute path of the reference image specified by the user, at most one. Do not specify aspect for video models that do not support aspect ratios.' };
     const tool = defineTool({
       name: toolName,
-      description: (toolName === 'generate_video' ? '按用户要求在后台生成视频；返回 job 后等待完成通知，调用 get_media_result 获取最终结果。' : toolName === 'edit_image' ? '按用户要求编辑工作区参考图片并保存。' : '按用户要求生成图片并保存到工作区。')
-        + '可用服务：' + services.map(s => s.id + ' (' + s.modelIds.join(', ') + ')').join('; '),
-      parameters: { prompt: { type: 'string', required: true, description: '完整描述，UTF-8 最多 4096 字节。' },
+      description: (toolName === 'generate_video' ? 'Generate a video in the background as requested; return a job, wait for the completion notification, and call get_media_result for the final result.' : toolName === 'edit_image' ? 'Edit the workspace reference image as requested and save it.' : 'Generate an image as requested and save it to the workspace.')
+        + 'Available services: ' + services.map(s => s.id + ' (' + s.modelIds.join(', ') + ')').join('; '),
+      parameters: { prompt: { type: 'string', required: true, description: 'Complete description, at most 4096 UTF-8 bytes.' },
         n: { type: 'integer', enum: Array.from({ length: Math.min(snapshot.limits.maxImages, Math.max(...models.map(m => m.maxN))) }, (_, i) => i + 1) },
         serviceId: { type: 'string', enum: services.map(s => s.id) }, modelId: { type: 'string', enum: ids }, ...optional },
       timeoutMs: 180000, isConcurrencySafe: () => false, output,
@@ -283,7 +370,7 @@ export function installMedia(ctx, config, { generate, admit = admitGeneration, e
             const context = {
               signal: workSignal, limits: { ...snapshot.limits }, hostStateDir, sessionId: session.id,
               keyRef: selected.keyRef, budget: snapshot.budget,
-              approve: reason => ctx.approval?.request({ agent, toolName, callId: exec.callId, reason, signal }),
+              approve: reason => requestMediaApproval(ctx, { agent, toolName, callId: exec.callId, reason, signal }),
               authorizeWorkspace: createWorkspaceAuthorizer(ctx, exec, workSignal),
               resolveCredential: async () => {
                 checkAbort(workSignal); ctx.fiber.assertActive(); agent.ctx.fiber.assertActive();
@@ -325,18 +412,18 @@ export function installMedia(ctx, config, { generate, admit = admitGeneration, e
     const jobId = ctx.jobs.start({ kind: 'media', label: request.model.label, owner: session.id,
       toolCall: { callId: exec.callId, rootCallId: exec.rootCallId ?? exec.callId }, outputLimitBytes: 4096,
       run(job) {
-        const initial = { meta: mediaMeta(request, rid, 'running', job.id), text: `视频已进入后台任务 ${job.id}；恢复标识 ${rid}。完成通知后调用 get_media_result；Host 重启后用 resume_media(rid) 续查，不重复生成。` };
+        const initial = { meta: mediaMeta(request, rid, 'running', job.id), text: `Video entered background job ${job.id}; recovery ID ${rid}. After the completion notification, call get_media_result; after a Host restart, use resume_media(rid) to check again without generating again.` };
         results.set(job.id, { session, value: initial });
         const done = track(Promise.resolve().then(async () => {
           try {
             const value = validateResult(await generate(request, { ...context, job }));
             results.set(job.id, { session, value });
-            return { status: 'completed', result: value.text + `\n请调用 get_media_result(job_id="${job.id}") 展示最终媒体卡片。` };
+            return { status: 'completed', result: value.text + `\nCall get_media_result(job_id="${job.id}") to display the final media card.` };
           } catch (error) {
             const safe = error instanceof MediaError ? error : new MediaError('provider');
             const value = { meta: { ...initial.meta, status: 'failed', error: { code: safe.code, text: safe.message } }, text: safe.message };
             results.set(job.id, { session, value });
-            return { status: controller.signal.aborted ? 'killed' : 'failed', detail: safe.message, result: `${safe.message}\n请调用 get_media_result(job_id="${job.id}") 获取状态。` };
+            return { status: controller.signal.aborted ? 'killed' : 'failed', detail: safe.message, result: `${safe.message}\nCall get_media_result(job_id="${job.id}") to get the status.` };
           }
         }));
         return { cancel() { controller.abort(new MediaError('cancelled')); }, done };
@@ -345,7 +432,7 @@ export function installMedia(ctx, config, { generate, admit = admitGeneration, e
     return results.get(jobId).value;
   }
   function resultCapability() {
-    const tool = defineTool({ name: 'get_media_result', description: '读取本会话媒体后台任务的最终文件与卡片；不会重新生成或再次收费。',
+    const tool = defineTool({ name: 'get_media_result', description: 'Read the final files and cards for a media background job in this session; does not generate again or incur another charge.',
       host: 'independent',
       parameters: { job_id: { type: 'string', required: true } }, output,
       isConcurrencySafe: () => true,
@@ -363,7 +450,7 @@ export function installMedia(ctx, config, { generate, admit = admitGeneration, e
   }
 
   function recoveryCapability(snapshot, services, lease) {
-    const tool = defineTool({ name: 'resume_media', description: 'Host 重启后续查原会话中已提交的视频任务。必须提供原恢复标识 rid；绝不再次创建供应商任务。',
+    const tool = defineTool({ name: 'resume_media', description: 'Check the submitted video job from the original session after a Host restart. The original recovery ID rid is required; never create another provider job.',
       parameters: { rid: { type: 'string', required: true } }, output, isConcurrencySafe: () => false,
       execute(args, exec) {
         return track((async () => {
@@ -431,7 +518,7 @@ export function installMedia(ctx, config, { generate, admit = admitGeneration, e
         const tool = capability(toolName, snapshot, services, abort);
         if (tool) next.disposers.push(ctx.tools.register(tool));
       }
-      if (services.some(s => s.modelIds.some(id => catalogModel(id).kind === 'video'))) {
+      if (services.some(s => s.modelIds.some(id => resolveServiceModel(s, id)?.kind === 'video'))) {
         next.disposers.push(ctx.tools.register(resultCapability()));
         next.disposers.push(ctx.tools.register(recoveryCapability(snapshot, services, abort)));
       }

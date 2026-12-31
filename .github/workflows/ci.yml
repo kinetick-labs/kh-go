@@ -462,7 +462,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: kinetick-labs/kinetick-harness
-          ref: kh-v0.2.3-alpha.6
+          ref: b01626abbc17f32bbf6d26128f081f5fee01f01f
           path: kinetick-harness
           persist-credentials: false
       - name: Build the KH runtime prefix
@@ -476,7 +476,7 @@ jobs:
           pnpm approve-builds "@kinetick-labs/kh-subprocess-local@file://$kh/packages/subprocess/subprocess-local"
           export KH_NODE_API_HEADERS="$(node -p 'require("node:path").resolve(require("node:path").dirname(process.execPath), "../include/node")')"
           prefix="$RUNNER_TEMP/kh"
-          pnpm --filter kh-python-runtime-closure deploy --prod --config.allow-unused-patches=true --config.node-linker=hoisted "$prefix"
+          pnpm --filter kh-python-runtime-closure deploy --prod --config.allow-unused-patches=true --config.node-linker=hoisted --config.pnpmfile="$kh/scripts/python-runtime-deploy.pnpmfile.mjs" --config.link-workspace-packages=true --config.hoist-workspace-packages=false "$prefix"
           cp -a "$prefix/node_modules/@kinetick-labs/kh/lib" "$prefix/lib"
           cp "$prefix/node_modules/@kinetick-labs/kh/package.json" "$prefix/package.json"
           cp -a -n "$kh/node_modules/@kinetick-labs/." "$prefix/node_modules/@kinetick-labs/"
@@ -492,9 +492,9 @@ jobs:
             esac
           done
           rm -rf "$prefix/node_modules/@earendil-works/pi-ai" "$prefix/node_modules/@deepseek-ai/cordis"
-          pi_ai=$(printf '%s\n' "$kh"/node_modules/.pnpm/@earendil-works+pi-ai@1.10.0_patch_hash=ea28b0076c337ea67a1d01770a0b0721856143f595eb6ce*/node_modules/@earendil-works/pi-ai | head -1)
+          pi_ai=$(printf '%s\n' "$kh"/node_modules/.pnpm/@earendil-works+pi-ai@1.11.0_patch_hash=ea28b0076c337ea67a1d01770a0b0721856143f595eb6ce*/node_modules/@earendil-works/pi-ai | head -1)
           cp -a "$pi_ai" "$prefix/node_modules/@earendil-works/"
-          patch -p1 -d "$prefix" < "$GITHUB_WORKSPACE/runtime/patches/pi-ai.diff"
+          patch -p1 -d "$prefix" < "$GITHUB_WORKSPACE/runtime/patches/pi-ai-1.11.0.patch"
           cp -a "$kh/vendor/cordis" "$prefix/node_modules/@deepseek-ai/"
       # Save before tests: some tests deliberately modify their disposable prefix.
       - name: Save the prepared prefixes

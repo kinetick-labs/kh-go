@@ -121,7 +121,7 @@ test('speech upper retains distinct recorded 1306 and 1317 source contexts', () 
 
 test('independent runtime-channel EntryAbility fixture includes its four existing plugin stubs', () => {
   const text = readFileSync(join(product, 'tooling/ohos/tests/runtime-channel.test.mjs'), 'utf8');
-  for (const name of ['CompanionVoicePlugin', 'StreamingAsrPlugin', 'MediaVideoPlugin', 'PictureShortcutPlugin']) {
+  for (const name of ['SystemVoicePlugin', 'StreamingAsrPlugin', 'MediaVideoPlugin', 'PictureShortcutPlugin']) {
     assert.match(text, new RegExp('const\\s+' + name + '\\s*=\\s*\\{'),
       'This independent EntryAbility fixture must declare ' + name);
   }

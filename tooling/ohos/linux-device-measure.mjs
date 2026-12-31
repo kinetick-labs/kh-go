@@ -353,7 +353,7 @@ class Client {
     if (this.#cookie !== null) return;
     const result = await this.#request('GET', '/?token=' + encodeURIComponent(this.#token), null, 'login');
     const rows = result.headers['set-cookie'] ?? [];
-    const cookies = rows.map(value => value.split(';')[0]).filter(value => /^dsh-auth-[A-Za-z0-9_-]+=[A-Za-z0-9_.-]+$/.test(value));
+    const cookies = rows.map(value => value.split(';')[0]).filter(value => /^(?:kh|dsh)-auth-[A-Za-z0-9_-]+=[A-Za-z0-9_.-]+$/.test(value));
     if (result.status !== 303 || cookies.length !== 1) throw fail('ERR_MEASURE_AUTH');
     this.#cookie = cookies[0];
   }
