@@ -10,9 +10,9 @@ HarmonyOS 严格 ArkTS 检查、HAP 打包审计、依赖修补与全量门禁�
 
 ## CI 发版打包（`ci/`）
 
-- 公共仓 Release 后，`.github/workflows/ohos-release-dispatch.yml` 将已入 `main` 的完整 commit SHA 派发至私有构建仓 `ccch1mneyyy/dsh-go-ohos-build`（配置 `harmony-hap.yml` 与细粒度 Secret `OHOS_BUILD_DISPATCH_TOKEN`）。
-- 私有仓在 macOS 编译 Dart AOT，在带 `harmony,dsh-go-ohos-build` 标签的 Linux 自托管 runner 上执行 `ci/package-hap.sh`（调用 `check-arkts.sh --full --hms-stubs` 与 `audit-hap.py`）产出未签名旁加载 HAP `dsh-go-ohos-<sha>-unsigned-hap`；签名与真机安装仍在维护者主机完成（见 [docs/design/harmonyos/first-device.md](../../docs/design/harmonyos/first-device.md)）。
-- Linux runner 需安装 JDK、CMake、Ninja、OpenHarmony API 26 SDK 并配置 `OHOS_SDK`、`KH_OHOS_NATIVE_LIBS`、`DSH_NODE_HEADERS`。**官方发版脚本硬性要求** `KH_OHOS_NATIVE_LIBS` 中存在 `libkh_image_codec.so`（配方见 [runtime/ohos/image/BUILD.zh.md](../../runtime/ohos/image/BUILD.zh.md)），缺失直接失败。
+- Public HAP builds run on GitHub-hosted runners through `.github/workflows/ohos-compile.yml` and `.github/workflows/ohos-hap.yml`.
+- `ohos-hap.yml` downloads the OpenHarmony API 26 SDK, runs `ci/package-hap.sh`, and publishes an unsigned sideload HAP. Signing and device install stay on the maintainer host (see [docs/design/harmonyos/first-device.md](../../docs/design/harmonyos/first-device.md)).
+- The packaging job needs `OHOS_SDK`, `KH_OHOS_NATIVE_LIBS`, and `DSH_NODE_HEADERS`. **The release script requires** `libkh_image_codec.so` in `KH_OHOS_NATIVE_LIBS` (recipe: [runtime/ohos/image/BUILD.zh.md](../../runtime/ohos/image/BUILD.zh.md)); a missing library fails the build.
 
 ## 上游依赖固定修补（`fork-fixes/` 与 `embedding-fixes/`）
 

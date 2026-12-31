@@ -36,9 +36,7 @@ jobs:
       github.event_name != 'pull_request' ||
       (github.event.pull_request.head.repo.full_name == github.repository &&
        github.event.pull_request.draft == false)
-    # The first job gates every other one, so it gets a local runner of its own
-    # (dsh-go-light) instead of waiting behind another run's long jobs.
-    runs-on: ${{ vars.CI_RUNNER && 'dsh-go-light' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: read
@@ -104,7 +102,7 @@ jobs:
     name: Generated files, tooling, SDK, web
     needs: changes
     if: ${{ !startsWith(github.head_ref, 'pro/') }}
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - &checkout
@@ -115,8 +113,7 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ env.NODE_VERSION }}
-      - name: Cache pip and npm on hosted runners
-        if: ${{ !startsWith(runner.name, 'dshgo-arch') }}
+      - name: Cache pip and npm
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -143,20 +140,9 @@ jobs:
           python3 tooling/check_docs_hygiene.py
       - name: Python tooling
         run: |
-          if [[ "$RUNNER_NAME" == dshgo-arch* ]]; then
-            py_ver=$(python3 -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')
-            venv="$HOME/.cache/dsh-ci/$RUNNER_NAME/py-venv-${py_ver}-pillow13.0.0-numpy2.4.0"
-            if [ ! -x "$venv/bin/python" ] || ! "$venv/bin/python" -c 'import PIL, numpy' 2>/dev/null; then
-              rm -rf "$venv"
-              mkdir -p "$(dirname "$venv")"
-              python3 -m venv "$venv"
-              "$venv/bin/pip" install -q Pillow==13.0.0 numpy==2.4.0
-            fi
-          else
-            venv="$RUNNER_TEMP/venv"
-            python3 -m venv "$venv"
-            "$venv/bin/pip" install -q Pillow==13.0.0 numpy==2.4.0
-          fi
+          venv="$RUNNER_TEMP/venv"
+          python3 -m venv "$venv"
+          "$venv/bin/pip" install -q Pillow==13.0.0 numpy==2.4.0
           for dir in tooling tooling/phone_task_benchmark runtime/tests app/tool; do
             "$venv/bin/python" -m unittest discover -s "$dir" -p 'test_*.py'
           done
@@ -177,7 +163,7 @@ jobs:
     name: Flutter analyze
     needs: changes
     if: needs.changes.outputs.app == 'true'
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
       run:
@@ -186,16 +172,13 @@ jobs:
       - *checkout
       - *node
       - &flutter
-        # The local runner already has Flutter 3.47.7 on PATH and FLUTTER_ROOT set.
-        if: ${{ !startsWith(runner.name, 'dshgo-arch') }}
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
       - &pub-cache
-        name: Cache pub packages on hosted runners
-        if: ${{ !startsWith(runner.name, 'dshgo-arch') }}
+        name: Cache pub packages
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.pub-cache
@@ -254,9 +237,8 @@ jobs:
           path: ~/test-fonts
           key: test-fonts-${{ env.NOTO_CJK_VERSION }}-${{ env.NOTO_EMOJI_VERSION }}
       - &download-fonts
-        # The local runner already has these exact fonts.
         name: Download the fonts
-        if: steps.fonts.outputs.cache-hit != 'true' && !startsWith(runner.name, 'dshgo-arch')
+        if: steps.fonts.outputs.cache-hit != 'true'
         working-directory: ${{ runner.temp }}
         run: |
           sudo apt-get update -q
@@ -268,14 +250,12 @@ jobs:
           echo "72a635cb3d2f3524c51620cdde406b217204e8a6a06c6a096ff8ed4b5fd6e27b  $HOME/test-fonts/NotoColorEmoji.ttf" | sha256sum -c -
       - &save-fonts
         name: Save the fonts
-        if: steps.fonts.outputs.cache-hit != 'true' && !startsWith(runner.name, 'dshgo-arch')
+        if: steps.fonts.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/test-fonts
           key: ${{ steps.fonts.outputs.cache-primary-key }}
       - &install-fonts
-        # The local runner already installed them under /usr/share/fonts.
-        if: ${{ !startsWith(runner.name, 'dshgo-arch') }}
         name: Install the fonts
         run: |
           sudo install -Dm644 -t "$KH_TEST_FONT_DIR" ~/test-fonts/NotoSansCJK-*.ttc
@@ -293,8 +273,7 @@ jobs:
           path: ~/test-shells
           key: test-shells-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.version }}
       - name: Download the shells
-        # fish/zsh are installed on the local runner already.
-        if: steps.shells.outputs.cache-hit != 'true' && !startsWith(runner.name, 'dshgo-arch')
+        if: steps.shells.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update -q
           sudo apt-get install -y --no-install-recommends --download-only fish zsh
@@ -302,13 +281,12 @@ jobs:
           echo "$ImageVersion" > ~/test-shells/image
           find /var/cache/apt/archives -maxdepth 1 -name '*.deb' -exec cp {} ~/test-shells/ \;
       - name: Save the shells
-        if: steps.shells.outputs.cache-hit != 'true' && !startsWith(runner.name, 'dshgo-arch')
+        if: steps.shells.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/test-shells
           key: ${{ steps.shells.outputs.cache-primary-key }}
       - name: Install the shells
-        if: ${{ !startsWith(runner.name, 'dshgo-arch') }}
         run: |
           debs=(~/test-shells/*.deb)
           [ ! -e "${debs[0]}" ] || sudo dpkg -i "${debs[@]}"
@@ -424,18 +402,15 @@ jobs:
     name: Runtime and bridge
     needs: changes
     if: needs.changes.outputs.runtime == 'true'
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
       UV_USE_IO_URING: 0
     steps:
       - *checkout
       - *node
-      # On the local runner npm ci from its own npm cache takes seconds, while saving this
-      # cache to GitHub over its link took three minutes whenever the key changed.
       - name: Restore the patched DSH and pnpm prefixes
         id: runtime-prefixes
-        if: ${{ !startsWith(runner.name, 'dshgo-arch') }}
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -497,7 +472,7 @@ jobs:
           cp -a "$kh/vendor/cordis" "$prefix/node_modules/@deepseek-ai/"
       # Save before tests: some tests deliberately modify their disposable prefix.
       - name: Save the prepared prefixes
-        if: steps.runtime-prefixes.outputs.cache-hit != 'true' && !startsWith(runner.name, 'dshgo-arch')
+        if: steps.runtime-prefixes.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -593,14 +568,7 @@ jobs:
       DSH_MAVEN_MIRRORS: 0 # The Aliyun mirrors are slow and unreliable from a US runner.
     steps:
       - *checkout
-      # The local runner sits on the same network as Aliyun, so it keeps the
-      # mirrors on; a US-hosted runner pays for them and turns them off.
-      - name: Use the Aliyun mirrors on the local runner
-        if: startsWith(runner.name, 'dshgo-arch')
-        run: echo "DSH_MAVEN_MIRRORS=1" >> "$GITHUB_ENV"
       - &java
-        # The local runner already has Temurin 17 through JAVA_HOME.
-        if: ${{ !startsWith(runner.name, 'dshgo-arch') }}
         uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
         with:
           distribution: temurin
@@ -654,7 +622,7 @@ jobs:
     name: Android startup policy
     needs: changes
     if: needs.changes.outputs.startup_policy == 'true'
-    runs-on: ubuntu-24.04  # needs kotlinc, which the local runner does not have
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - *checkout
@@ -668,7 +636,7 @@ jobs:
     # skipped dependencies below.
     if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     needs: [changes, checks, analyze, flutter, dart, runtime, android, startup-policy, ios-runtime]
-    runs-on: ${{ vars.CI_RUNNER && 'dsh-go-light' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - if: >-
