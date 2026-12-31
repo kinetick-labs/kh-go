@@ -1,7 +1,6 @@
 # Builds the APKs a release ships: the signed arm64 package, plus the debug one
 # the beta channel hands out. The release keystore lives in repository secrets,
-# so the job can run on a GitHub-hosted runner when no self-hosted runner is
-# registered.
+# and the job runs on a GitHub-hosted runner.
 #
 # The two keystores come from repository secrets and are written under
 # RUNNER_TEMP, which the runner deletes; a job that ends early still leaves
