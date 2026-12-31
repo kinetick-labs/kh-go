@@ -41,6 +41,8 @@ def generate(prefix, out):
                     destination.symlink_to(package, target_is_directory=True)
         else:
             (dependencies / entry.name).symlink_to(entry, target_is_directory=entry.is_dir())
+    aliases = module('kh_package_aliases', REPO / 'tooling/ios/kh-package-aliases.py')
+    aliases.install_aliases(out)
     for name in ('runtime/ohos', 'runtime/ios'):
         shutil.copytree(REPO / name, out / name, ignore=shutil.ignore_patterns('node_modules', 'build', '__pycache__'))
     process = out / 'runtime/ohos/process'
