@@ -69,7 +69,7 @@ DIAGNOSTIC_EDITS = {
         ('OpenHarmony publication service is already registered', 'iOS publication service is already registered'),
         ('OpenHarmony publication linked binding is unavailable', 'iOS publication linked binding is unavailable'),
         ('OpenHarmony publication binding lacks required ownership operations', 'iOS publication binding lacks required ownership operations'),
-        ('OpenHarmony publication requires an explicit valid DSH_HOME', 'iOS publication requires an explicit valid DSH_HOME'),
+        ('OpenHarmony publication requires an explicit valid KH_HOME', 'iOS publication requires an explicit valid KH_HOME'),
         ('OpenHarmony publication is using exclusive copy', 'iOS publication is using exclusive copy'),
     ),
     'node_modules/node-addon-native-custom-loader/lib/index.js': (

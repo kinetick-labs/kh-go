@@ -335,6 +335,55 @@ def checked_lock(prefix: Path, expected: str):
     return packages
 
 
+def dsh_equivalent_path(path: str) -> str | None:
+    if path.startswith('node_modules/@kinetick-labs/kh/'):
+        return 'node_modules/@deepseek-ai/dsh/' + path[len('node_modules/@kinetick-labs/kh/'):]
+    prefix = 'node_modules/@kinetick-labs/kh-'
+    if path.startswith(prefix):
+        return 'node_modules/@deepseek-ai/dsh-' + path[len(prefix):]
+    return None
+
+
+def dsh_equivalent_package(name: str) -> str | None:
+    if name == '@kinetick-labs/kh' or name.startswith('@kinetick-labs/kh/'):
+        return '@deepseek-ai/dsh' + name[len('@kinetick-labs/kh'):]
+    prefix = '@kinetick-labs/kh-'
+    if name.startswith(prefix):
+        return '@deepseek-ai/dsh-' + name[len(prefix):]
+    return None
+
+
+def kh_alias_relative(relative: str) -> str | None:
+    prefix = 'node_modules/@deepseek-ai/'
+    if not relative.startswith(prefix) or '/' in relative[len(prefix):]:
+        return None
+    name = relative[len(prefix):]
+    if name == 'dsh':
+        return 'node_modules/@kinetick-labs/kh'
+    if name.startswith('dsh-'):
+        return 'node_modules/@kinetick-labs/kh-' + name[4:]
+    return None
+
+
+def with_kh_aliases(prefix: Path, packages):
+    """Guest composition imports KH package names copied from the locked DSH tree."""
+    extended = list(packages)
+    for row in packages:
+        alias = kh_alias_relative(row['path'])
+        if alias is None:
+            continue
+        manifest = prefix / alias / 'package.json'
+        if not manifest.is_file():
+            raise ValueError(f'Missing KH alias package: {alias}')
+        observed = json.loads(manifest.read_text())
+        if observed.get('version') != row['version']:
+            raise ValueError(f'KH alias package version differs: {alias}')
+        extended.append({'path': alias, 'name': observed['name'], 'version': observed['version'],
+                         'packageJsonSha256': digest(manifest.read_bytes()),
+                         'integrity': row.get('integrity'), 'license': observed.get('license')})
+    return extended
+
+
 def required_entries(repo: Path):
     host = (repo / 'app/ohos/entry/src/main/cpp/host_core.cpp').read_text()
     calls = re.findall(r'\bFile\s*\(\s*options\.runtime_root\s*,', host)
@@ -417,12 +466,14 @@ def local_web_variant(repo: Path, output: Path):
     """Reuse local profile preparation with the packaged OH dependency layout."""
     source = (repo / 'runtime/boot/local-web.mjs').read_text()
     cache = "import './boot-cache.mjs';\n"
-    packages = '../dsh/node_modules/'
-    if source.count(cache) != 1 or source.count(packages) != 5:
+    packages = '../kh/node_modules/'
+    profile_boot = '../kh/lib/profile-boot.js'
+    if source.count(cache) != 1 or source.count(packages) != 4 or source.count(profile_boot) != 1:
         raise ValueError('Local profile preparation imports differ from the shared input')
     output.mkdir(parents=True)
     target = output / 'local-web.mjs'
-    target.write_text(source.replace(cache, '').replace(packages, '../../node_modules/'))
+    target.write_text(source.replace(cache, '').replace(packages, '../../node_modules/').replace(
+        profile_boot, '../../node_modules/@kinetick-labs/kh/lib/profile-boot.js'))
     return target
 
 
@@ -442,7 +493,7 @@ def assemble(args):
             raise ValueError('Output must be separate from repository and input prefixes')
     if output.exists() or output.is_symlink():
         raise ValueError('Output already exists; preserved')
-    packages = {'dsh': checked_lock(dsh, config['dshLockSha256']),
+    packages = {'dsh': with_kh_aliases(dsh, checked_lock(dsh, config['dshLockSha256'])),
                 'process': checked_lock(process, config['processLockSha256']),
                 'bridge': checked_lock(bridge_prefix, digest(
                     (repo / 'runtime/bridge/dsh-go-bridge/package-lock.json').read_bytes()))}
@@ -464,8 +515,18 @@ def assemble(args):
         deletion_paths = {row['destination'] for row in deletion['files']}
         deletion_reason = 'OH 原子删除使用已核源差分生成的专用模块；共享 Android 输入保持原字节'
         kh_file_rules = {**config['dshRemoveFiles'], deletion['files'][0]['destination']: deletion_reason}
+        # The locked prefix still ships the patched DSH packages beside the KH copies.
+        for path, reason in list(kh_file_rules.items()):
+            equivalent = dsh_equivalent_path(path)
+            if equivalent is not None:
+                kh_file_rules.setdefault(equivalent, reason)
         # Only the npm prefix's node_modules, never a prior staged runtime subtree.
-        composer.dependencies(dsh, 'dsh', '', packages['dsh'], config['dshRemovePackages'], kh_file_rules)
+        remove_packages = dict(config['dshRemovePackages'])
+        for name, reason in list(remove_packages.items()):
+            equivalent = dsh_equivalent_package(name)
+            if equivalent is not None:
+                remove_packages.setdefault(equivalent, reason)
+        composer.dependencies(dsh, 'dsh', '', packages['dsh'], remove_packages, kh_file_rules)
         composer.add(dsh / 'package.json', dsh, 'dsh', 'package.json')
         composer.dependencies(process, 'process-dependencies', 'runtime/ohos/process',
                               packages['process'], config['processRemovePackages'], config['processRemoveFiles'])
@@ -505,6 +566,9 @@ def assemble(args):
             composer.add(bridge / name, repo, 'repository', (bridge / name).relative_to(repo).as_posix())
         for row in deletion['files']:
             composer.add(deletion_root / row['file'], deletion_root, 'generated-ohos-deletion', row['destination'])
+            equivalent = dsh_equivalent_path(row['destination'])
+            if equivalent is not None:
+                composer.add(deletion_root / row['file'], deletion_root, 'generated-ohos-deletion', equivalent)
         for name in ('LICENSE', 'THIRD_PARTY_NOTICES.md'):
             composer.add(repo / name, repo, 'repository', name)
         for source in records(source_runtime / 'licenses/texts'):

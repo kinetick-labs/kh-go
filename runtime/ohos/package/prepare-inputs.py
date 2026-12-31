@@ -103,6 +103,8 @@ def main():
     run('ohos-patches', ['python3', '-I', '-B', str(repo / 'runtime/lib/rtbuild.py'), 'patch-dsh',
         '--prefix', str(output / 'dsh'), '--kh-version', config['dshVersion'], '--target', 'ohos',
         '--out', str(output / 'patch-results.json'), '--target-report', str(output / 'target-report.json')], repo)
+    aliases = repo / 'tooling/ios/kh-package-aliases.py'
+    run('kh-package-aliases', ['python3', '-I', '-B', str(aliases), '--copies', str(output / 'dsh')], repo)
     helper = output / 'dsh/node_modules/@dsh-go/ohos-native'
     helper.mkdir(parents=True)
     for filename in ('index.cjs', 'package.json'):
