@@ -20,11 +20,20 @@ export function bootstrapDshNetwork(entry) {
     if (typeof entry !== 'string' || entry.length === 0) throw new Error('missing DSH binary');
     binary = realpathSync(resolve(entry));
     require = createRequire(binary);
-    const packagePath = require.resolve('@kinetick-labs/kh/package.json');
+    let packagePath;
+    try {
+      packagePath = require.resolve('@kinetick-labs/kh/package.json');
+    } catch {
+      packagePath = require.resolve('@deepseek-ai/dsh/package.json');
+    }
     const dsh = readManifest(packagePath);
-    if (dsh.name !== '@kinetick-labs/kh'
-      || typeof dsh.bin?.dsh !== 'string' || realpathSync(join(dirname(packagePath), dsh.bin.dsh)) !== binary) {
-      throw new Error('unexpected DSH entry');
+    const cli = typeof dsh.bin?.kh === 'string' ? dsh.bin.kh : dsh.bin?.dsh;
+    // The iOS/OHOS alias copies the patched DSH CLI under @kinetick-labs/kh
+    // without rewriting its manifest name or bin key.
+    const knownName = dsh.name === '@kinetick-labs/kh' || dsh.name === '@deepseek-ai/dsh';
+    if (!knownName
+      || typeof cli !== 'string' || realpathSync(join(dirname(packagePath), cli)) !== binary) {
+      throw new Error('unexpected KH entry');
     }
     undiciPath = require.resolve('undici');
     const manifestPath = require.resolve('undici/package.json');

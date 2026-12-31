@@ -467,17 +467,19 @@ export function attachPhoneSkills(ctx, bridge, renderSkillContent, guestNames = 
     return next();
   });
   async function draftResponse(state, run, proposal, signal) {
-    const prepared = await state.llm.prepareCompanionAuxiliaryCall(
-      { ...run.route, maxTokens: 3000 }, signal,
-      { guard: () => {
-        if (disposed || state.closed || run.adapterRevision !== adapterRevision)
-          throw new Error('PHONE_SKILLS_RETIRED');
-      },
-        observe: () => {} });
+    if (disposed || state.closed || run.adapterRevision !== adapterRevision)
+      throw new Error('PHONE_SKILLS_RETIRED');
+    const config = {
+      ...run.route,
+      maxTokens: 3000,
+      system: proposal.prompt,
+      messages: [{ role: 'user', content: [{ type: 'text',
+        text: JSON.stringify({ goal: [...run.goals.values()].join('\n'), finalAnswer: run.finalAnswer }) }] }],
+    };
+    const prepared = await state.llm.prepareCall(config, signal);
     const textBlocks = new Map();
     let length = 0, completed = false;
-    for await (const chunk of prepared.stream({ system: proposal.prompt,
-      input: JSON.stringify({ goal: [...run.goals.values()].join('\n'), finalAnswer: run.finalAnswer }) })) {
+    for await (const chunk of prepared.stream(prepared.config)) {
       signal.throwIfAborted();
       if (chunk.type === 'text-delta' || chunk.type === 'block-end' && chunk.block.type === 'text') {
         const previous = textBlocks.get(chunk.index) ?? '';

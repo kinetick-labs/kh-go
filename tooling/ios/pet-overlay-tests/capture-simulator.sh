@@ -30,6 +30,7 @@ xcrun swiftc -swift-version 5 -parse-as-library -sdk "$sdk" -target "$target" \
   -framework AVFoundation -framework CoreMedia -framework CoreVideo -framework ImageIO \
   -Xlinker -rpath -Xlinker '@executable_path/Frameworks' \
   "$sources/PetOverlayState.swift" "$sources/PetOverlayPack.swift" \
+  "$root/app/ios/Runner/AppLocalizer.swift" \
   "$sources/PetOverlayFrameRenderer.swift" "$sources/PetOverlayPictureInPicture.swift" \
   "$root/app/ios/Runner/IOSAudioSessionCoordinator.swift" \
   "$sources/IOSPetOverlay.swift" "$fixture/CaptureApp.swift" -o "$app/PetOverlayCapture"

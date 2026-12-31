@@ -26,6 +26,7 @@ const env = {
   DSH_GO_OHOS_NATIVE_LIBRARY_DIR: nativeDirectory, SIMCTL_CHILD_DSH_GO_OHOS_NATIVE_LIBRARY_DIR: nativeDirectory,
   DSH_IOS_IMAGE_RUNTIME: runtime, SIMCTL_CHILD_DSH_IOS_IMAGE_RUNTIME: runtime,
   DSH_HOME: home, SIMCTL_CHILD_DSH_HOME: home,
+  KH_HOME: home, SIMCTL_CHILD_KH_HOME: home,
 };
 for (const key of ['NODE_OPTIONS', 'DSH_IOS_SMOKE_PATCH', 'DSH_IOS_SMOKE_IMPORT']) { delete env[key]; delete env[`SIMCTL_CHILD_${key}`]; }
 const script = fileURLToPath(new URL('./image-main.mjs', import.meta.url));

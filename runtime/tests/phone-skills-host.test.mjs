@@ -1065,14 +1065,14 @@ test('Direct paths and a later relay connection work without replaying a failed 
   globalThis[symbol] = createPaths(root, []);
   t.after(async () => { if (before === undefined) delete globalThis[symbol]; else globalThis[symbol] = before;
     await rm(root, { recursive: true, force: true }); });
-  await mkdir(join(root, 'opt/dsh-app/phone'), { recursive: true });
-  await mkdir(join(root, 'var/lib/dsh-app/phone'), { recursive: true });
-  await writeFile(join(root, 'opt/dsh-app/phone/relay.cjs'),
+  await mkdir(join(root, 'opt/kh-app/phone'), { recursive: true });
+  await mkdir(join(root, 'var/lib/kh-app/phone'), { recursive: true });
+  await writeFile(join(root, 'opt/kh-app/phone/relay.cjs'),
     "const fs=require('fs'),rl=require('readline');" +
     "if(JSON.parse(fs.readFileSync(process.argv[2])).fail)process.exit(2);" +
     "rl.createInterface({input:process.stdin}).on('line',l=>{const q=JSON.parse(l);" +
     "process.stdout.write(JSON.stringify({id:q.id,result:{operation:q.params.op}})+'\\n')});");
-  const config = join(root, 'var/lib/dsh-app/phone/bridge.json');
+  const config = join(root, 'var/lib/kh-app/phone/bridge.json');
   await writeFile(config, JSON.stringify({ fail: true }));
   const bridge = nativeBridge();
   t.after(() => bridge.close());
