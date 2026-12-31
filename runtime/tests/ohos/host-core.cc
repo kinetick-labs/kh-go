@@ -31,15 +31,15 @@ int Run(int argc, char** argv) {
   assert(std::string(argv[5]) == "web" && std::string(argv[6]) == "--patch");
   assert(std::string(argv[8]) == "--host" && std::string(argv[9]) == "127.0.0.1");
   assert(std::string(argv[10]) == "--port" && std::string(argv[11]) == "0" && std::string(argv[12]) == "--no-open");
-  assert(std::string(std::getenv("DSH_HOME")) == options.kh_home);
+  assert(std::string(std::getenv("KH_HOME")) == options.kh_home);
   assert(std::string(std::getenv("HOME")) == options.guest_root + "/root");
-  assert(std::string(std::getenv("DSH_AGENTS_HOME")) == options.guest_root + "/root/.agents");
+  assert(std::string(std::getenv("KH_AGENTS_HOME")) == options.guest_root + "/root/.agents");
   assert(std::string(std::getenv("NODE_COMPILE_CACHE")) == options.cache_dir + "/node-compile-cache");
   assert(std::string(std::getenv("DSH_GO_OHOS_NATIVE_LIBRARY_DIR")) == options.native_library_dir);
   entered = true;
   if (scenario == "stop-race") while (!stop_calls) std::this_thread::yield();
   active = true;
-  Write(1, "\x1b[32mdsh web: http://127.0.0.1:3080/?tok");
+  Write(1, "\x1b[32mkh web: http://127.0.0.1:3080/?tok");
   Write(1, "en=fixture_LAUNCH\x1b[0m\n");
   Write(2, "DEEPSEEK_API_KEY=fixture_SECRET\n");
   // The app's WebView and Flutter engine share stderr; their lines are not the engine's.
@@ -88,7 +88,7 @@ int main(int argc, char** argv) {
     std::ofstream(file) << "path fixture, not a native library\n";
   }
   const auto flock = base / "libs" / libraries[0];
-  for (const char* name : {"runtime/ohos/preload.mjs", "node_modules/@deepseek-ai/dsh/lib/bin.js",
+  for (const char* name : {"runtime/ohos/preload.mjs", "node_modules/@kinetick-labs/kh/lib/bin.js",
                          "runtime/ohos/process/index.mjs", "runtime/ohos/process/sandbox.mjs",
                          "runtime/ohos/lifecycle/index.mjs", "runtime/ohos/capabilities/index.mjs",
                          "runtime/bridge/dsh-go-bridge/lib/index.js", "runtime/ohos/process/child-process.mjs",
@@ -96,9 +96,9 @@ int main(int argc, char** argv) {
     auto path = std::filesystem::path(options.runtime_root) / name;
     std::filesystem::create_directories(path.parent_path()); std::ofstream(path) << "// fixture only\n";
   }
-  const std::string previous_home = std::getenv("DSH_HOME") ? std::getenv("DSH_HOME") : "";
+  const std::string previous_home = std::getenv("KH_HOME") ? std::getenv("KH_HOME") : "";
   setenv("HOME", "/inherited-user-home", 1);
-  setenv("DSH_AGENTS_HOME", "/inherited-agents-home", 1);
+  setenv("KH_AGENTS_HOME", "/inherited-agents-home", 1);
   setenv("DSH_GO_OHOS_NATIVE_LIBRARY_DIR", "/inherited-value-must-be-restored", 1);
   if (scenario == "native-relative") options.native_library_dir = "libs";
   if (scenario == "native-root") options.native_library_dir = "/";
@@ -132,7 +132,7 @@ int main(int argc, char** argv) {
     const auto other = (base / "other-directory").string(); std::filesystem::create_directory(other);
     std::filesystem::remove(path); std::filesystem::create_directory_symlink(other, path);
   }
-  if (scenario == "layout-env-agents") options.env["DSH_AGENTS_HOME"] = "/untrusted";
+  if (scenario == "layout-env-agents") options.env["KH_AGENTS_HOME"] = "/untrusted";
   if (scenario == "no-roots") options.workspace_roots.clear();
   if (scenario == "filesystem-root") options.workspace_roots[0] = "/";
   if (scenario == "missing-home") options.kh_home += "/missing";
@@ -196,9 +196,9 @@ int main(int argc, char** argv) {
   assert(forwarded.find("another_SECRET") == std::string::npos);
   assert(forwarded.find("fixture_FIRST") == std::string::npos && forwarded.find("fixture_SECOND") == std::string::npos);
   if (scenario == "large") assert(dropped && forwarded.find("oversized log line discarded") != std::string::npos);
-  assert((std::getenv("DSH_HOME") ? std::getenv("DSH_HOME") : "") == previous_home);
+  assert((std::getenv("KH_HOME") ? std::getenv("KH_HOME") : "") == previous_home);
   assert(std::string(std::getenv("HOME")) == "/inherited-user-home");
-  assert(std::string(std::getenv("DSH_AGENTS_HOME")) == "/inherited-agents-home");
+  assert(std::string(std::getenv("KH_AGENTS_HOME")) == "/inherited-agents-home");
   assert(std::string(std::getenv("DSH_GO_OHOS_NATIVE_LIBRARY_DIR")) == "/inherited-value-must-be-restored");
   try { host.Start(options, Run, Stop); assert(false); }
   catch (const dsh::HostError& error) { assert(error.code == "ERR_OHOS_HOST_ALREADY_STARTED"); }

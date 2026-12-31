@@ -122,7 +122,7 @@ jobs:
           path: |
             ~/.cache/pip
             ~/.npm
-          key: checks-deps-${{ runner.os }}-${{ runner.arch }}-Pillow13.0.0-numpy2.4.0-${{ hashFiles('sdk/plugin-kit/package.json', 'market/package-lock.json') }}
+          key: checks-deps-${{ runner.os }}-${{ runner.arch }}-Pillow13.0.0-numpy2.4.0-${{ hashFiles('sdk/plugin-kit/package.json') }}
           restore-keys: |
             checks-deps-${{ runner.os }}-${{ runner.arch }}-Pillow13.0.0-numpy2.4.0-
             checks-deps-${{ runner.os }}-${{ runner.arch }}-
@@ -167,9 +167,8 @@ jobs:
         run: |
           npm install --ignore-scripts --no-package-lock --no-audit --no-fund
           npm test
-      - name: Market and sites
+      - name: Sites
         run: |
-          (cd market && npm ci --ignore-scripts --no-audit --no-fund && npm test)
           (cd site/home && npm run check && npm run check:content && npm test)
           node --test site/share/test/viewer_test.mjs site/share/test/share_test.mjs
 

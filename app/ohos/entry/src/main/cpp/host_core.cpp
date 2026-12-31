@@ -467,7 +467,7 @@ void Host::Line(const std::string& stream, std::string line) {
       });
       const int port = digits ? std::stoi(port_text) : 0;
       if (valid_token && port > 0 && port <= 65535) {
-        state_.phase = "running"; state_.base_url = line.substr(9, separator - 9); state_.token = token;
+        state_.phase = "running"; state_.base_url = line.substr(prefix.find("http://"), separator - prefix.find("http://")); state_.token = token;
         secrets_.push_back(state_.token);
         HostEvent event; event.kind = "ready"; event.base_url = state_.base_url; event.token = state_.token;
         Push(std::move(event));
