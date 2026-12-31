@@ -4,7 +4,14 @@
 # Post-publication, partial, unknown and failed-retirement facts retain distinct public errors.
 --- a/node_modules/@deepseek-ai/dsh-fs-local/lib/index.js
 +++ b/node_modules/@deepseek-ai/dsh-fs-local/lib/index.js
-@@ -11,6 +11,79 @@
+@@ -5,12 +5,85 @@
+ import { basename, dirname, isAbsolute, relative, resolve, sep, toNamespacedPath } from "node:path";
+ import { pathToFileURL } from "node:url";
+ import z from "@deepseek-ai/schemastery";
+-import { FileSystem, FsError, fsErrorFromErrno } from "@deepseek-ai/dsh-fs";
++import { FileSystem, FsError, FsTargetKey, FsVersion, fsErrorFromErrno } from "@deepseek-ai/dsh-fs";
+ import { randomUUID } from "node:crypto";
+ import { createReadStream } from "node:fs";
  import * as fs from "node:fs/promises";
  import { homedir } from "node:os";
  import { fileOperation, fileOperationError, fileOperations } from "@deepseek-ai/dsh-util-file-operations";
@@ -16,7 +23,7 @@
 +	let kind = "FS_IO_ERROR", detail = directory ? "authorized workspace directory operation unavailable" : "authorized workspace read unavailable";
 +	if (code === "ERR_WORKSPACE_DRAIN") detail = "workspace lease retirement was not confirmed";
 +	else if (signal?.aborted || error?.name === "AbortError") return new FsError(`${verb} aborted`, "FS_ABORTED", { cause: error });
-+	else if (error?.reason === "ERR_WORKSPACE_REAUTHORIZATION_REQUIRED") detail = "文件夹授权当前不可用，请在系统选择器中重新选择该文件夹。";
++	else if (error?.reason === "ERR_WORKSPACE_REAUTHORIZATION_REQUIRED") detail = "Workspace authorization is unavailable. Choose the folder again in the system picker.";
 +	else if (directory && code === "ERR_WORKSPACE_NOT_DIRECTORY") { kind = "FS_NOT_DIRECTORY"; detail = "not a directory"; }
 +	else if (code === "ENOENT" || code === "ENOTDIR") { kind = "FS_NOT_FOUND"; detail = "not found"; }
 +	else if (!directory && (code === "EISDIR" || code === "ERR_WORKSPACE_NOT_REGULAR_FILE")) { kind = "FS_NOT_REGULAR_FILE"; detail = "not a regular file"; }
