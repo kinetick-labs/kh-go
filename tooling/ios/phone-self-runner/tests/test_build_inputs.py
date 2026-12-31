@@ -163,7 +163,7 @@ class BuildInputs(unittest.TestCase):
         exporter = module('license_test', ROOT / 'license_inventory.py')
         packages = [{'name': 'idevice', 'version': '0.1.68', 'license': 'MIT', 'source': None,
                      'manifest_path': '/private/user/credentials/Cargo.toml'},
-                    {'name': 'dsh-phone-self-runner', 'version': '0.1.0', 'license': 'AGPL-3.0-only', 'source': None},
+                    {'name': 'kh-phone-self-runner', 'version': '0.1.0', 'license': 'AGPL-3.0-only', 'source': None},
                     {'name': 'serde', 'version': '1', 'license': 'MIT OR Apache-2.0', 'source': 'registry+https://github.com/rust-lang/crates.io-index'}]
         report = exporter.inventory({'packages': packages})
         self.assertNotIn('/private', json.dumps(report))
@@ -202,7 +202,7 @@ import json,os,pathlib,sys
 if 'metadata' in sys.argv:
  native=pathlib.Path.cwd()
  if os.environ.get('FAIL_NOTICE'): (native/'.upstream/LICENSE.txt').unlink()
- packages=[{'id':'native','name':'dsh-phone-self-runner','version':'0.1.0','license':'AGPL-3.0-only','source':None,'manifest_path':str(native/'Cargo.toml')},
+ packages=[{'id':'native','name':'kh-phone-self-runner','version':'0.1.0','license':'AGPL-3.0-only','source':None,'manifest_path':str(native/'Cargo.toml')},
            {'id':'upstream','name':'idevice','version':'0.1.68','license':'MIT','source':None,'manifest_path':str(native/'.upstream/idevice/Cargo.toml')}]
  print(json.dumps({'packages':packages,'resolve':{'root':'native','nodes':[{'id':p['id']} for p in packages]}}))
 else:
@@ -287,7 +287,7 @@ class NoticeCollection(unittest.TestCase):
         (self.crate / 'third_party').mkdir()
         (self.crate / 'third_party/NOTICE').write_bytes(b'nested original attribution\n')
         packages = [
-            {'id': 'native', 'name': 'dsh-phone-self-runner', 'version': '0.1.0', 'license': 'AGPL-3.0-only',
+            {'id': 'native', 'name': 'kh-phone-self-runner', 'version': '0.1.0', 'license': 'AGPL-3.0-only',
              'source': None, 'manifest_path': str(self.native / 'Cargo.toml')},
             {'id': 'upstream', 'name': 'idevice', 'version': '0.1.68', 'license': 'MIT',
              'source': None, 'manifest_path': str(upstream / 'Cargo.toml')},

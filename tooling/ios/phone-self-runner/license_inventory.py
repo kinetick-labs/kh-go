@@ -34,7 +34,7 @@ def inventory(metadata):
         if source is None:
             if package['name'] == 'idevice':
                 source = pin['repository'] + '@' + pin['commit'] + ' + local RSD XCTest patch'
-            elif package['name'] == 'dsh-phone-self-runner':
+            elif package['name'] == 'kh-phone-self-runner':
                 source = 'dsh-Go repository: tooling/ios/phone-self-runner'
             else:
                 raise ValueError('Unexpected local path dependency')
@@ -65,7 +65,7 @@ def license_inputs(package):
     name, version = package['name'], package['version']
     paths = set()
     if package.get('source') is None:
-        if name == 'dsh-phone-self-runner':
+        if name == 'kh-phone-self-runner':
             return [('LICENSE', read_notice(HERE.parents[2] / 'LICENSE'), 'repository-original')]
         if name == 'idevice':
             return [('LICENSE.txt', read_notice(root.parent / 'LICENSE.txt'), 'upstream-original')]
@@ -119,7 +119,7 @@ def generate(metadata):
     graph = metadata.get('resolve')
     if (len(by_id) != len(packages) or not graph or not graph.get('nodes')
             or graph.get('root') not in by_id
-            or by_id[graph['root']]['name'] != 'dsh-phone-self-runner'
+            or by_id[graph['root']]['name'] != 'kh-phone-self-runner'
             or any(node['id'] not in by_id for node in graph['nodes'])):
         raise ValueError('Full resolved Cargo metadata is required; --no-deps is not sufficient')
     identities = [(p['name'], p['version']) for p in packages]
@@ -193,7 +193,7 @@ def verify_bundle(root):
     if source.get('commit') != pin['commit']:
         raise ValueError('Phone native source pin mismatch')
     packages = report['packages']
-    if not any(p['name'] == 'dsh-phone-self-runner' for p in packages):
+    if not any(p['name'] == 'kh-phone-self-runner' for p in packages):
         raise ValueError('Missing phone native package')
     if not any(p['name'] == 'idevice' and pin['commit'] in p['source'] for p in packages):
         raise ValueError('Missing pinned idevice attribution')

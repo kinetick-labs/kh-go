@@ -2,7 +2,8 @@
 # Append/flush/read back precede committed recovery; read-only snapshots never perform this write.
 --- a/node_modules/@deepseek-ai/dsh-session-data-persisted/lib/index.js
 +++ b/node_modules/@deepseek-ai/dsh-session-data-persisted/lib/index.js
-@@ -5,4 +5,8 @@
+@@ -3,6 +3,10 @@
+ import { ReadonlyArraySessionData, SESSION_DATA_CORRUPT, SessionDataService, appendInheritedSeedMarker, buildForkCreation } from "@deepseek-ai/dsh-session-data";
  import { SessionPersistenceNotFoundError } from "@deepseek-ai/dsh-session-persistence";
  import { validateSessionLog } from "@deepseek-ai/dsh-session-store";
 +function ohosLifecycle() {
@@ -11,9 +12,11 @@
 +}
  //#region lib/types/data.js
  /**
-@@ -149,7 +153,13 @@
+ * Persisted Session data: every event stays in memory; writable data stores
+@@ -143,9 +147,15 @@
+ 		try {
+ 			const read = await handle.read(0, void 0, signal === void 0 ? {} : { signal });
  			signal?.throwIfAborted();
- 			dshGoRecall.guardSession(this.ctx, { sessionId: id, operation: "resume", recallHistory: dshGoRecall.hasHistory(read.events) });
 -			const closers = interruptedTurnClosers(read.events);
 +			const lifecycle = ohosLifecycle();
 +			const originalClosers = interruptedTurnClosers(read.events);
@@ -26,7 +29,9 @@
 +			}
  			return new PersistedSessionData(log, this, {
  				handle,
-@@ -200,3 +210,4 @@
+ 				storedCount: log.events.length
+@@ -194,4 +204,5 @@
+ 	}
  };
  //#endregion
 -export { PersistedSessionDataService, PersistedSessionDataService as default };

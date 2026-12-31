@@ -4,7 +4,8 @@
 # Post-publication, partial, unknown and failed-retirement facts retain distinct public errors.
 --- a/node_modules/@deepseek-ai/dsh-fs-local/lib/index.js
 +++ b/node_modules/@deepseek-ai/dsh-fs-local/lib/index.js
-@@ -12,4 +12,77 @@
+@@ -11,6 +11,79 @@
+ import * as fs from "node:fs/promises";
  import { homedir } from "node:os";
  import { fileOperation, fileOperationError, fileOperations } from "@deepseek-ai/dsh-util-file-operations";
 +// Logical workspace paths never become host filesystem paths.
@@ -82,7 +83,9 @@
 +}
  //#region lib/types/win32.js
  /**
-@@ -210,10 +283,13 @@
+ * Windows security-descriptor helpers for atomic local-file replacement. Koffi loads lazily so
+@@ -209,12 +282,15 @@
+ * @returns decoded text chunks in file order; chunk boundaries carry no meaning.
  */
  async function* streamWholeText(target, signal) {
 -	await statRegularFile(target, signal);
@@ -98,19 +101,33 @@
 +			if (logical) throwIfAborted(signal, "read");
  			const step = await localFileOperation({
  				op: "text",
-@@ -228,4 +304,5 @@
+ 				bytes: chunk,
+@@ -227,6 +303,7 @@
+ 			offset += chunk.length;
  			yield step.text;
  		}
 +		if (logical) throwIfAborted(signal, "read");
  		yield (await localFileOperation({
  			op: "text",
-@@ -237,4 +314,5 @@
+ 			bytes: new Uint8Array(0),
+@@ -236,6 +313,7 @@
+ 			display: target.displayPath
  		})).text;
  	} catch (error) {
 +		if (logical) throw ohosFileError(error, "read", target.displayPath, signal);
  		/* v8 ignore next -- a mid-stream abort needs cancellation racing an active read; pre-abort is caught by throwIfAborted. */
  		if (isAbortError(error)) throw new FsError("read aborted", "FS_ABORTED");
-@@ -641,5 +719,14 @@
+ 		/* v8 ignore next -- needs a permission fault after a successful stat; Windows chmod cannot deny reads, POSIX covers it. */
+@@ -260,6 +338,7 @@
+ var LocalFileSystem = class extends FileSystem {
+ 	async watch(target, changed, signal) {
+ 		signal.throwIfAborted();
++		if (ohosWorkspacePaths?.handles(String(target.targetKey))) return super.watch(target, changed, signal);
+ 		const path = resolve(this.processPath(target));
+ 		const directory = (await this.stat(target, signal))?.type === "directory";
+ 		signal.throwIfAborted();
+@@ -331,7 +410,16 @@
+ 		};
  		return acquire(0);
  	}
 -	resolve(path, opts) {
@@ -126,7 +143,9 @@
 +		}
  		return this.files.resolve(path, opts);
  	}
-@@ -657,11 +744,39 @@
+ 	processPath(target) {
+@@ -347,13 +435,41 @@
+ 		const path = relative(this.processPath(parent), this.processPath(child));
  		return path === "" || path !== ".." && !path.startsWith(`..${sep}`) && !isAbsolute(path);
  	}
 -	stat(target, signal) {
@@ -169,7 +188,9 @@
 +		}
  		return this.files.readText(target, signal);
  	}
-@@ -672,8 +787,27 @@
+ 	streamText(target, signal) {
+@@ -362,36 +478,78 @@
+ 			targetKey: target.targetKey
  		}, signal));
  	}
 -	readBytes(target, signal, maxBytes) {
@@ -198,7 +219,7 @@
 +		}
  		return readByteWindow({
  			displayPath: target.displayPath,
-@@ -681,25 +815,48 @@
+ 			targetKey: target.targetKey
  		}, range, signal);
  	}
 -	listDir(target, signal) {
@@ -230,8 +251,6 @@
 -	}
 -	deleteFile(target, expected, signal) {
 -		return this.withLock(target.targetKey, () => this.files.deleteFile(target, expected, signal));
--	}
--	async moveFile(source, destination, options, signal) {
 +	writeText(target, content, expected, signal, withWorkspace) {
 +		return this.withLock(target.targetKey, () => withWorkspace
 +			? ohosMutation(this, target, "write", withWorkspace, files => files.writeText(target, content, expected, signal))
@@ -256,7 +275,8 @@
 +		return this.withLock(target.targetKey, () => withWorkspace
 +			? ohosMutation(this, target, "delete", withWorkspace, files => files.deleteFile(target, expected, signal))
 +			: this.files.deleteFile(target, expected, signal));
-+	}
+ 	}
+-	async moveFile(source, destination, options, signal) {
 +	async moveFile(source, destination, options, signal, withWorkspace) {
  		if (source.targetKey === destination.targetKey) throw new FsError(`cannot move "${source.displayPath}" to itself`, "FS_SAME_TARGET");
 -		return this.withLocks([source.targetKey, destination.targetKey], () => this.files.moveFile(source, destination, options, signal));
@@ -265,13 +285,4 @@
 +			: this.files.moveFile(source, destination, options, signal));
  	}
  };
---- a/node_modules/@deepseek-ai/dsh-fs-local/lib/index.js
-+++ b/node_modules/@deepseek-ai/dsh-fs-local/lib/index.js
-@@ -647,6 +647,7 @@
- 	}
- 	async watch(target, changed, signal) {
- 		signal.throwIfAborted();
-+		if (ohosWorkspacePaths?.handles(String(target.targetKey))) return super.watch(target, changed, signal);
- 		const path = resolve(this.processPath(target));
- 		const directory = (await this.stat(target, signal))?.type === "directory";
- 		signal.throwIfAborted();
+ //#endregion

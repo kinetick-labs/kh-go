@@ -75,8 +75,7 @@ else
 fi
 
 build_args=(build macos --release --no-pub --build-name "$version" --build-number "$code"
-  "--dart-define=KH_APP_VERSION=$version+$code"
-  "--dart-define=DSH_APP_VERSION=$version+$code")
+  "--dart-define=KH_APP_VERSION=$version+$code")
 [[ -z "$entry" ]] || build_args+=(-t "$entry")
 
 if ((dry_run)); then

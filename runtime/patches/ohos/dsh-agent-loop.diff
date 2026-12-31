@@ -2,7 +2,8 @@
 # Cold interrupted-turn recovery moved upstream to dsh-session-data-persisted.
 --- a/node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js
 +++ b/node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js
-@@ -12,4 +12,8 @@
+@@ -11,6 +11,10 @@
+ import { DEFAULT_MAX_PARALLEL_TOOL_CALLS, ToolStep } from "@deepseek-ai/dsh-tools/pipeline";
  import { z as z$1 } from "zod";
  import { brandString } from "@deepseek-ai/dsh-brand";
 +function ohosLifecycle() {
@@ -11,7 +12,9 @@
 +}
  //#region lib/types/inbox.js
  /**
-@@ -890,4 +894,8 @@
+ * Driver-owned durable agent inbox projection and command facade.
+@@ -723,6 +727,10 @@
+ 		/* v8 ignore next -- private callers establish the running phase before proposing a step */
  		if (this.phase.kind !== "running") throw new Error(`agent "${this.id}": pre-step outside running phase`);
  		const signal = this.phase.abort.signal;
 +		const lifecycle = ohosLifecycle();
@@ -20,7 +23,9 @@
 +		}
  		const claimed = this.inbox.claim(target, position.turn);
  		const claimedIds = claimed.map((message) => message.id);
-@@ -1853,3 +1861,5 @@
+ 		const selection = this.model.current();
+@@ -1679,4 +1687,6 @@
+ 	}
  };
  //#endregion
 -export { AgentLoop, AgentLoop as default, DEFAULT_MAX_PARALLEL_TOOL_CALLS };

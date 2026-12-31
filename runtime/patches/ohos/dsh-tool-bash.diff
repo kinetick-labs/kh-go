@@ -2,7 +2,8 @@
 # The current upstream bash description and non-OH behavior are preserved.
 --- a/node_modules/@deepseek-ai/dsh-tool-bash/lib/index.js
 +++ b/node_modules/@deepseek-ai/dsh-tool-bash/lib/index.js
-@@ -624,6 +624,8 @@
+@@ -622,8 +622,10 @@
+ 	const justification = args.sandbox_permissions === void 0 && args.justification?.trim() === "" ? void 0 : args.justification;
  	validateEscalationArgs(args.sandbox_permissions, justification);
  }
 -function bashDescription() {
@@ -13,10 +14,13 @@
 +	return `Execute a bash command (\`bash -c\`) and return its stdout/stderr. Each call runs in a fresh shell; pass \`workdir\` instead of using \`cd\`. Managed \`$${DSH_ENV_PREFIX}*\` variables expose current harness environment facts. Long output is truncated to its tail; the full output is saved to a file whose path is reported when available. Provide \`description\` before \`command\` in the arguments. Before any delete or move, verify that the resolved absolute target path is the intended one; never run it against a computed path you have not checked. An unset variable expands to an empty string, so guard variables in such paths with \`\${VAR:?}\`. Commands may run under a file sandbox; a blocked file operation is reported as \`[sandbox: file access denied under <mode> mode]\`, a policy denial: do not retry another way.` + ohos;
  }
  function presentBashCall(args) {
-@@ -968,5 +970,5 @@
- 		const definition = defineTool({
+ 	if (args.run_in_background === true) return {
+@@ -966,7 +968,7 @@
+ 		};
+ 		return defineTool({
  			name: "bash",
 -			description: bashDescription(),
 +			description: bashDescription(ctx),
  			parameters: {
  				description: {
+ 					type: "string",

@@ -58,8 +58,7 @@ $buildArgs = @(
   'build', 'windows', '--release', '--no-pub',
   '--build-name', $version,
   '--build-number', "$code",
-  "--dart-define=KH_APP_VERSION=$appVersion",
-  "--dart-define=DSH_APP_VERSION=$appVersion"
+  "--dart-define=KH_APP_VERSION=$appVersion"
 ) + $entryArgs
 
 if ($DryRun) {

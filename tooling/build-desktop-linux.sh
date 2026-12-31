@@ -139,7 +139,6 @@ build_args=(
   --build-name "$version"
   --build-number "$code"
   "--dart-define=KH_APP_VERSION=$app_version"
-  "--dart-define=DSH_APP_VERSION=$app_version"
 )
 if [[ -n "$entry" ]]; then
   build_args+=(-t "$entry")
