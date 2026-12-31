@@ -2,6 +2,9 @@
 # so the Android dependency graph and pubspec.lock stay as they are.
 # OHOS implementations from oh-flutter on AtomGit, pinned by tag.
 dependency_overrides:
+  # Keep the patched zxing hook; pubspec_overrides.yaml replaces pubspec overrides.
+  flutter_zxing:
+    path: packages/flutter_zxing
   file_picker:
     git:
       url: https://atomgit.com/oh-flutter/file_picker.git
